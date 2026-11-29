@@ -27,19 +27,18 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Give each edge of a fixed graph its own matrix of weights on a pair of
-\(n\)-element palettes. What is the least cost of a tensor network that sums
-the weights of all colorful copies? We give an exact rational exponent for
-every pattern, over every field. At each node of a branch decomposition,
-three classes of vertices supply the dimensions of a rectangular matrix
-product, and a fourth class counts its independent copies. The construction
-of Austrin, Kaski and Kubjas attains this cost. For the converse, conditioning
-on the indices crossing a single merge gives a three-tensor rank bound on
-every realizing network. A weighted triangle cut relaxation gives the local
-cost. A subset algorithm computes the exponent, also for signed sums of
-patterns on common edge colors. The network exponents are \(25/8\)
-for the four-clique and \(4\)
-for the five-clique, which admits a faster unrestricted circuit.
+We determine the exact rational exponent for counting a fixed colorful
+pattern with independent \(n\)-by-\(n\) edge tables in a single tensor
+network over every field. At each junction, three-way rank gives the
+exponent attained by the independent rectangular matrix products of
+Austrin, Kaski and Kubjas.
+A weighted triangle cut relaxation gives this cost, and a subset algorithm
+optimizes the tree. For a linear combination on common edge colors, one
+tree must serve every surviving pattern. The unrestricted circuit exponent
+is the largest individual circuit exponent. Two \(m\)-edge paths can have
+a sum with circuit exponent two and network exponent \(\Theta(m)\).
+The network exponents of \(K_4\) and \(K_5\) are \(25/8\) and \(4\).
+A signed identity gives a circuit exponent below four for \(K_5\).
 \end{abstract}
 
 \section{Counting colorful patterns}
@@ -56,41 +55,54 @@ sum counts, in \(F\), the assignments with every required edge present.
 The independent edge tables make \(Z_{H,n}\) a multilinear form with one
 input per edge. Identifying tables can change its complexity.
 
-For \(K_4\) with labels \(a,b,c,d\), form a matrix indexed by \(c,(a,b)\)
-by multiplying the entries on \(ab,ac,bc\), and a matrix indexed by
-\((a,b),d\) from those on \(ad,bd\).
-Their product paired entrywise with the \(cd\) table gives \(Z_{K_4,n}\).
-Preparing the matrices costs \(O(n^3)\). Their multiplication has
-dimensions \(n,n^2,n\) and exponent \(25/8\). We prove this is optimal for a single
-network and give the exponent for every fixed \(H\). Whether an
-unrestricted circuit can do better for \(K_4\) remains
-open.\footnote{Pin the fourth label to one value to recover the triangle
-polynomial. Its derivatives with respect to one edge table give a matrix
-product, so \(9/4\) is a circuit lower bound~\cite{baur-strassen}.}
+A network has one input socket per edge table. Its merges put these
+sockets on a tree. At a junction, fixing the indices shared between
+branches leaves a product of three factors, one per branch. The merge
+pays for every assignment, so its cost bounds the three-way rank of the
+\emph{whole polynomial}, the fewest such products that sum to \(Z_{H,n}\).
+Rectangular matrix multiplication attains the junction exponents.
+Including the input cost and minimizing the peak over trees gives the exact network exponent
+(Theorem~\ref{thm:main}).
 
-Once a network merges two sets of tables, they stay together. A circuit
-can give the same table different partners in different summands.
-Fix the indices crossing a junction of the network's tree.
-Each assignment contributes a product of three factors,
-one per branch. The merge pays for every assignment, so its cost bounds
-the three-way rank of the \emph{whole polynomial}, the fewest such products
-whose sum is \(Z_{H,n}\). In a circuit this bound applies to each summand
-on its own tree.
+\paragraph{Unrestricted circuits.}
+Take two four-edge paths with orders \(ABCD\) and \(ACDB\) on the same
+independent matrices. With \(\mathbf1\) the all-ones column, their sum is
+\[
+       \mathbf1^{\mathsf T} A B C D\,\mathbf1
+       +\mathbf1^{\mathsf T} A C D B\,\mathbf1 .
+\]
+Multiplying from the right uses four matrix--vector products and a final
+sum of entries per term, for \(O(n^2)\) operations in total.
+Their exponent-two tree splits are \(AB\mid CD\)
+and \(AC\mid BD\), respectively. A network chooses one split for both
+terms, and its best exponent is \(9/4\) (Section~\ref{sec:path-sums}).
 
-For example, number the four edges at one vertex of \(K_5\) from 1 to 4.
-Section~\ref{sec:circuits} fixes the other six tables so that one summand
-takes row dot products in pairs \(12\) and \(34\), another in pairs
-\(13\) and \(24\). Evaluating all the summands takes \(O(n^2)\) operations,
-although every contraction tree for this specialization has a cut of rank
-\(\Omega(n^3)\). With all ten tables variable, the circuit makes two
-copies of a pair of vertex labels. On each selected digit it writes the
-test that the copies agree as a swap plus a signed correction. The two
-terms admit different contraction orders, and in their sum the inconsistent
-labelings cancel. Across many digits the savings pay for all the terms and
-bring the exponent below the single-network optimum of four.
-For a sum of two differently colored paths, Section~\ref{sec:linear}
-gives a quadratic circuit and a network exponent growing linearly in the
-path length.
+For a fixed linear combination on the same edge colors, collect terms
+with identical endpoint identifications over \(F\). Tags on the matrix
+indices recover each surviving term from \(O(1)\) evaluations of the
+sum on palettes of size \(O(n)\). These substitutions act
+on individual tables, so every term can be tested at the same junction.
+The exact network exponent is obtained by choosing one tree that
+minimizes the worst cost among the surviving patterns. For unrestricted
+circuits, extraction gives a lower bound from each term's own circuit
+exponent, and evaluating the terms separately attains their maximum
+(Theorem~\ref{thm:linear}). For every sufficiently large \(m\), two
+\(m\)-edge paths can have a sum with an \(O(mn^2)\) circuit and
+single-network exponent greater than \(m/64\) (Corollary~\ref{cor:two-paths}).
+
+For a single pattern a circuit can \emph{create} its own summands.
+With all ten edge tables of \(K_5\) variable, a circuit tests agreement
+between two copies of a pair of labels by writing equality on selected
+digits as a swap plus a signed correction. The swap makes two edge
+tables share a digit. In the correction the two copies can choose their
+orientations independently once an unordered pair is fixed. Adding
+the resulting contractions cancels inconsistent labelings and gives a
+circuit exponent strictly below the network optimum of
+four (Section~\ref{sec:full-five}). For \(K_4\) the network exponent is
+\(25/8\) and the unrestricted exponent remains open between \(9/4\)
+and \(25/8\).\footnote{Pin the fourth label to one value to recover the
+triangle polynomial. Its derivatives with respect to one edge table
+give a matrix product at constant circuit overhead~\cite{baur-strassen}.}
 
 \paragraph{Cost model.}
 A tensor here is an array over \(F\). A network is a hypergraph with a tensor
@@ -153,6 +165,13 @@ In particular every execution has peak charge at least \(n^{\width(H)}\),
 and for each \(\epsilon>0\) some execution has total charge
 \(O_{H,F,\epsilon}(n^{\width(H)+\epsilon})\).
 \end{theorem}
+
+For \(K_4\) the junction in Figure~\ref{fig:branches} gives a matrix
+indexed by \(c,(a,b)\) from the entries on \(ab,ac,bc\), and a matrix
+indexed by \((a,b),d\) from those on \(ad,bd\). Forming the products of
+entries takes \(O(n^3)\) operations. Pairing their matrix
+product with the \(cd\) table gives \(Z_{K_4,n}\). The multiplication has
+dimensions \(n,n^2,n\), hence exponent \(W(2,1,1)=25/8\).
 
 \begin{figure}[htb]
 \centering
@@ -545,136 +564,6 @@ at least three, and the proved upper exponents below four bound the integer
 branchwidth by three. Their distinct exponents show what the triangle
 weights retain beyond ordinary branchwidth.
 
-\section{Circuit constructions for the five-clique}\label{sec:circuits}
-\subsection{A quadratic circuit facing a cubic cut}
-Keep the four spokes of \(K_5\) as variable matrices \(A_j(i,a_j)\),
-where \(i\) is the center label. Set each of the six leaf-edge matrices
-to \(J+I\), with \(J\) the all-ones matrix. The resulting polynomial is
-\[
- P=\sum_{i,a_1,\dots,a_4}\ \prod_{j=1}^4 A_j(i,a_j)
-                     \prod_{1\le u<v\le 4}(1+[a_u=a_v]).
-\]
-Expand the six fixed factors. Choosing equality on a subset \(S\) of the
-six leaf edges identifies the labels in each connected component \(B\)
-of \(([4],S)\), including singleton components. The contribution is
-\begin{equation}\label{eq:spoke-expansion}
-       \sum_i\prod_B\left(\sum_a\prod_{j\in B} A_j(i,a)\right).
-\end{equation}
-For fixed \(i,S\), the sums in~\eqref{eq:spoke-expansion} take \(O(n)\)
-operations on the four rows. There are \(n\) choices of \(i\) and \(2^6\)
-of \(S\). Computing each contribution separately gives a subtraction-free
-formula of size \(O(n^2)\) over every field.
-
-Every binary tree on these four sockets has a middle edge giving a
-two-against-two split. Choose a perfect matching of the four leaves
-with both edges crossing this split. Give the two matched pairs disjoint
-palettes of size \(q=\lfloor n/2\rfloor\) by restricting entries of the
-spoke matrices. All the leaf-edge factors between palettes become one.
-In the coefficient matrix with two sockets on each side, each common
-center value now gives a separate block \((I_q+J_q)\otimes(I_q+J_q)\)
-on the consistent coordinates, up to row and column order. Since \(J_q\)
-has rank one, this block has rank at least \((q-1)^2\). The original cut
-therefore has rank at least \(n(q-1)^2\). This argument works for
-\emph{each} of the three splits. Flattening any adjacent three-way
-junction gives that cut, so Lemma~\ref{lem:branches} forces
-\(\Omega(n^3)\) peak charge for a single network.
-
-\paragraph{Where the rank proof stops.}
-Even sharing intermediate gates preserves the junction argument if all
-products obey one tree. To see this, suppose each gate is set-multilinear
-on its specified blocks (one entry per block in each monomial), additions
-preserve that block set, and products on two nonempty sets join child sets
-of a fixed rooted tree. At a junction with children \(A,B\) and exterior
-\(C\), expand the output by distributivity. Each parse of the output uses
-exactly one product gate \(g\) joining \(A\) to \(B\). Grouping by this
-gate gives
-\[
-               T=\sum_g U_g(X_A)V_g(X_B)W_g(X_C).
-\]
-Here \(U_g,V_g\) are the operands, and \(W_g\) collects \emph{all} uses
-of their product in the output. Each outside factor uses only blocks in
-\(C\). Hence the grouped rank of the entire output is at most the number
-of such gates, even if a gate has many parents.
-
-For a general division-free circuit of size \(s\) on \(m\) input blocks,
-one can still group terms by their multiplication trees. At each gate keep
-the component of degree one in each block of \(S\) and zero in the other
-blocks, for every \(S\subseteq[m]\). At a product, sum over disjoint
-unions \(S=S_1\sqcup S_2\). Further label each component by the binary
-tree describing its multiplications. An addition preserves the label,
-a product joins the two labels, and multiplication by a scalar preserves
-the nonempty label. There are only \(O_m(1)\) labels per gate. This yields
-a sum \(T=\sum_\tau T_\tau\) of circuits respecting individual trees, of
-total size \(O_m(s+1)\). This is the fixed-arity parse-tree decomposition
-(cf.~\cite{lagarde-limaye-srinivasan,saptharishi-tengse}).
-The rank bound now applies to \(T_\tau\) on the junctions of \(\tau\).
-Rank subadditivity can bound the rank of \(T\) from above only by measuring
-\emph{all} the summands on the \emph{same} partition. For instance, across
-\(12\mid34\) the term for \(S=\{13,24\}\) alone has an identity matrix of
-order \(n^2\) for each of the \(n\) centers. A circuit computes this
-rank-\(n^3\) term with two row dot products per center by using \(13\mid24\).
-A circuit lower bound along these lines would have to show that in
-\emph{every such sum}, some summand is expensive on its own tree.
-
-\subsection{All ten five-clique tables variable}\label{sec:full-five}
-For \(Z_{K_5,n}\) the optimal balanced grouping uses matrix dimensions
-\(n^2,n^2,n\), with \(n^4\) entries in the largest matrix
-(Corollary~\ref{cor:clique}). To construct the circuit, write the five
-labels as \(a,b,c,d,e\) and split the occurrences of \(a,b\) between
-two copies. In the table below \(a'd\) means the entry \(X^{ad}_{a',d}\)
-of the original \(ad\) table.
-\[
- \begin{array}{c|c|c}
- \text{use }a,b&\text{use }a',b'&\text{use neither}\\ \hline
- ab,\ ac,\ bd & a'd,\ b'c,\ a'e,\ b'e & cd,\ ce,\ de
- \end{array}
-\]
-Multiply the ten entries, insert the equality indicator
-\([a=a'][b=b']\), and sum over all seven labels. This is the original
-polynomial. Write each label in digits. On one digit of the ordered pair,
-let \(I\) be the identity matrix, \(P\) the permutation matrix swapping
-its two symbols, and \(K=I-P\). With \(e_{gh}\) the coordinate vector for
-the ordered symbol pair \((g,h)\), we have the integral identity
-\begin{equation}\label{eq:swap}
- I=P+K,\qquad
- K=\sum_{g<h}(e_{gh}-e_{hg})(e_{gh}-e_{hg})^{\mathsf T}.
-\end{equation}
-For distinct symbols the swap accepts the wrong orientation with
-coefficient \(1\). The matching correction contributes \(-1\) there
-and \(+1\) at the correct orientation. Equal symbols are already fixed
-by the swap. Vassilevska Williams and Zamir develop the partial-swap
-method and report an earlier five-clique saving~\cite[Sections~3 and~6]{vw-zamir}.
-The integral factorization appears in Fischer~\cite[Lemma~3.1]{fischer-hyperclique}
-and Jabal Ameli, Mohrin and Nederlof~\cite[Lemma~3]{amn-six}.
-
-\begin{itemize}
-\item \emph{Swap.} On a swapped digit \(b'\) equals \(a\). Thus the
-entries \(ac\) and \(b'c\) use the \emph{same} symbol at their first
-endpoint. Multiply these two tables first and sum out \(c\) against
-\(cd\) and \(ce\). Each swapped digit removes one free symbol from a
-matrix index in this product.
-\item \emph{Correction.} Choose an unordered pair \(\{g,h\}\) on a
-corrected digit. Its unprimed orientation and primed orientation can
-now be summed independently, with a sign on each side. First contract
-\(ab,ac,bd\) over the unprimed orientations. The resulting table on
-\(c,d\), with its remaining labels, can be joined to the primed factors
-by a different rectangular product. Each corrected digit offers only
-\(\binom{q}{2}\) unordered pairs in place of \(q^2\) ordered ones. The
-matrix products sum the orientations inside each choice of unordered pairs.
-\end{itemize}
-The swap group \(\{ac,b'c\}\) and the correction group \(\{ab,ac,bd\}\)
-overlap at \(ac\), each has a socket of its own, and \(de\) lies outside
-both. No tree contains both groups, even if one stores \(P+K\) in an
-auxiliary tensor.
-
-Counting all the terms gives an unrestricted exponent at most
-\(4-1/3200\) over every field (Appendix~\ref{app:saving}). Grouping seven
-digits at a time improves the upper exponent to less than \(3.992353870\)
-in the \href{small-patterns.pdf#subsection.A.7}{companion fixed-pattern catalogue,
-appendix on the four- and five-clique bounds}. Thus any conversion of these
-circuits into a single AKK network must spend a positive power of the
-palette size even for this fixed pattern.
-
 \section{Linear combinations on the same edge colors}\label{sec:linear}
 Give each of \(m\ge1\) edge colors its own ordered \(n\)-by-\(n\) input
 matrix \(X^e\). A pattern using every color once is specified by a partition
@@ -796,30 +685,30 @@ charge \(n^2\) in a single network. Setting all but
 one matrix to the identity gives the sum of its \(n^2\) entries, so
 the circuit exponent is two.
 
-For four colors, a tree is determined by the split on its middle edge.
-Here are its costs for three paths.
+For four colors, the split on the middle edge determines the tree.
+Each column gives the cost of that tree for three path orders.
 \begin{center}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Edge order & \(12\mid34\) & \(13\mid24\) & \(14\mid23\)\\
+Edge order & \(AB\mid CD\) & \(AC\mid BD\) & \(AD\mid BC\)\\
 \midrule
-\(1234\) & \(2\) & \(3\) & \(9/4\)\\
-\(1342\) & \(9/4\) & \(2\) & \(3\)\\
-\(1423\) & \(3\) & \(9/4\) & \(2\)\\
+\(ABCD\) & \(2\) & \(3\) & \(9/4\)\\
+\(ACDB\) & \(9/4\) & \(2\) & \(3\)\\
+\(ADBC\) & \(3\) & \(9/4\) & \(2\)\\
 \bottomrule
 \end{tabular}
 \end{center}
 In the first row the consecutive pairs can be contracted at exponent
-two. The alternating split \(13\mid24\) cuts all three internal vertex
+two. The alternating split \(AC\mid BD\) cuts all three internal vertex
 labels, so its flattening has rank \(n^3\), and three labels suffice at
-either junction. On \(14\mid23\), the junction joining edges 2 and 3
+either junction. On \(AD\mid BC\), the junction joining edges \(B,C\)
 has one label shared by each pair of branches, giving \(W(1,1,1)=9/4\).
 The junction joining the two end edges has cost two. Relabeling gives
-the other rows. To price a sum, take the largest entry in each column
-among its rows, then the smallest of these column values. The first two
-paths have sum exponent \(9/4\) in AKK, and all three have sum exponent
-three. Both sums have circuit exponent two. These comparisons hold for
-any nonzero weights on the indicated paths over every field.
+the other rows. For the two paths in the introduction the column maxima
+are \(9/4,3,3\), so the best common tree uses \(AB\mid CD\). Adding the
+third path raises all three column maxima to three. The circuit exponent
+of either sum is two by Theorem~\ref{thm:linear}, for any nonzero
+weights on the indicated paths over every field.
 
 \begin{corollary}\label{cor:two-paths}
 For every sufficiently large \(m\) there are two orders of the same
@@ -897,6 +786,146 @@ One extra flag on each endpoint distinguishes these coordinates, with
 constant overhead. For circuits on the original inputs, inclusion--exclusion
 over colors set to zero isolates each active set directly, giving the same
 maximum rule for \(\chi\).
+
+\section{Circuit decompositions for a single pattern}\label{sec:circuits}
+The tags in Theorem~\ref{thm:linear} isolate the prescribed homomorphism
+terms of a sum by their endpoint equalities. For an individual term
+\(Z_{H,n}\), the multiplication trees of a circuit give a decomposition
+determined by its gates.
+
+\subsection{Rank on a multiplication tree}\label{sec:parse-trees}
+Suppose each gate is set-multilinear on its specified blocks (one entry
+per block in each monomial), additions preserve that block set, and
+products on two nonempty sets join child sets of a fixed rooted tree.
+At a junction with children \(A,B\) and exterior
+\(C\), expand the output by distributivity. Each parse of the output uses
+exactly one product gate \(g\) joining \(A\) to \(B\). Grouping by this
+gate gives
+\[
+               T=\sum_g U_g(X_A)V_g(X_B)W_g(X_C).
+\]
+Here \(U_g,V_g\) are the operands, and \(W_g\) collects \emph{all} uses
+of their product in the output. Each outside factor uses only blocks in
+\(C\). Hence the grouped rank of the entire output is at most the number
+of such gates, even if a gate has many parents.
+
+For a general division-free circuit of size \(s\) on \(m\) input blocks,
+one can still group terms by their multiplication trees. At each gate keep
+the component of degree one in each block of \(S\) and zero in the other
+blocks, for every \(S\subseteq[m]\). At a product, sum over disjoint
+unions \(S=S_1\sqcup S_2\). Further label each component by the binary
+tree describing its multiplications. An addition preserves the label,
+a product joins the two labels, and multiplication by a scalar preserves
+the nonempty label. There are only \(O_m(1)\) labels per gate. This yields
+a sum \(T=\sum_\tau T_\tau\) of circuits respecting individual trees, of
+total size \(O_m(s+1)\). This is the fixed-arity parse-tree decomposition
+(cf.~\cite{lagarde-limaye-srinivasan,saptharishi-tengse}).
+The pieces \(T_\tau\) depend on the circuit. A monomial absent from
+the target may occur in several pieces with coefficients that sum to
+zero. The rank bound controls \(T_\tau\) on the junctions of \(\tau\).
+Rank subadditivity can bound the rank of \(T\) from above only by measuring
+\emph{all} the summands on the \emph{same} partition.
+A circuit lower bound along these lines would have to show that in
+\emph{every such sum}, some summand is expensive on its own tree.
+
+\subsection{A quadratic circuit facing a cubic cut}\label{sec:four-spokes}
+Keep the four spokes of \(K_5\) as variable matrices \(A_j(i,a_j)\),
+where \(i\) is the center label. Set each of the six leaf-edge matrices
+to \(J+I\), with \(J\) the all-ones matrix. The resulting polynomial is
+\[
+ P=\sum_{i,a_1,\dots,a_4}\ \prod_{j=1}^4 A_j(i,a_j)
+                     \prod_{1\le u<v\le 4}(1+[a_u=a_v]).
+\]
+Expand the six fixed factors. Choosing equality on a subset \(S\) of the
+six leaf edges identifies the labels in each connected component \(B\)
+of \(([4],S)\), including singleton components. The contribution is
+\begin{equation}\label{eq:spoke-expansion}
+       \sum_i\prod_B\left(\sum_a\prod_{j\in B} A_j(i,a)\right).
+\end{equation}
+This is a pattern on four edge colors with one center label and one
+leaf label per component \(B\).
+For fixed \(i,S\), the sums in~\eqref{eq:spoke-expansion} take \(O(n)\)
+operations on the four rows. There are \(n\) choices of \(i\) and \(2^6\)
+of \(S\). Computing each contribution separately gives a subtraction-free
+formula of size \(O(n^2)\) over every field.
+For instance, across
+\(12\mid34\) the term for \(S=\{13,24\}\) alone has an identity matrix of
+order \(n^2\) for each of the \(n\) centers. A circuit computes this
+rank-\(n^3\) term with two row dot products per center by using \(13\mid24\).
+
+
+Every binary tree on these four sockets has a middle edge giving a
+two-against-two split. Choose a perfect matching of the four leaves
+with both edges crossing this split. Give the two matched pairs disjoint
+palettes of size \(q=\lfloor n/2\rfloor\) by restricting entries of the
+spoke matrices. All the leaf-edge factors between palettes become one.
+In the coefficient matrix with two sockets on each side, each common
+center value now gives a separate block \((I_q+J_q)\otimes(I_q+J_q)\)
+on the consistent coordinates, up to row and column order. Since \(J_q\)
+has rank one, this block has rank at least \((q-1)^2\). The original cut
+therefore has rank at least \(n(q-1)^2\). This argument works for
+\emph{each} of the three splits. Flattening any adjacent three-way
+junction gives that cut, so Lemma~\ref{lem:branches} forces
+\(\Omega(n^3)\) peak charge for a single network.
+
+\subsection{All ten five-clique tables variable}\label{sec:full-five}
+For \(Z_{K_5,n}\) the optimal balanced grouping uses matrix dimensions
+\(n^2,n^2,n\), with \(n^4\) entries in the largest matrix
+(Corollary~\ref{cor:clique}). To construct the circuit, write the five
+labels as \(a,b,c,d,e\) and split the occurrences of \(a,b\) between
+two copies. In the table below \(a'd\) means the entry \(X^{ad}_{a',d}\)
+of the original \(ad\) table.
+\[
+ \begin{array}{c|c|c}
+ \text{use }a,b&\text{use }a',b'&\text{use neither}\\ \hline
+ ab,\ ac,\ bd & a'd,\ b'c,\ a'e,\ b'e & cd,\ ce,\ de
+ \end{array}
+\]
+Multiply the ten entries, insert the equality indicator
+\([a=a'][b=b']\), and sum over all seven labels. This is the original
+polynomial. Write each label in digits. On one digit of the ordered pair,
+let \(I\) be the identity matrix, \(P\) the permutation matrix swapping
+its two symbols, and \(K=I-P\). With \(e_{gh}\) the coordinate vector for
+the ordered symbol pair \((g,h)\), we have the integral identity
+\begin{equation}\label{eq:swap}
+ I=P+K,\qquad
+ K=\sum_{g<h}(e_{gh}-e_{hg})(e_{gh}-e_{hg})^{\mathsf T}.
+\end{equation}
+For distinct symbols the swap accepts the wrong orientation with
+coefficient \(1\). The matching correction contributes \(-1\) there
+and \(+1\) at the correct orientation. Equal symbols are already fixed
+by the swap. Vassilevska Williams and Zamir develop the partial-swap
+method and report an earlier five-clique saving~\cite[Sections~3 and~6]{vw-zamir}.
+The integral factorization appears in Fischer~\cite[Lemma~3.1]{fischer-hyperclique}
+and Jabal Ameli, Mohrin and Nederlof~\cite[Lemma~3]{amn-six}.
+
+\begin{itemize}
+\item \emph{Swap.} On a swapped digit \(b'\) equals \(a\). Thus the
+entries \(ac\) and \(b'c\) use the \emph{same} symbol at their first
+endpoint. Multiply these two tables first and sum out \(c\) against
+\(cd\) and \(ce\). Each swapped digit removes one free symbol from a
+matrix index in this product.
+\item \emph{Correction.} Choose an unordered pair \(\{g,h\}\) on a
+corrected digit. Its unprimed orientation and primed orientation can
+now be summed independently, with a sign on each side. First contract
+\(ab,ac,bd\) over the unprimed orientations. The resulting table on
+\(c,d\), with its remaining labels, can be joined to the primed factors
+by a different rectangular product. Each corrected digit offers only
+\(\binom{q}{2}\) unordered pairs in place of \(q^2\) ordered ones. The
+matrix products sum the orientations inside each choice of unordered pairs.
+\end{itemize}
+The swap group \(\{ac,b'c\}\) and the correction group \(\{ab,ac,bd\}\)
+overlap at \(ac\), each has a socket of its own, and \(de\) lies outside
+both. No tree contains both groups, even if one stores \(P+K\) in an
+auxiliary tensor.
+
+Counting all the terms gives an unrestricted exponent at most
+\(4-1/3200\) over every field (Appendix~\ref{app:saving}). Grouping seven
+digits at a time improves the upper exponent to less than \(3.992353870\)
+in the \href{small-patterns.pdf#subsection.A.7}{companion fixed-pattern catalogue,
+appendix on the four- and five-clique bounds}. Thus any conversion of these
+circuits into a single AKK network must spend a positive power of the
+palette size even for this fixed pattern.
 
 \appendix
 \section{Counting the cost of the five-clique circuit}\label{app:saving}
