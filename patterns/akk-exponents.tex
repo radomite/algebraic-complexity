@@ -5,7 +5,7 @@
 \usepackage[hmargin=1.1in,vmargin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,hyperref}
 \definecolor{linkblue}{RGB}{25,65,100}
-\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,filecolor=linkblue,
   pdftitle={Exact exponents for pattern counting in the Austrin-Kaski-Kubjas model},
   pdfsubject={Colorful graph patterns, tensor network contractions and branch decompositions}}
 \usepackage{tikz}
@@ -38,6 +38,8 @@ on the indices crossing a single merge gives a three-tensor rank bound on
 every realizing network. We give a subset algorithm for the exponent and a
 description of the local cost as the vector relaxation of a weighted triangle
 cut. The four- and five-clique exponents are \(25/8\) and \(4\).
+For the five-clique we also show how an arithmetic circuit beats exponent
+four by evaluating the terms of a signed identity on different trees.
 \end{abstract}
 
 \section{Counting colorful patterns}
@@ -64,6 +66,9 @@ The two preparations cost \(O(n^3)\). The product has dimensions
 \(n,n^2,n\), with exponent \(25/8\). Could a different tensor network do
 better? We show why every network computing this polynomial encounters at
 least this cost, and give the corresponding test for general \(H\).
+The five-clique separates a single network from an unrestricted circuit.
+Section~\ref{sec:circuits} exhibits two ways of grouping its edge tables
+that become useful in different summands of the same polynomial.
 
 \paragraph{Cost model.}
 A tensor here is an array over \(F\). A network is a hypergraph with a tensor
@@ -517,12 +522,246 @@ at least three, and the proved upper exponents below four bound the integer
 branchwidth by three. Their distinct exponents show what the triangle
 weights retain beyond ordinary branchwidth.
 
-\paragraph{Scope.}
-The theorem gives the exponent for one freely designed AKK network,
-including all its auxiliary tensors. An unrestricted arithmetic circuit
-can sum expressions evaluated with different branch decompositions. The
-three branches in Lemma~\ref{lem:branches} must belong to one execution. The conclusion for an arbitrary circuit would require a further argument.
+\section{What an unrestricted circuit can do}\label{sec:circuits}
+An AKK execution uses each input table at one socket. Once two sets of
+sockets have been merged, every subsequent merge treats their union as
+one operand. An arithmetic circuit can send the same input entry to
+several gates. In one summand it can pair an edge table with its left
+neighbor, and in another with its right neighbor. Only the \emph{sum}
+has to have the coefficients of \(Z_{H,n}\). In Lemma~\ref{lem:branches},
+fixing the indices at a junction separates the \emph{whole output} into
+three factors. In a sum of trees this argument separates only the
+summands that use that junction. Both models already allow signed
+constants and fast matrix multiplication.
 
+\subsection{A quadratic circuit facing a cubic cut}
+Keep the four spokes of \(K_5\) as variable matrices \(A_j(i,a_j)\),
+where \(i\) is the center label. Set each of the six leaf-edge matrices
+to \(J+I\), with \(J\) the all-ones matrix. The resulting polynomial is
+\[
+ P=\sum_{i,a_1,\dots,a_4}\ \prod_{j=1}^4 A_j(i,a_j)
+                     \prod_{1\le u<v\le 4}(1+[a_u=a_v]).
+\]
+Expand the six fixed factors. Choosing equality on a subset \(S\) of the
+six leaf edges identifies the labels in each connected component \(B\)
+of \(([4],S)\), including singleton components. The contribution is
+\begin{equation}\label{eq:spoke-expansion}
+       \sum_i\prod_B\left(\sum_a\prod_{j\in B} A_j(i,a)\right).
+\end{equation}
+For each \(i\) these are just sums and products of entries in four
+rows, taking \(O(n)\) operations. There are \(n\) rows and only \(2^6\)
+choices of \(S\), giving an \(O(n^2)\) circuit over every field.
+For example, \(S=\{12,34\}\) calls for the row dot products of
+\(A_1,A_2\) and of \(A_3,A_4\). The term for \(S=\{13,24\}\) pairs
+the same four rows differently. Even a formula that recomputes every
+term separately achieves the quadratic bound.
+
+Every binary tree on these four sockets has a middle edge giving a
+two-against-two split. Choose a perfect matching of the four leaves
+with both edges crossing this split. Give the two matched pairs disjoint
+palettes of size \(q=\lfloor n/2\rfloor\) by restricting entries of the
+spoke matrices. All the leaf-edge factors between palettes become one.
+In the coefficient matrix with two sockets on each side, each common
+center value now gives a separate block \((I_q+J_q)\otimes(I_q+J_q)\)
+on the consistent coordinates, up to row and column order. Since \(J_q\)
+has rank one, this block has rank at least \((q-1)^2\). The original cut
+therefore has rank at least \(n(q-1)^2\). This argument works for
+\emph{each} of the three splits. Flattening any adjacent three-way
+junction gives that cut, so Lemma~\ref{lem:branches} forces
+\(\Omega(n^3)\) peak charge for a single network. Equation~\eqref{eq:spoke-expansion}
+saves a full power of \(n\) using only sums and products with positive
+integer coefficients.
+
+\paragraph{Where the rank proof stops.}
+Even sharing intermediate gates preserves the junction argument if all
+products obey one tree. To see this, suppose each gate is set-multilinear
+on its specified blocks (one entry per block in each monomial), additions
+preserve that block set, and products on two nonempty sets join child sets
+of a fixed rooted tree. At a junction with children \(A,B\) and exterior
+\(C\), expand the output by distributivity. Each parse of the output uses
+exactly one product gate \(g\) joining \(A\) to \(B\). Grouping by this
+gate gives
+\[
+               T=\sum_g U_g(X_A)V_g(X_B)W_g(X_C).
+\]
+Here \(U_g,V_g\) are the operands, and \(W_g\) collects \emph{all} uses
+of their product in the output. Each outside factor uses only blocks in
+\(C\). Hence the grouped rank of the entire output is at most the number
+of such gates, even if a gate has many parents.
+
+For a general division-free circuit of size \(s\) on \(m\) input blocks,
+one can still group terms by their multiplication trees. At each gate keep
+the component of degree one in each block of \(S\) and zero in the other
+blocks, for every \(S\subseteq[m]\). At a product, sum over disjoint
+unions \(S=S_1\sqcup S_2\). Further label each component by the binary
+tree describing its multiplications. An addition preserves the label,
+a product joins the two labels, and multiplication by a scalar preserves
+the nonempty label. There are only \(O_m(1)\) labels per gate. This yields
+a sum \(T=\sum_\tau T_\tau\) of circuits respecting individual trees, of
+total size \(O_m(s+1)\). This is the fixed-arity parse-tree decomposition
+(cf.~\cite{lagarde-limaye-srinivasan,saptharishi-tengse}).
+The rank bound now applies to \(T_\tau\) on the junctions of \(\tau\).
+Rank subadditivity can bound the rank of \(T\) from above only by measuring
+\emph{all} the summands on the \emph{same} partition. For instance, across
+\(12\mid34\) the term for \(S=\{13,24\}\) alone has an identity matrix of
+order \(n^2\) for each of the \(n\) centers. A circuit computes this
+rank-\(n^3\) term with two row dot products per center by using \(13\mid24\).
+A circuit lower bound along these lines would have to show that in
+\emph{every such sum}, some summand is expensive on its own tree.
+
+\subsection{All ten five-clique tables variable}\label{sec:full-five}
+The previous example fixed six inputs. For the original \(Z_{K_5,n}\),
+the balanced clique grouping uses matrix dimensions \(n^2,n^2,n\).
+Its largest matrix already has \(n^4\) entries. A circuit can temporarily assign
+inconsistent labels to two occurrences of a vertex, provided other terms
+cancel the resulting monomials. Write the five vertex labels as \(a,b,c,d,e\).
+Split the occurrences of \(a,b\) as follows. In the table below \(a'd\),
+for example, means the entry \(X^{ad}_{a',d}\) of the original \(ad\) table.
+\[
+ \begin{array}{c|c|c}
+ \text{use }a,b&\text{use }a',b'&\text{use neither}\\ \hline
+ ab,\ ac,\ bd & a'd,\ b'c,\ a'e,\ b'e & cd,\ ce,\ de
+ \end{array}
+\]
+Multiply the ten entries, insert the equality indicator
+\([a=a'][b=b']\), and sum over all seven labels. This is the original
+polynomial. Write each label in digits. On one digit of the ordered pair,
+let \(I\) be the identity matrix, \(P\) the permutation matrix swapping
+its two symbols, and \(K=I-P\). With \(e_{gh}\) the coordinate vector for
+the ordered symbol pair \((g,h)\), we have the integral identity
+\begin{equation}\label{eq:swap}
+ I=P+K,\qquad
+ K=\sum_{g<h}(e_{gh}-e_{hg})(e_{gh}-e_{hg})^{\mathsf T}.
+\end{equation}
+For distinct symbols the swap accepts the wrong orientation with
+coefficient \(1\). The matching correction contributes \(-1\) there
+and \(+1\) at the correct orientation. Equal symbols are already fixed
+by the swap. Vassilevska Williams and Zamir develop the partial-swap
+method and report an earlier five-clique saving~\cite[Sections~3 and~6]{vw-zamir}.
+The integral factorization appears in Fischer~\cite[Lemma~3.1]{fischer-hyperclique}
+and Jabal Ameli, Mohrin and Nederlof~\cite[Lemma~3]{amn-six}.
+
+The two terms pay for different groupings of the ten inputs.
+\begin{itemize}
+\item \emph{Swap.} On a swapped digit \(b'\) equals \(a\). Thus the
+entries \(ac\) and \(b'c\) use the \emph{same} symbol at their first
+endpoint. Multiply these two tables first and sum out \(c\) against
+\(cd\) and \(ce\). Each swapped digit removes one free symbol from a
+matrix index in this product.
+\item \emph{Correction.} Choose an unordered pair \(\{g,h\}\) on a
+corrected digit. Its unprimed orientation and primed orientation can
+now be summed independently, with a sign on each side. First contract
+\(ab,ac,bd\) over the unprimed orientations. The resulting table on
+\(c,d\), with its remaining labels, can be joined to the primed factors
+by a different rectangular product. Each corrected digit offers only
+\(\binom{q}{2}\) unordered pairs in place of \(q^2\) ordered ones. The
+matrix products sum the orientations inside each choice of unordered pairs.
+\end{itemize}
+An AKK network can store \(P+K\) in an auxiliary tensor. Its execution
+would still have to choose one hierarchy for the ten sockets. The swap
+makes \(ac,b'c\) siblings, while the correction puts \(ac\) inside the
+group \(ab,ac,bd\), leaving \(b'c\) outside. The groups overlap at \(ac\),
+each has a socket of its own, and \(de\) lies outside both. They cannot
+both occur on one tree. The circuit restores equality in the final sum
+after each term has used its own grouping.
+
+For the full polynomial, every single network pays at least \(n^4\) at
+one junction by Corollary~\ref{cor:clique}. The two groupings above give
+an unrestricted exponent at most \(4-1/3200\) over every field, including
+the cost of \emph{all} the terms (Appendix~\ref{app:saving}). Grouping seven
+digits at a time improves the upper exponent to less than \(3.992353870\)
+in the \href{small-patterns.pdf#subsection.A.7}{companion fixed-pattern catalogue,
+appendix on the four- and five-clique bounds}. Thus any conversion of these
+circuits into a single AKK network must spend a positive power of the
+palette size even for this fixed pattern.
+For the fully variable \(K_4\) the unrestricted exponent remains open
+between \(9/4\) and \(25/8\). Pinning the fourth label to one value gives the triangle
+lower bound (differentiate in one triangle input to recover a matrix
+product~\cite{baur-strassen}), and the network gives the upper bound.
+
+\appendix
+\section{Counting the cost of the five-clique circuit}\label{app:saving}
+Two savings must pay for the expansion in~\eqref{eq:swap}. With \(h\)
+selected digits the swap removes a factor of about \(q^h\) from its main
+matrix product. The correction saves about \(2^h\) after charging for
+the choices of unordered pairs. We give parameters for which the savings
+exceed the number of terms.
+
+Set \(q=32\) and zero-pad the palettes to the next power \(n=q^m\),
+increasing their size by a factor of at most \(q\). Use
+\(\ell=\lfloor m/40\rfloor\) digits, writing \(\alpha=1/40\).
+For rational dimension exponents, clearing denominators in~\eqref{eq:import}
+gives the same formula \(W\). It suffices to consider \(\ell\ge1\). On the
+other digits keep the original equality. A tensor product of digit operators here acts only on
+the equality test. All ten matrices remain arbitrary inputs.
+Put \(D=\lceil\ell/6\rceil\). Expand \((P+K)^{\otimes\ell}\).
+In terms with at least \(D\) swaps, write all remaining \(K\)'s as \(I-P\).
+In the others, write the remaining \(P\)'s as \(I-K\). Collecting
+identical operators gives the following two families.
+\[
+ \begin{array}{c|c|c}
+ \text{operator on a set }S &\text{operator elsewhere}&h=|S|\\ \hline
+ P\text{ on every selected digit} & I & h\ge\ell/6\\
+ K\text{ on every selected digit} & I & h\ge5\ell/6 .
+ \end{array}
+\]
+Each subset needs one scalar coefficient and one evaluation in its
+family. The coefficients are integers fixed by the subset expansion and
+can be used as field constants. In particular all cancellations work in
+characteristic two.
+
+\paragraph{One swap subset.}
+Write \(r=h/m\). On \(S\) let \(x,z\) be the selected digit words and
+off \(S\) write \(A,B\) for the remaining words. Then
+\(a=(A,x),\,b=(B,z),\,a'=(A,z),\,b'=(B,x)\).
+The promised sum \(\sum_c(ac)(b'c)(cd)(ce)\) is a matrix product
+with row index \((A,B,x)\), inner index \(c\), and column index \((d,e)\).
+Its exponent by \eqref{eq:omega} is
+\(W(2-r,1,2)=4-r+r^2/(8(2-r))\). Multiply by \(de\).
+For each fixed \(A,B\), sum out \(d\) against \((a'd)(bd)\) on \(z,d\).
+The matrix dimensions have exponents \(r,1,1+r\), so their cost exponent
+is \(2+r\) for \(0\le r\le\alpha\). Over all \(A,B\) this costs exponent
+\(4-r\). Multiplying by \(ab,a'e,b'e\) and summing the remaining entries
+costs \(O(n^3)\). Preparing the first two matrices also costs \(O(n^3)\).
+The cost of the whole subset is at most
+\[
+          n^{4+\alpha^2/2+o(1)}q^{-h},
+\]
+since \(n^{-r}=q^{-h}\) and \(r^2/(8(2-r))\le\alpha^2/2\).
+
+\paragraph{One correction subset.}
+Choose the list of \(h\) unordered pairs. Write \(L,R\) for the unprimed
+and primed orientation words, each with \(2^h=n^{r/5}\) values. For fixed
+\(A,B\), summing \(ab,ac,bd\) over \(L\) costs exponent \(W(1,r/5,1)=2\).
+Absorb \(cd\) into that table. The remaining computation is a rectangular
+triangle with indices \((B,c),(A,d),(e,R)\). Its second and third tables
+are \((b'c)(b'e)(ce)\) and \((a'd)(a'e)(de)\). The two orientation signs
+can be multiplied into the unprimed and primed tables. Formula~\eqref{eq:omega}
+gives exponent
+\[
+ W(2-r,2-r,1+r/5)=4-2r+\frac{49r^2}{100(1+r/5)} .
+\]
+This covers the \(n^{4-2r}\) operations up to subpolynomial factors for
+the unprimed table and the \(O(n^3)\) entries of the two primed tables.
+Multiplying by \(\bigl(\binom{q}{2}\bigr)^h\le n^{2r}2^{-h}\) for the lists of unordered
+pairs gives the bound \(n^{4+\alpha^2/2+o(1)}2^{-h}\) for this subset.
+To make both rectangular bounds uniform in \(r\), round dimensions up on
+a fixed mesh, use its finitely many algorithms, and let the mesh shrink
+by continuity of \(W\).
+
+\paragraph{Summing both families.}
+For a weight \(w\ge0\) and \(h\ge t\ell\), the binomial theorem gives
+\(\sum_{h\ge t\ell}\binom{\ell}{h} w^h
+ \le 8^{-t\ell}(1+8w)^\ell\).
+For the swaps take \((w,t)=(1/32,1/6)\) and for the corrections take
+\((w,t)=(1/2,5/6)\). Both give the same factor
+\((5/(4\sqrt2))^\ell\). Since \((25/32)^4<1/2\), the base is less than
+\(32^{-1/40}\). Thus summing every contraction and adding the outputs costs
+at most \(n^{4+\alpha^2/2-\alpha/40+o(1)}
+=n^{4-1/3200+o(1)}\). The bound applies to the original colorful
+polynomial by \eqref{eq:swap} and the subset expansion.
+
+\clearpage
 \pdfbookmark[1]{References}{akk-references}
 \bibliographystyle{../linkedtitles}
 \bibliography{../references}
