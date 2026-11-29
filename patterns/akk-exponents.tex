@@ -31,7 +31,7 @@ We determine the exact rational exponent for counting a fixed colorful
 pattern with independent \(n\)-by-\(n\) edge tables in a single tensor
 network over every field. At each junction, three-way rank gives the
 exponent attained by the independent rectangular matrix products of
-Austrin, Kaski and Kubjas.
+Austrin, Kaski and Kubjas~\cite{akk-networks}.
 A weighted triangle cut relaxation gives this cost, and a subset algorithm
 optimizes the tree. For a linear combination on common edge colors, one
 tree must serve every surviving pattern. The unrestricted circuit exponent
@@ -50,17 +50,25 @@ its two matrix indices. Over a field \(F\) consider the formal polynomial
  Z_{H,n}(X)=\sum_{\phi:V\to[n]}
                    \prod_{uv\in E}X^{uv}_{\phi(u),\phi(v)} .
 \]
-An assignment chooses one host vertex per color. On zero-one inputs the
+This is the multilinear form of homomorphism counting studied by
+Austrin, Kaski and Kubjas~\cite{akk-networks}. An assignment chooses one host vertex per color. On zero-one inputs the
 sum counts, in \(F\), the assignments with every required edge present.
 The independent edge tables make \(Z_{H,n}\) a multilinear form with one
 input per edge. Identifying tables can change its complexity.
 
-A network has one input socket per edge table. Its merges put these
-sockets on a tree. At a junction, fixing the indices shared between
+In the model of Austrin, Kaski and Kubjas (AKK)~\cite[Sections 4.3--4.5]{akk-networks},
+each edge table occupies one input socket. The algorithm chooses the
+network connecting these sockets, its auxiliary constant tensors, and
+the order of contraction. A contraction multiplies tensor entries and sums
+over indices internal to the merge. AKK charge the merge once for each
+assignment to its incident indices and minimize the largest charge.
+The network itself may contain cycles. The order of binary merges
+induces a tree on the input sockets. At a junction, fixing the indices shared between
 branches leaves a product of three factors, one per branch. The merge
 pays for every assignment, so its cost bounds the three-way rank of the
 \emph{whole polynomial}, the fewest such products that sum to \(Z_{H,n}\).
-Rectangular matrix multiplication attains the junction exponents.
+Using the rectangular exponent theorem~\cite{matrix-exponent,euclid}, we show that
+rectangular matrix multiplication attains the junction exponents.
 Including the input cost and minimizing the peak over trees gives the exact network exponent
 (Theorem~\ref{thm:main}).
 
@@ -222,7 +230,7 @@ into a three-tensor \(S\). Its rank \(\rk(S)\) is the least number of terms
 \(u\otimes v\otimes w\) with sum \(S\). Applying a linear map in each mode
 is a \emph{restriction}, and can only decrease rank. The tensor power
 \(S^{\otimes k}\) uses \(k\) independent copies with corresponding modes
-grouped. Submultiplicativity of rank gives
+grouped. In Strassen's asymptotic theory~\cite{strassen-spectrum}, submultiplicativity of rank gives
 \(\arank(S)=\lim_k \rk(S^{\otimes k})^{1/k}
 =\inf_k \rk(S^{\otimes k})^{1/k}\).
 
@@ -573,6 +581,9 @@ entries over one label per block. Different blocks may take the same label.
 This description also allows loops and parallel edges, with every edge
 retaining its own matrix. There are no isolated vertices.
 
+For ordinary homomorphism counts, Curticapean, Dell and Marx relate the
+complexity of a linear combination to its surviving patterns~\cite{cdm}.
+Here the colors specify common input sockets across the summands.
 Fix coefficients in \(F\), combine identical endpoint partitions, and discard
 zero coefficients. Write the resulting nonempty sum as
 \[
@@ -762,7 +773,7 @@ orbits under simultaneous permutation of the label alphabet are exactly
 the equality partitions.
 For example, requiring distinct vertices of a pattern to receive
 distinct labels in the common alphabet gives its edge-colorful injective
-count. Inversion on the partitions of its vertices assigns the quotient
+count. M\"obius inversion~\cite{cdm,roth-partial-hom} on the partitions of its vertices assigns the quotient
 by \(\sigma\) the coefficient
 \(\prod_{B\in\sigma}(-1)^{|B|-1}(|B|-1)!\), read in \(F\)
 \cite[equation~(2)]{cdm}. To check the coefficient, sum it over refinements
