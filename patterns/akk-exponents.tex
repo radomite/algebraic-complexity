@@ -37,9 +37,8 @@ of Austrin, Kaski and Kubjas attains this cost. For the converse, conditioning
 on the indices crossing a single merge gives a three-tensor rank bound on
 every realizing network. We give a subset algorithm for the exponent and a
 description of the local cost as the vector relaxation of a weighted triangle
-cut. The four- and five-clique exponents are \(25/8\) and \(4\).
-For the five-clique we also show how an arithmetic circuit beats exponent
-four by evaluating the terms of a signed identity on different trees.
+cut. The network exponents are \(25/8\) for the four-clique and \(4\)
+for the five-clique, which admits a faster unrestricted circuit.
 \end{abstract}
 
 \section{Counting colorful patterns}
@@ -51,32 +50,51 @@ its two matrix indices. Over a field \(F\) consider the formal polynomial
  Z_{H,n}(X)=\sum_{\phi:V\to[n]}
                    \prod_{uv\in E}X^{uv}_{\phi(u),\phi(v)} .
 \]
-An assignment chooses one host vertex in each color. On zero-one inputs
-this counts the color-prescribed copies with all required edges present,
-in the ground field. Independence of the edge tables makes this a
-multilinear form with one input per edge. This distinction matters for a
-lower bound: identifying two input tables can change the computational
-problem.
+An assignment chooses one host vertex per color. On zero-one inputs the
+sum counts, in \(F\), the assignments with every required edge present.
+The independent edge tables make \(Z_{H,n}\) a multilinear form with one
+input per edge. Identifying tables can change its complexity.
 
-For example, write \(a,b,c,d\) for the labels of \(K_4\). Make a matrix
-indexed by \(c,(a,b)\) from the product of the three entries on \(ab,ac,bc\).
-Make a second matrix indexed by \((a,b),d\) from the entries on \(ad,bd\).
-The entrywise pairing of their product with the \(cd\) table is \(Z_{K_4,n}\).
-The two preparations cost \(O(n^3)\). The product has dimensions
-\(n,n^2,n\), with exponent \(25/8\). Could a different tensor network do
-better? We show why every network computing this polynomial encounters at
-least this cost, and give the corresponding test for general \(H\).
-The five-clique separates a single network from an unrestricted circuit.
-Section~\ref{sec:circuits} exhibits two ways of grouping its edge tables
-that become useful in different summands of the same polynomial.
+For \(K_4\) with labels \(a,b,c,d\), form a matrix indexed by \(c,(a,b)\)
+by multiplying the entries on \(ab,ac,bc\), and a matrix indexed by
+\((a,b),d\) from those on \(ad,bd\).
+Their product paired entrywise with the \(cd\) table gives \(Z_{K_4,n}\).
+Preparing the matrices costs \(O(n^3)\). Their multiplication has
+dimensions \(n,n^2,n\) and exponent \(25/8\). We prove this is optimal for a single
+network and give the exponent for every fixed \(H\). Whether an
+unrestricted circuit can do better for \(K_4\) remains
+open.\footnote{Pin the fourth label to one value to recover the triangle
+polynomial. Its derivatives with respect to one edge table give a matrix
+product, so \(9/4\) is a circuit lower bound~\cite{baur-strassen}.}
+
+Once a network merges two sets of tables, they stay together. A circuit
+can give the same table different partners in different summands.
+Fix the indices crossing a junction of the network's tree.
+Each assignment contributes a product of three factors,
+one per branch. The merge pays for every assignment, so its cost bounds
+the three-way rank of the \emph{whole polynomial}, the fewest such products
+whose sum is \(Z_{H,n}\). In a circuit this bound applies to each summand
+on its own tree.
+
+For example, number the four edges at one vertex of \(K_5\) from 1 to 4.
+Section~\ref{sec:circuits} fixes the other six tables so that one summand
+takes row dot products in pairs \(12\) and \(34\), another in pairs
+\(13\) and \(24\). Evaluating all the summands takes \(O(n^2)\) operations,
+although every contraction tree for this specialization has a cut of rank
+\(\Omega(n^3)\). With all ten tables variable, the circuit makes two
+copies of a pair of vertex labels. On each selected digit it writes the
+test that the copies agree as a swap plus a signed correction. The two
+terms admit different contraction orders, and in their sum the inconsistent
+labelings cancel. Across many digits the savings pay for all the terms and
+bring the exponent below the single-network optimum of four.
 
 \paragraph{Cost model.}
 A tensor here is an array over \(F\). A network is a hypergraph with a tensor
 at each vertex. Each hyperedge carries an index, shared by all its incident
 tensors. The value of a closed network is the sum over index assignments of
 the product of the indicated entries. Exactly one vertex, called a socket,
-receives each input table. The remaining tensors are constants. A network
-realizes \(Z_{H,n}\) if its value agrees as a formal multilinear form.
+receives each input table. All other tensors have constant entries in
+\(F\). A network realizes \(Z_{H,n}\) if its value agrees as a formal multilinear form.
 The auxiliary tensors, indices and layout can depend on \(H,n,F\).
 
 Contracting a set of current tensors multiplies them and sums indices
@@ -93,8 +111,9 @@ We use AKK's power and padding convention for matrix multiplication
 \cite[Section 5.2]{akk-networks}. A label of size \(2^h\) may be indexed by
 its \(h\) bits at the same socket. For other sizes one may zero-pad a table
 to the next power of two. This costs \(O_H(n^2)\) across all inputs and
-preserves the value because every vertex lies on an edge. This convention
-allows reindexing a table, while keeping one occurrence of it in the network.
+preserves the value because every vertex lies on an edge. Reindexing
+within a socket lets the network use fast matrix multiplication with one
+occurrence of each input table.
 
 \section{The exponent as a graph parameter}
 A \emph{branch decomposition} \cite{robertson-seymour-x} is an unrooted tree with leaves indexed by
@@ -522,18 +541,7 @@ at least three, and the proved upper exponents below four bound the integer
 branchwidth by three. Their distinct exponents show what the triangle
 weights retain beyond ordinary branchwidth.
 
-\section{What an unrestricted circuit can do}\label{sec:circuits}
-An AKK execution uses each input table at one socket. Once two sets of
-sockets have been merged, every subsequent merge treats their union as
-one operand. An arithmetic circuit can send the same input entry to
-several gates. In one summand it can pair an edge table with its left
-neighbor, and in another with its right neighbor. Only the \emph{sum}
-has to have the coefficients of \(Z_{H,n}\). In Lemma~\ref{lem:branches},
-fixing the indices at a junction separates the \emph{whole output} into
-three factors. In a sum of trees this argument separates only the
-summands that use that junction. Both models already allow signed
-constants and fast matrix multiplication.
-
+\section{Circuit constructions for the five-clique}\label{sec:circuits}
 \subsection{A quadratic circuit facing a cubic cut}
 Keep the four spokes of \(K_5\) as variable matrices \(A_j(i,a_j)\),
 where \(i\) is the center label. Set each of the six leaf-edge matrices
@@ -548,13 +556,10 @@ of \(([4],S)\), including singleton components. The contribution is
 \begin{equation}\label{eq:spoke-expansion}
        \sum_i\prod_B\left(\sum_a\prod_{j\in B} A_j(i,a)\right).
 \end{equation}
-For each \(i\) these are just sums and products of entries in four
-rows, taking \(O(n)\) operations. There are \(n\) rows and only \(2^6\)
-choices of \(S\), giving an \(O(n^2)\) circuit over every field.
-For example, \(S=\{12,34\}\) calls for the row dot products of
-\(A_1,A_2\) and of \(A_3,A_4\). The term for \(S=\{13,24\}\) pairs
-the same four rows differently. Even a formula that recomputes every
-term separately achieves the quadratic bound.
+For fixed \(i,S\), the sums in~\eqref{eq:spoke-expansion} take \(O(n)\)
+operations on the four rows. There are \(n\) choices of \(i\) and \(2^6\)
+of \(S\). Computing each contribution separately gives a subtraction-free
+formula of size \(O(n^2)\) over every field.
 
 Every binary tree on these four sockets has a middle edge giving a
 two-against-two split. Choose a perfect matching of the four leaves
@@ -568,9 +573,7 @@ has rank one, this block has rank at least \((q-1)^2\). The original cut
 therefore has rank at least \(n(q-1)^2\). This argument works for
 \emph{each} of the three splits. Flattening any adjacent three-way
 junction gives that cut, so Lemma~\ref{lem:branches} forces
-\(\Omega(n^3)\) peak charge for a single network. Equation~\eqref{eq:spoke-expansion}
-saves a full power of \(n\) using only sums and products with positive
-integer coefficients.
+\(\Omega(n^3)\) peak charge for a single network.
 
 \paragraph{Where the rank proof stops.}
 Even sharing intermediate gates preserves the junction argument if all
@@ -610,13 +613,12 @@ A circuit lower bound along these lines would have to show that in
 \emph{every such sum}, some summand is expensive on its own tree.
 
 \subsection{All ten five-clique tables variable}\label{sec:full-five}
-The previous example fixed six inputs. For the original \(Z_{K_5,n}\),
-the balanced clique grouping uses matrix dimensions \(n^2,n^2,n\).
-Its largest matrix already has \(n^4\) entries. A circuit can temporarily assign
-inconsistent labels to two occurrences of a vertex, provided other terms
-cancel the resulting monomials. Write the five vertex labels as \(a,b,c,d,e\).
-Split the occurrences of \(a,b\) as follows. In the table below \(a'd\),
-for example, means the entry \(X^{ad}_{a',d}\) of the original \(ad\) table.
+For \(Z_{K_5,n}\) the optimal balanced grouping uses matrix dimensions
+\(n^2,n^2,n\), with \(n^4\) entries in the largest matrix
+(Corollary~\ref{cor:clique}). To construct the circuit, write the five
+labels as \(a,b,c,d,e\) and split the occurrences of \(a,b\) between
+two copies. In the table below \(a'd\) means the entry \(X^{ad}_{a',d}\)
+of the original \(ad\) table.
 \[
  \begin{array}{c|c|c}
  \text{use }a,b&\text{use }a',b'&\text{use neither}\\ \hline
@@ -641,7 +643,6 @@ method and report an earlier five-clique saving~\cite[Sections~3 and~6]{vw-zamir
 The integral factorization appears in Fischer~\cite[Lemma~3.1]{fischer-hyperclique}
 and Jabal Ameli, Mohrin and Nederlof~\cite[Lemma~3]{amn-six}.
 
-The two terms pay for different groupings of the ten inputs.
 \begin{itemize}
 \item \emph{Swap.} On a swapped digit \(b'\) equals \(a\). Thus the
 entries \(ac\) and \(b'c\) use the \emph{same} symbol at their first
@@ -657,27 +658,18 @@ by a different rectangular product. Each corrected digit offers only
 \(\binom{q}{2}\) unordered pairs in place of \(q^2\) ordered ones. The
 matrix products sum the orientations inside each choice of unordered pairs.
 \end{itemize}
-An AKK network can store \(P+K\) in an auxiliary tensor. Its execution
-would still have to choose one hierarchy for the ten sockets. The swap
-makes \(ac,b'c\) siblings, while the correction puts \(ac\) inside the
-group \(ab,ac,bd\), leaving \(b'c\) outside. The groups overlap at \(ac\),
-each has a socket of its own, and \(de\) lies outside both. They cannot
-both occur on one tree. The circuit restores equality in the final sum
-after each term has used its own grouping.
+The swap group \(\{ac,b'c\}\) and the correction group \(\{ab,ac,bd\}\)
+overlap at \(ac\), each has a socket of its own, and \(de\) lies outside
+both. No tree contains both groups, even if one stores \(P+K\) in an
+auxiliary tensor.
 
-For the full polynomial, every single network pays at least \(n^4\) at
-one junction by Corollary~\ref{cor:clique}. The two groupings above give
-an unrestricted exponent at most \(4-1/3200\) over every field, including
-the cost of \emph{all} the terms (Appendix~\ref{app:saving}). Grouping seven
+Counting all the terms gives an unrestricted exponent at most
+\(4-1/3200\) over every field (Appendix~\ref{app:saving}). Grouping seven
 digits at a time improves the upper exponent to less than \(3.992353870\)
 in the \href{small-patterns.pdf#subsection.A.7}{companion fixed-pattern catalogue,
 appendix on the four- and five-clique bounds}. Thus any conversion of these
 circuits into a single AKK network must spend a positive power of the
 palette size even for this fixed pattern.
-For the fully variable \(K_4\) the unrestricted exponent remains open
-between \(9/4\) and \(25/8\). Pinning the fourth label to one value gives the triangle
-lower bound (differentiate in one triangle input to recover a matrix
-product~\cite{baur-strassen}), and the network gives the upper bound.
 
 \appendix
 \section{Counting the cost of the five-clique circuit}\label{app:saving}
