@@ -31,7 +31,7 @@ For undirected Hamiltonian cycles, let $\rho$ be the exponential rank growth per
 
 ### Exact exponents for pattern counting in the Austrin–Kaski–Kubjas model
 
-For every fixed graph with an edge and no isolated vertices, the colorful count with independent edge tables has an exact single-network exponent obtained by scoring the three branches at each merge. The score is the Max-Cut vector relaxation on a weighted triangle, plus the number of labels common to all three branches. An edge-subset algorithm computes the exponent over every field. For the four- and five-cliques it gives $25/8$ and $4$. A worked five-clique circuit beats exponent four by summing terms that group the same edge tables in different ways. [Paper](patterns/akk-exponents.pdf) · [LaTeX source](patterns/akk-exponents.tex)
+For every fixed graph with an edge and no isolated vertices, the colorful count with independent edge tables has an exact single-network exponent obtained by scoring the three branches at each merge. The score is the Max-Cut vector relaxation on a weighted triangle, plus the number of labels common to all three branches. An edge-subset algorithm computes the exponent over every field. For the four- and five-cliques it gives $25/8$ and $4$. A worked five-clique circuit beats exponent four by summing terms that group the same edge tables in different ways. For a linear combination on common edge colors, one tree must serve all surviving patterns. Even two paths can have a sum with circuit exponent two and single-network exponent linear in the number of colors. [Paper](patterns/akk-exponents.pdf) · [LaTeX source](patterns/akk-exponents.tex)
 
 ### Fixed-pattern catalogue
 

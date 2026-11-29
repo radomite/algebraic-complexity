@@ -35,9 +35,10 @@ three classes of vertices supply the dimensions of a rectangular matrix
 product, and a fourth class counts its independent copies. The construction
 of Austrin, Kaski and Kubjas attains this cost. For the converse, conditioning
 on the indices crossing a single merge gives a three-tensor rank bound on
-every realizing network. We give a subset algorithm for the exponent and a
-description of the local cost as the vector relaxation of a weighted triangle
-cut. The network exponents are \(25/8\) for the four-clique and \(4\)
+every realizing network. A weighted triangle cut relaxation gives the local
+cost. A subset algorithm computes the exponent, also for signed sums of
+patterns on common edge colors. The network exponents are \(25/8\)
+for the four-clique and \(4\)
 for the five-clique, which admits a faster unrestricted circuit.
 \end{abstract}
 
@@ -87,6 +88,9 @@ test that the copies agree as a swap plus a signed correction. The two
 terms admit different contraction orders, and in their sum the inconsistent
 labelings cancel. Across many digits the savings pay for all the terms and
 bring the exponent below the single-network optimum of four.
+For a sum of two differently colored paths, Section~\ref{sec:linear}
+gives a quadratic circuit and a network exponent growing linearly in the
+path length.
 
 \paragraph{Cost model.}
 A tensor here is an array over \(F\). A network is a hypergraph with a tensor
@@ -304,7 +308,7 @@ its \(n^2\) entries. For padded inputs one can restrict the coefficient
 tensor back to the original coordinates in each socket. Minimizing over
 the induced trees proves the lower bound in Theorem~\ref{thm:main}.
 
-\section{A network attaining the bound}
+\section{A network attaining the bound}\label{sec:realize}
 Fix a branch decomposition and root it at a distinguished edge socket.
 For a set \(A\) of leaves below a tree edge, let \(\bd A\) consist of the
 vertices incident to edges both in \(A\) and outside \(A\). Its message
@@ -362,7 +366,7 @@ handles all other \(n\). Taking a minimizing tree and, for example,
 \(\eta=\epsilon/2\) absorbs the logarithm into \(n^\epsilon\). This
 completes the proof of Theorem~\ref{thm:main}.
 
-\section{A triangle cut and a subset algorithm}
+\section{A triangle cut and a subset algorithm}\label{sec:subset}
 The usual branchwidth of \(H\) minimizes the largest \(|\bd A|\) over
 the tree edges of a branch decomposition. At a node, form a triangle on
 the branches \(A,B,C\), with edge weights \(a,b,c\). A pattern vertex
@@ -670,6 +674,229 @@ in the \href{small-patterns.pdf#subsection.A.7}{companion fixed-pattern catalogu
 appendix on the four- and five-clique bounds}. Thus any conversion of these
 circuits into a single AKK network must spend a positive power of the
 palette size even for this fixed pattern.
+
+\section{Linear combinations on the same edge colors}\label{sec:linear}
+Give each of \(m\ge1\) edge colors its own ordered \(n\)-by-\(n\) input
+matrix \(X^e\). A pattern using every color once is specified by a partition
+\(\pi\) of the \(2m\) endpoint positions. Positions in the same block belong
+to the same vertex. Its polynomial \(Z_{\pi,n}\) sums the product of the
+entries over one label per block. Different blocks may take the same label.
+This description also allows loops and parallel edges, with every edge
+retaining its own matrix. There are no isolated vertices.
+
+Fix coefficients in \(F\), combine identical endpoint partitions, and discard
+zero coefficients. Write the resulting nonempty sum as
+\[
+                Q_n=\sum_{\pi\in\mathcal S}\lambda_\pi Z_{\pi,n}.
+\]
+For a tree \(T\) on the \(m\) colors, let \(w_\pi(T)\) be the maximum
+of \(2\) and the junction costs \(J_\pi(v)=d_\pi+W(a_\pi,b_\pi,c_\pi)\)
+from~\eqref{eq:width}, counting the blocks of \(\pi\) as vertices.
+
+\begin{theorem}\label{thm:linear}
+The minimum peak and total charges for \(Q_n\) both have exponent
+\begin{equation}\label{eq:common-tree}
+                   \Gamma(\mathcal S)=\min_T\max_{\pi\in\mathcal S}w_\pi(T).
+\end{equation}
+For unrestricted arithmetic circuits, let \(\chi(P)\) be the infimum
+of \(c\) for which size \(O_\epsilon(n^{c+\epsilon})\) suffices for every
+\(\epsilon>0\). Then \(\chi(Q)=\max_{\pi\in\mathcal S}\chi(Z_\pi)\).
+Both statements hold over every field.
+\end{theorem}
+
+\begin{proof}
+\emph{Recovering a summand.}
+Give each label a data coordinate in \([n]\) and a tag in \([L]\), with
+\(L=2m\). For each partition \(\rho\) of the endpoint positions, assign
+distinct tags to its blocks. In the matrix of each color retain only the
+tag pair specified by its two endpoints, putting \(X^e_{ij}\) there and
+zero elsewhere. Denote this substitution by \(P_\rho\). A term survives
+precisely when each block of \(\pi\) is contained in a block of \(\rho\),
+written \(\pi\preceq\rho\). Every surviving assignment has a unique lift
+to the tagged alphabet. Thus
+\[
+       P_\rho Q_{Ln}=\sum_{\pi\preceq\rho}\lambda_\pi Z_{\pi,n},
+\]
+where absent coefficients are zero. In refinement order this system is
+triangular with diagonal one. Inversion writes each surviving \(Z_{\pi,n}\)
+as a linear combination of a fixed number \(C_m\) of projections of
+\(Q_{Ln}\). This is the endpoint version of the product-host extraction
+of Curticapean, Dell and Marx~\cite[Lemma~3.6]{cdm}. The triangular
+system works in the ground field, including positive characteristic.
+
+Every substitution acts separately on the sockets. At \emph{any fixed}
+partition of the sockets into three branches, restriction and rank
+subadditivity therefore give
+\(\rk((Z_{\pi,n})_v)\le C_m\rk((Q_{Ln})_v)\), where the subscript
+denotes grouping the coefficient tensor at that junction. By
+Lemmas~\ref{lem:grouped} and~\ref{lem:copies} the left side is at least
+\(n^{J_\pi(v)}\). Their proofs depend only on equality of endpoint
+positions. Apply this inequality to every \(\pi\) on the actual tree of
+one execution of \(Q_N\), using \(n=\lfloor N/L\rfloor\) and zero-padding
+the remaining palette entries. Lemma~\ref{lem:branches} and the input
+charge \(N^2\) give a peak of \(\Omega_{\mathcal S}(N^{\Gamma(\mathcal S)})\).
+For circuits, each projection merely rewires entries or sets them to
+zero, so a constant number of evaluations on the enlarged palette
+computes any surviving term. Conversely, separate circuits for the terms
+can be added. This proves the assertion about \(\chi\).
+
+\emph{Realizing the common tree.}
+Fix a minimizing \(T\) and \(\eta>0\), and abbreviate
+\(\Gamma=\Gamma(\mathcal S)\). As in Section~\ref{sec:realize}, choose a
+block alphabet \(b=2^p\). For a sufficiently large fixed \(p\), the merge
+for \(\pi\) at \(v\) on one block has a rank decomposition of length
+\(r_{\pi,v}\le b^{J_\pi(v)+\eta}\), simultaneously for all terms and
+junctions. Indeed the merge is the rectangular product with \(b^{d_\pi}\)
+independent copies. Each of its three boundary spaces has dimension at
+most \(r_{\pi,v}\), by flattening. Pad the palette to \(n=b^t\), increasing
+its size by a constant factor.
+
+Carry one shared index with values \(\pi\in\mathcal S\) through the tree.
+At a leaf the selected linear map reads the single input socket, takes
+the diagonal if the edge is a loop, and sums out its private labels.
+At a junction use the
+two input maps and the output map of the selected rank decomposition.
+Pad each boundary space and each rank register to the largest dimension
+required for that block by any selector value, and extend the maps by
+zeros on unused coordinates. Conditional on \(\pi\), these are exactly
+the maps for \(Z_{\pi,n}\). The root weights the selector by \(\lambda_\pi\)
+and sums it once.
+
+All block dimensions, including the raw input dimension \(b^2\), are at
+most \(K=b^{\Gamma+\eta}\). Applying one local map at a time on the \(t\)
+blocks costs at most \(|\mathcal S|K^{t+1}\) per step, since only the
+block being transformed has both its old and new indices present.
+The coordinatewise product shares the same rank register on both
+operands. For two sockets only the final pairing of the leaf messages is
+needed, and for one socket only a leaf sum. These obey the same bound.
+There are \(O_{m,\mathcal S}(t+1)\) steps. Letting \(\eta\)
+decrease proves the upper bound for total charge.
+\end{proof}
+
+The subset algorithm of Section~\ref{sec:subset} computes
+\(\Gamma(\mathcal S)\) by replacing the local cost \(J(A,B,C)\)
+by \(\max_{\pi\in\mathcal S}J_\pi(A,B,C)\). Only the surviving support
+enters this computation. A change of field can change that support.
+Isolated vertices can be included by absorbing a factor \(N\) in \(F\)
+per isolate into the coefficient at palette size \(N\). More generally,
+for a fixed list with size-dependent coefficients let \(\mathcal S_N\)
+be its combined nonzero support. All tag projections in the lower bound
+use coefficients at the same size \(N\), and the selector in the upper
+bound can use those coefficients even after padding. There are only
+finitely many supports, so the two AKK charges are
+\(N^{\Gamma(\mathcal S_N)+o(1)}\) along the sizes with nonempty support.
+An empty support gives the zero polynomial.
+
+\subsection{Paths with different edge orders}\label{sec:path-sums}
+For a word \(i_1\cdots i_m\) listing all the colors, take the path whose
+edges occur in that order, oriented along the path. Its polynomial is
+\(\mathbf1^{\mathsf T}X^{i_1}\cdots X^{i_m}\mathbf1\). Successive
+matrix--vector products take \(O(mn^2)\) operations, with peak
+charge \(n^2\) in a single network. Setting all but
+one matrix to the identity gives the sum of its \(n^2\) entries, so
+the circuit exponent is two.
+
+For four colors, a tree is determined by the split on its middle edge.
+Here are its costs for three paths.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Edge order & \(12\mid34\) & \(13\mid24\) & \(14\mid23\)\\
+\midrule
+\(1234\) & \(2\) & \(3\) & \(9/4\)\\
+\(1342\) & \(9/4\) & \(2\) & \(3\)\\
+\(1423\) & \(3\) & \(9/4\) & \(2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first row the consecutive pairs can be contracted at exponent
+two. The alternating split \(13\mid24\) cuts all three internal vertex
+labels, so its flattening has rank \(n^3\), and three labels suffice at
+either junction. On \(14\mid23\), the junction joining edges 2 and 3
+has one label shared by each pair of branches, giving \(W(1,1,1)=9/4\).
+The junction joining the two end edges has cost two. Relabeling gives
+the other rows. To price a sum, take the largest entry in each column
+among its rows, then the smallest of these column values. The first two
+paths have sum exponent \(9/4\) in AKK, and all three have sum exponent
+three. Both sums have circuit exponent two. These comparisons hold for
+any nonzero weights on the indicated paths over every field.
+
+\begin{corollary}\label{cor:two-paths}
+For every sufficiently large \(m\) there are two orders of the same
+\(m\) edge colors whose path polynomials have a sum of circuit size
+\(O(mn^2)\) and single-network exponent greater than \(m/64\).
+\end{corollary}
+\begin{proof}
+For a subset \(S\) of colors, mark its positions by ones in the path
+order and the other positions by zeros. Each change of bit is one
+independent vertex label shared across the cut \(S\mid S^c\).
+The flattening rank of that path is therefore \(n\) to the number of
+changes. Call \(S\) balanced if \(m/3\le |S|\le 2m/3\). We find two
+orders such that every balanced \(S\) has more than \(m/64\) changes
+in at least one of them.
+
+Fix the first order and put \(d=\lfloor m/64\rfloor\). The number \(B\)
+of binary strings with at most \(d\) changes satisfies
+\[
+ B=2\sum_{j=0}^d \binom{m-1}{j}
+ \le 2\cdot 64^d(1+1/64)^{m-1}\le 2^{1+m/8}.
+\]
+The last step uses \(1+x\le e^x\) and \(e<4\). In a uniform random
+second order the string of a fixed \(s\)-element set is uniform among
+the \(\binom{m}{s}\) strings of weight \(s\). Choosing one element from
+each of \(\min(s,m-s)\) disjoint pairs, and taking complements if
+necessary, gives at least \(2^{m/3}\) such strings for balanced \(s\).
+At most \(B\) sets fail the change threshold in the first order. Thus
+the probability that any balanced set fails it in both orders is at most
+\(B^2/2^{m/3}<1\) for large \(m\).
+
+Every trivalent tree on the colors has a balanced edge. Walk toward a
+branch containing more than half the leaves as long as there is one.
+At the stopping node its largest branch has between \(m/3\) and \(m/2\)
+leaves. On this edge one of the two paths has flattening exponent
+greater than \(m/64\), hence so does the maximum of their tree costs.
+Apply Theorem~\ref{thm:linear}. Conversely at most \(m-1\) internal path
+vertices cross any junction, and \(W(a,b,c)\le a+b+c\), so the exponent
+is at most \(m-1\). Two matrix--vector chains give the stated circuit size.
+\end{proof}
+Consequently a conversion of circuits to single AKK executions with
+multiplicative overhead \(f(m)n^{g(m)}\) on all these sums requires
+\(g(m)>m/64-2\) for every sufficiently large \(m\).
+
+\subsection{Equality types and missing colors}\label{sec:equality-rules}
+Suppose the coefficient of a choice of entries in the \(m\) matrices is
+a fixed function \(f(\rho)\) of the equality partition of their \(2m\)
+endpoint labels. Solving
+\(f(\rho)=\sum_{\pi\preceq\rho}\lambda_\pi\) gives precisely the support
+for~\eqref{eq:common-tree}. On palettes of size at least \(2m\), the
+orbits under simultaneous permutation of the label alphabet are exactly
+the equality partitions.
+For example, requiring distinct vertices of a pattern to receive
+distinct labels in the common alphabet gives its edge-colorful injective
+count. Inversion on the partitions of its vertices assigns the quotient
+by \(\sigma\) the coefficient
+\(\prod_{B\in\sigma}(-1)^{|B|-1}(|B|-1)!\), read in \(F\)
+\cite[equation~(2)]{cdm}. To check the coefficient, sum it over refinements
+of a given equality type. On each block this sums the signs of permutations
+of that block, grouped by their cycles. The sum is one on a singleton
+and zero on every larger block. Each edge keeps its color in the quotient.
+
+\paragraph{Different sets of colors.}
+The socket model is linear in each input. To accommodate a term of degree
+zero in some inputs, give socket \(e\) a scalar coordinate \(t_e\)
+alongside \(X^e\), and multiply each term by \(\prod_{e\ {\rm omitted}}t_e\).
+Setting all \(t_e=1\) recovers the original polynomial. Formula
+\eqref{eq:common-tree} applies to this enlarged input on the union of
+the colors, counting only the active endpoints in each term. Indeed,
+projecting each socket onto its matrix or scalar coordinates isolates a
+prescribed active set. Tag inversion then applies within it. In the upper
+construction the selected leaf reads \(t_e\) at each
+inactive color. One can store \(t_e\) in a distinguished extra cell of
+the input matrix and the data in a disjoint \(n\)-by-\(n\) submatrix.
+One extra flag on each endpoint distinguishes these coordinates, with
+constant overhead. For circuits on the original inputs, inclusion--exclusion
+over colors set to zero isolates each active set directly, giving the same
+maximum rule for \(\chi\).
 
 \appendix
 \section{Counting the cost of the five-clique circuit}\label{app:saving}
