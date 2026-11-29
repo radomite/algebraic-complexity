@@ -1,0 +1,529 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\usepackage[hmargin=1.1in,vmargin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,hyperref}
+\definecolor{linkblue}{RGB}{25,65,100}
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+  pdftitle={Exact exponents for pattern counting in the Austrin-Kaski-Kubjas model},
+  pdfsubject={Colorful graph patterns, tensor network contractions and branch decompositions}}
+\usepackage{tikz}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\MM}{\mathsf{MM}}
+\newcommand{\rk}{\operatorname{R}}
+\newcommand{\arank}{\widetilde{\operatorname{R}}}
+\newcommand{\width}{\gamma}
+\newcommand{\bw}{\operatorname{bw}}
+\newcommand{\bd}{\partial}
+\DeclareMathOperator{\cost}{cost}
+\title{Exact exponents for pattern counting in the\\ Austrin--Kaski--Kubjas model}
+\author{}
+\date{November 29, 2026}
+\input{../page-notice.tex}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Give each edge of a fixed graph its own matrix of weights on a pair of
+\(n\)-element palettes. What is the least cost of a tensor network that sums
+the weights of all colorful copies? We give an exact rational exponent for
+every pattern, over every field. At each node of a branch decomposition,
+three classes of vertices supply the dimensions of a rectangular matrix
+product, and a fourth class counts its independent copies. The construction
+of Austrin, Kaski and Kubjas attains this cost. For the converse, conditioning
+on the indices crossing a single merge gives a three-tensor rank bound on
+every realizing network. We give a subset algorithm for the exponent and a
+description of the local cost as the vector relaxation of a weighted triangle
+cut. The four- and five-clique exponents are \(25/8\) and \(4\).
+\end{abstract}
+
+\section{Counting colorful patterns}
+Let \(H=(V,E)\) be a fixed finite simple graph with at least one edge and no
+isolated vertices. Each vertex has a separate palette indexed by
+\([n]=\{1,\ldots,n\}\). Orient each edge arbitrarily to specify the order of
+its two matrix indices. Over a field \(F\) consider the formal polynomial
+\[
+ Z_{H,n}(X)=\sum_{\phi:V\to[n]}
+                   \prod_{uv\in E}X^{uv}_{\phi(u),\phi(v)} .
+\]
+An assignment chooses one host vertex in each color. On zero-one inputs
+this counts the color-prescribed copies with all required edges present,
+in the ground field. Independence of the edge tables makes this a
+multilinear form with one input per edge. This distinction matters for a
+lower bound: identifying two input tables can change the computational
+problem.
+
+For example, write \(a,b,c,d\) for the labels of \(K_4\). Make a matrix
+indexed by \(c,(a,b)\) from the product of the three entries on \(ab,ac,bc\).
+Make a second matrix indexed by \((a,b),d\) from the entries on \(ad,bd\).
+The entrywise pairing of their product with the \(cd\) table is \(Z_{K_4,n}\).
+The two preparations cost \(O(n^3)\). The product has dimensions
+\(n,n^2,n\), with exponent \(25/8\). Could a different tensor network do
+better? We show why every network computing this polynomial encounters at
+least this cost, and give the corresponding test for general \(H\).
+
+\paragraph{Cost model.}
+A tensor here is an array over \(F\). A network is a hypergraph with a tensor
+at each vertex. Each hyperedge carries an index, shared by all its incident
+tensors. The value of a closed network is the sum over index assignments of
+the product of the indicated entries. Exactly one vertex, called a socket,
+receives each input table. The remaining tensors are constants. A network
+realizes \(Z_{H,n}\) if its value agrees as a formal multilinear form.
+The auxiliary tensors, indices and layout can depend on \(H,n,F\).
+
+Contracting a set of current tensors multiplies them and sums indices
+internal to the set, retaining indices with an incidence outside.
+Its charge is the product of the dimensions of all distinct indices
+incident to the set before the step. The AKK cost is the largest charge in
+the execution, minimized over executions and realizations
+\cite[Sections 4.3--4.5]{akk-networks}. One may use binary merges: refining a
+multiple merge uses only indices already charged to it at each substep.
+Unary index sums can be kept separately. The \emph{total charge} sums the
+charges and bounds the number of scalar operations up to a constant.
+
+We use AKK's power and padding convention for matrix multiplication
+\cite[Section 5.2]{akk-networks}. A label of size \(2^h\) may be indexed by
+its \(h\) bits at the same socket. For other sizes one may zero-pad a table
+to the next power of two. This costs \(O_H(n^2)\) across all inputs and
+preserves the value because every vertex lies on an edge. This convention
+allows reindexing a table, while keeping one occurrence of it in the network.
+
+\section{The exponent as a graph parameter}
+A \emph{branch decomposition} \cite{robertson-seymour-x} is an unrooted tree with leaves indexed by
+\(E\) and all internal vertices of degree three. Removing an internal node
+\(v\) partitions the edges into three sets \(A,B,C\). A pattern vertex
+\emph{meets} a part if it is incident to an edge in that part. Let \(a,b,c\)
+be the numbers of vertices meeting, respectively, just \(A,B\), just \(B,C\),
+and just \(C,A\). Let \(d\) count those meeting all three. Vertices meeting
+only one part contribute no indices between the parts.
+
+For nonnegative integers \(a,b,c\), sort them as \(x\ge y\ge z\) and define
+\begin{equation}\label{eq:omega}
+ W(a,b,c)=
+ \begin{cases}
+ x+y,&(x+y)z\le xy,\\[2mm]
+ \dfrac{(xy+xz+yz)^2}{4xyz},&(x+y)z>xy .
+ \end{cases}
+\end{equation}
+In particular \(W(x,y,0)=x+y\), including zero dimensions in the
+\emph{exponents} (the corresponding index range has size one).
+Give \(v\) the cost \(J(A,B,C)=d+W(a,b,c)\). Define
+\begin{equation}\label{eq:width}
+ \width(H)=\min_T\,\max\bigl(\{2\}\cup
+       \{J(A_v,B_v,C_v): v\text{ internal in }T\}\bigr).
+\end{equation}
+For one or two edges there are no internal nodes and we set \(\width(H)=2\).
+The \(2\) is the input table exponent.
+
+\begin{theorem}\label{thm:main}
+For every field \(F\), the minimum peak charge and the minimum total charge
+of a single realizing network for \(Z_{H,n}\) are both \(n^{\width(H)+o(1)}\).
+In particular every execution has peak charge at least \(n^{\width(H)}\),
+and for each \(\epsilon>0\) some execution has total charge
+\(O_{H,F,\epsilon}(n^{\width(H)+\epsilon})\).
+\end{theorem}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,thick,
+  part/.style={fill=white,inner sep=2.5pt},every node/.style={font=\small}]
+\coordinate (o) at (0,0);
+\draw (o) -- (-1.45,.72) node[part,above] {\(A=\{ab,ac,bc\}\)};
+\draw (o) -- (1.45,.72) node[part,above] {\(B=\{ad,bd\}\)};
+\draw (o) -- (0,-.78) node[part,below] {\(C=\{cd\}\)};
+\fill (o) circle (2pt);
+\begin{scope}[xshift=5.2cm]
+\coordinate (A) at (-1.1,.72); \coordinate (B) at (1.1,.72);
+\coordinate (C) at (0,-.82);
+\draw (A) -- node[part,above] {\(a,b\)} (B)
+          -- node[part,right] {\(d\)} (C)
+          -- node[part,left] {\(c\)} (A);
+\node[part] at (A) {\(A\)}; \node[part] at (B) {\(B\)};
+\node[part] at (C) {\(C\)};
+\end{scope}
+\end{tikzpicture}
+\caption{A junction for \(K_4\). On the left, each branch lists its edge
+tables. On the right, each side lists the vertex labels its two branches
+share. The three side weights are \(2,1,1\). There is no common label.}
+\label{fig:branches}
+\end{figure}
+
+\paragraph{Relation to earlier results.}
+Equation (5.9) in the proof of AKK Lemma 5.6 already identifies the four
+classes \(a,b,c,d\) and implements the rectangular merge. Their stated bound
+uses branchwidth, and their Lemma 5.7 keeps the balanced rectangular shape
+for cliques \cite{akk-networks}. The clique grouping goes back to
+Ne\v{s}et\v{r}il and Poljak and its rectangular version to Eisenbrand and
+Grandoni \cite{nesetril-poljak,eisenbrand-grandoni}. AKK's lower bound
+uses a matrix flattening at a tree \emph{edge} (Theorem 1.4). For \(K_4\)
+they explicitly compute socket width \(n^3\). Our converse keeps all
+three branches at a tree \emph{node}. It yields the symbolic equality in
+\eqref{eq:width} with the rectangular exponent left unevaluated.
+The external numerical input is the exact all-fields rectangular
+matrix multiplication theorem \cite{matrix-exponent,euclid}.
+We state the tensor form of this input below. The proof of the pattern
+classification uses no circuit lower bound for the clique polynomial.
+
+\section{What one merge must pay}
+For a scalar multilinear form, its coefficient tensor has one mode (array
+index) per input. An entry is the coefficient obtained by choosing one
+coordinate from each input. Grouping the modes in three sets turns it
+into a three-tensor \(S\). Its rank \(\rk(S)\) is the least number of terms
+\(u\otimes v\otimes w\) with sum \(S\). Applying a linear map in each mode
+is a \emph{restriction}, and can only decrease rank. The tensor power
+\(S^{\otimes k}\) uses \(k\) independent copies with corresponding modes
+grouped. Submultiplicativity of rank gives
+\(\arank(S)=\lim_k \rk(S^{\otimes k})^{1/k}
+=\inf_k \rk(S^{\otimes k})^{1/k}\).
+
+\begin{lemma}[The three branches of an execution]\label{lem:branches}
+Every execution on at least three sockets induces a branch decomposition of
+the sockets. At each internal node, the rank of the coefficient tensor grouped
+along its three branches is at most the charge of a single merge.
+\end{lemma}
+\begin{proof}
+Take the binary execution tree with leaves for the original network
+tensors. Ignore the root orientation, take the minimal subtree spanning
+the input sockets, and suppress degree-two vertices. Each surviving internal
+node comes from a merge whose two operands and exterior all contain
+sockets. These three regions partition the original network vertices.
+Every original index meeting two or three regions is still present when
+the two operands meet: an earlier contraction could only eliminate an index
+wholly internal to the contracted region. All these crossing indices are
+incident to at least one operand, so their joint range is at most the merge
+charge. This remains true if a multiple merge was first refined.
+
+Fix one assignment of the crossing indices. The remaining index sums now
+factor over the three regions. The result is a product of one multilinear
+form on the sockets of each region, hence one simple tensor on the three
+grouped modes. Summing over assignments proves the bound, including for
+arbitrary choices of the auxiliary constants.
+\end{proof}
+
+Write \(\Delta_s=\sum_{i=1}^s e_i\otimes e_i\otimes e_i\), and write
+\[
+ \MM_{P,Q,R}=\sum_{i=1}^P\sum_{j=1}^Q\sum_{k=1}^R
+                  e_{i,k}\otimes e_{i,j}\otimes e_{j,k}.
+\]
+Pairing this tensor with three matrices gives a matrix product followed
+by an entrywise pairing. For a tripartition of \(E\), put
+\(S=\MM_{n^a,n^b,n^c}\).
+
+\begin{lemma}[The grouped pattern tensor]\label{lem:grouped}
+The tensor of \(Z_{H,n}\) grouped by \(A,B,C\) and the tensor
+\(\Delta_{n^d}\otimes S\) restrict to one another.
+\end{lemma}
+\begin{proof}
+An entry of the coefficient tensor is one precisely when all occurrences of
+each vertex label agree, and zero otherwise. The choices for different
+vertices are independent. Within a group, \(t\ge1\) copies of the same
+label occupy the span of \(e_i^{\otimes t}\). Encoding or decoding this
+basis is a local linear map. A label seen by only one group supplies a
+nonzero all-ones vector, which can be inserted or removed by a coordinate
+functional over any field. A label seen by precisely two groups supplies
+their equality tensor \(\sum_i e_i\otimes e_i\). Bundling the three kinds
+of pair labels gives exactly the three paired indices in \(S\). The remaining
+\(d\) labels are common to all three groups and give \(\Delta_{n^d}\).
+\end{proof}
+
+\paragraph{Imported rectangular exponent.}
+Over every field, for \(n\ge2\),
+\begin{equation}\label{eq:import}
+            \arank(\MM_{n^a,n^b,n^c})=n^{W(a,b,c)} .
+\end{equation}
+This is the asymptotic-rank formulation of the exact rectangular exponent
+theorem \cite{matrix-exponent,euclid}. The all-fields statement and its
+supporting papers are collected in \cite{openai-rectangular-scope}. Tensor powers replace \(n\) by \(n^k\).
+For positive weights the sorted formula in that theorem is
+\(x+y+[(x+y)z-xy]_+^2/(4xyz)\), with \([t]_+=\max(t,0)\).
+Expanding the square gives \eqref{eq:omega}. If \(z=0\), expansion into
+\(n^{x+y}\) terms and a matrix flattening of that rank give
+\eqref{eq:import} directly.
+
+For clarity, the passage between operation exponents and asymptotic rank
+can also be seen as follows. In a circuit for a bilinear map, retain the
+parts of bidegrees \((0,0),(1,0),(0,1),(1,1)\) in the two inputs.
+A multiplication introduces at most two new products of linear forms into
+the last part. All outputs are linear combinations of these products.
+A circuit of size \(L\) thus gives tensor rank at most \(2L\).
+Conversely, a rank-\(r\) decomposition at a fixed size, repeated over
+\(h\) digits, computes the powered map in \(O(h r^{h+1})\) operations
+by the block construction in the next section (with no common index).
+Padding to the next fixed-base power gives the same operation exponent
+for intermediate sizes. Applying both observations along powers and
+taking roots identifies the two exponents.
+
+\begin{lemma}[Independent copies]\label{lem:copies}
+For a nonzero three-tensor \(S\), \(\arank(\Delta_s\otimes S)=s\arank(S)\).
+\end{lemma}
+\begin{proof}
+Put \(r=\arank(S)\). Expanding the diagonal in the \(h\)-th power gives the
+upper bound \(s^h\rk(S^{\otimes h})\) on ordinary rank. For the reverse,
+a diagonal of length \(M\) can supply any tensor of rank at most \(M\):
+send its basis vectors in the three modes to the factors of a rank
+decomposition. Suppose \(s,r>1\) and choose \(u>r\). For large \(h\), take
+\(j=\lfloor h\log s/\log u\rfloor\). Then
+\(\rk(S^{\otimes j})\le u^j\le s^h\). The \(h\)-th power of
+\(\Delta_s\otimes S\) therefore restricts to \(S^{\otimes(h+j)}\), whose
+rank is at least \(r^{h+j}\). Take \(h\)-th roots and let \(u\downarrow r\).
+If \(s=1\) the identity is immediate. If \(r=1\), selecting a nonzero entry
+of \(S\) extracts \(\Delta_s\), of asymptotic rank \(s\) by flattening.
+\end{proof}
+
+By Lemmas~\ref{lem:branches}--\ref{lem:copies}, at every node the peak
+charge is at least the ordinary rank, hence at least
+\(n^{d+W(a,b,c)}\). The first contraction involving an input table charges
+its \(n^2\) entries. For padded inputs one can restrict the coefficient
+tensor back to the original coordinates in each socket. Minimizing over
+the induced trees proves the lower bound in Theorem~\ref{thm:main}.
+
+\section{A network attaining the bound}
+Fix a branch decomposition and root it at a distinguished edge socket.
+For a set \(A\) of leaves below a tree edge, let \(\bd A\) consist of the
+vertices incident to edges both in \(A\) and outside \(A\). Its message
+\(M_A\) is the weighted sum on the edges of \(A\) with the labels on
+\(\bd A\) fixed. Only vertices incident to \(A\) enter that sum.
+At a singleton, sum away any private endpoints of the input table.
+This costs \(O(n^2)\). When two child sets \(A,B\) merge, let
+\(C=E\setminus(A\cup B)\). Bundle the \(AB,BC,CA\) labels into
+\(i,j,k\), respectively, and write \(s\) for the common labels. By separating
+the assignments on the two children one obtains
+\begin{equation}\label{eq:merge}
+ M_{A\cup B}(s,j,k)=\sum_i M_A(s,k,i)\,M_B(s,i,j).
+\end{equation}
+At the end, pair the message on the complement of the root socket with
+the message at that socket. The last pairing costs \(O(n^2)\). For two
+sockets this pairing is the whole computation after the leaf sums. For
+one socket just sum the entries.
+
+We give the implementation of \eqref{eq:merge} because evaluating the
+same input socket several times would change the model. Write \(n=2^h\)
+for now, fix \(\eta>0\), and put \(W=W(a,b,c)\).
+By \eqref{eq:import} fix a block of \(p\) bits whose matrix multiplication
+tensor has a rank decomposition of length
+\(r\le 2^{p(W+\eta)}\). In a rank decomposition the two inputs undergo
+linear maps to a common register of length \(r\). Multiply the resulting
+vectors coordinatewise and apply a third linear map to obtain the output.
+The three ordinary matrix spaces in one block have dimensions at most
+\(r\), as seen by flattening the tensor along each of its modes.
+
+Pad the labels to a multiple \(p\lceil h/p\rceil\) of bits. This increases
+their range by a constant factor depending only on \(p\). Put
+\(t=\lceil h/p\rceil\). On the first child apply its block input map on each
+of its \(t\) blocks in sequence, always carrying the common index \(s\).
+Each operation attaches one constant matrix on a single old block and
+its replacement. The other \(t-1\) block dimensions are at most \(r\).
+Even including both old and new dimensions at this step costs at most
+\(r^{t+1}\) times the range of \(s\). Do the same on the second child.
+The coordinatewise product identifies the two rank registers block by
+block, so its charge is only \(r^t\) times the range of \(s\). The output
+map is applied one block at a time in the same fashion. Passing \(s\)
+along a common hyperedge implements all its values in the same network.
+These operations implement the tensor power of the block identity, hence
+exactly \eqref{eq:merge}. A register with trivial dimension can be omitted.
+
+Consequently each merge uses \(O_{H,\eta}(\log n+1)\) steps of charge
+\(O_{H,F,\eta}(n^{d+W+\eta})\). One may choose a single block length
+large enough for every junction of the fixed tree. Align the output block
+indices with the parent input, permuting their names as necessary.
+If two original sockets need distinct names for a shared index, attach
+equality tensors one digit at a time to give the wire a fresh name. A
+step carries only one extra bounded-size digit, preserving the exponent. Every
+child message is consumed once, so attaching the constructions bottom-up
+gives one network with the original edge sockets. The initial zero padding
+handles all other \(n\). Taking a minimizing tree and, for example,
+\(\eta=\epsilon/2\) absorbs the logarithm into \(n^\epsilon\). This
+completes the proof of Theorem~\ref{thm:main}.
+
+\section{A triangle cut and a subset algorithm}
+The usual branchwidth of \(H\) minimizes the largest \(|\bd A|\) over
+the tree edges of a branch decomposition. At a node, form a triangle on
+the branches \(A,B,C\), with edge weights \(a,b,c\). A pattern vertex
+meeting all three contributes one to each incident boundary. Thus the
+largest of the three boundaries is \(d+\operatorname{MaxCut}(a,b,c)\),
+where \(\operatorname{MaxCut}(a,b,c)=x+y\). The exact charge has a
+parallel description using unit vectors.
+
+\begin{lemma}\label{lem:sdp}
+The value of the standard Max-Cut semidefinite relaxation on a triangle
+with weights \(a,b,c\) is \(W(a,b,c)\).
+\end{lemma}
+\begin{proof}
+In the real vector formulation of Goemans and Williamson~\cite{goemans-williamson},
+an edge of weight \(w\) with unit endpoint vectors \(u,v\) contributes
+\(w(1-u\cdot v)/2\). Fix the inner product \(t\in[-1,1]\) of the vectors
+at the ends of the lightest edge, of weight \(z\). The third vector may
+point opposite their \(x,y\)-weighted sum. Every \(t\) is realizable in
+the plane, so the optimum is
+\[
+ \tfrac12\left(x+y+z+
+       \max_{-1\le t\le1}\bigl(\sqrt{x^2+y^2+2xy\,t}-zt\bigr)\right).
+\]
+If \(xy=0\) this equals \(x+y\). Otherwise the function being maximized
+is concave. Its derivative at \(1\) is \(xy/(x+y)-z\). If this is
+nonnegative, \(t=1\) attains \(x+y\). Otherwise the maximum occurs at
+\(\sqrt{x^2+y^2+2xy\,t}=xy/z\): the right side lies between \(x-y\)
+and \(x+y\) because \(z\le y\) and \(z>xy/(x+y)\). Substitution gives
+the second line of \eqref{eq:omega}.
+\end{proof}
+
+Thus a junction pays extra above its largest boundary precisely when
+\(z(x+y)>xy\). For \((2,1,1)\) the ordinary cut has value \(3\) and its
+relaxation has value \(25/8\). Counting \emph{all} vertices meeting two
+or more parts would give \(d+x+y+z\), the size of the bag at this node
+in the associated tree decomposition. Widths specified by functions of
+node partitions have been studied by Amini, Mazoit, Nisse and
+Thomass\'e~\cite{amini-partitions}.
+
+\paragraph{Comparison with branchwidth.}
+Put \(b_H=\max(2,\bw(H))\), with the input floor applying also to one or
+two edges. Then
+\[
+                   b_H\ \le\ \width(H)\ \le\ 9b_H/8 .
+\]
+For the lower bound each integral cut is feasible in the vector relaxation.
+For the upper bound the excess \(W-x-y\) is zero or at most \(z/4\):
+in the positive case \(0<(x+y)z-xy\le z^2\) since
+\((x-z)(y-z)\ge0\), and \(z^4/(4xyz)\le z/4\).
+Also \(z\le (x+y)/2\). Use a tree attaining branchwidth and add the \(d\)
+common labels. The triangle pattern has branchwidth two and exponent
+\(9/4\), so the ratio is sharp.
+
+\paragraph{Computing the exact rational number.}
+Write \(m=|E|\ge3\) and fix a root socket \(e_0\). For each nonempty
+\(S\subseteq E\setminus\{e_0\}\), let \(D(S)\) be the optimum maximum
+charge exponent inside a subtree on \(S\), whose third, exterior side is
+always measured in the full pattern. In increasing order of \(|S|\), set
+\[
+\begin{aligned}
+D(\{e\})&=2,\\
+D(S)&=\min_{\emptyset\ne A\subsetneq S}\max\bigl\{
+ D(A),D(S\setminus A),J(A,S\setminus A,E\setminus S)\bigr\}.
+\end{aligned}
+\]
+The answer is \(D(E\setminus\{e_0\})\). Indeed, the children of the top
+node partition \(S\), and conversely any two such subtrees can be attached
+there. This proves the recurrence by induction. Counting each edge as
+outside, in the left child, or in the right child gives
+\(O(3^m\operatorname{poly}(|H|))\) time and
+\(O(2^m\operatorname{poly}(|H|))\) space. All comparisons use exact rational
+arithmetic in \eqref{eq:omega}. Recording a minimizing split returns a
+layout attaining the exponent.
+
+\section{Cliques and small patterns}
+\begin{corollary}\label{cor:clique}
+For \(k\ge3\), let \(p,q,r\) be the three integers with sum \(k\) differing
+by at most one. Then \(\width(K_k)=W(p,q,r)\).
+\end{corollary}
+\begin{proof}
+In any branch decomposition, the minimal subtrees spanning the edge
+sockets incident to each clique vertex intersect pairwise: two clique
+vertices share their edge socket. Pairwise intersecting subtrees of a tree
+have a common node. To see this, root the tree anywhere and choose a
+subtree whose nearest point to the root is deepest. For each other subtree,
+the path from the root to an intersection point passes through both
+nearest points, so it contains the deeper one in that other subtree.
+The common node is internal since an edge leaf belongs to only its two
+endpoint subtrees. Minimality then forces each of the \(k\) labels to
+meet at least two branches there.
+
+For each label meeting all three branches we can erase its occurrence
+in one branch by a local linear map sending each label basis vector to
+one. The remaining tensor, on its local supports, is a rectangular tensor
+with pair counts \(i,j,\ell\) summing to \(k\). Its exponent is at least
+\(W(p,q,r)\). Indeed the vector objective of Lemma~\ref{lem:sdp} makes
+\(W\) symmetric and convex in its nonnegative weights, being a maximum
+of linear functions. Moving one unit from a coordinate to another at
+least two smaller gives a convex combination of the original triple and
+its transposition. Repeating gives the balanced triple without increasing
+\(W\). Restriction cannot raise rank, which proves the lower bound.
+
+For the upper bound partition the vertices into three groups of sizes
+\(p,q,r\). Assign each edge to a pair of groups containing both ends,
+choosing either incident pair for an edge internal to one group. For each
+pair make the table of products of its assigned entries, indexed by all
+labels in those two groups. Multiplying the edge tables on their shared
+indices and extending by any absent indices costs at most
+\(O_k(n^{\max(p+q,q+r,r+p)})\). The three resulting tables contract to one
+rectangular product and scalar pairing of exponent \(W(p,q,r)\). This
+dominates the preparation by the matrix flattening bound.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Pattern & Balanced triple & Largest boundary at that merge & Exact exponent\\
+\midrule
+\(K_3\) & \(1,1,1\) & \(2\) & \(9/4\)\\
+\(K_4\) & \(2,1,1\) & \(3\) & \(25/8\)\\
+\(K_5\) & \(2,2,1\) & \(4\) & \(4\)\\
+\(K_6\) & \(2,2,2\) & \(4\) & \(9/2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For \(K_5\) the lightest side is exactly at the threshold in
+\eqref{eq:omega}. For \(K_6\) the side lengths of the matrix product are
+all \(n^2\), giving twice the triangle exponent.
+
+\paragraph{Forests and cyclic graphs of treewidth two.}
+For a forest with an edge the exponent is two. Sum a leaf label into
+a message on its parent, multiply messages there, and continue towards
+a root in each component. No step needs more than the entries of a
+two-label table. The first edge socket supplies the lower bound.
+
+For a graph admitting an elimination order of width at most two
+(a partial \(2\)-tree), eliminate vertices after joining their remaining
+neighbors by a fill edge whenever necessary. Each eliminated vertex has at
+most two remaining neighbors. Combine tables on the same pair entrywise
+and absorb any unary factors. Summing out a vertex with two neighbors
+takes one square matrix product, and leaves a table on its neighbor pair.
+A vertex with fewer neighbors costs \(O(n^2)\). Every factor is consumed
+once. This proves upper exponent \(9/4\). If the graph contains a cycle,
+retain three edges on that cycle, and freeze the other cycle edges to
+identity tables. Freeze all off-cycle edges to ones, pinning each off-cycle
+vertex to a prescribed label by a unary mask on any one of its incident
+edges. Multiple such masks can occupy one edge. The resulting three-input
+form is exactly the triangle. Replacing sockets by constants preserves an
+execution and its charges, so the lower exponent is \(9/4\) as well.
+
+\paragraph{A junction with a common label.}
+Take a four-clique on \(1,2,3,4\). For each \(i=1,2,3\), add a vertex
+\(v_i\) adjacent to the three core vertices other than \(i\). The resulting
+graph has exponent \(13/4\). To see the upper bound, form three branches,
+one per \(v_i\). In its branch sum the three incident edge factors over the
+label of \(v_i\), keeping its three neighbors' labels free. Bundling two
+neighbor labels forms an \(n^2\)-by-\(n\) array of pairwise products in
+\(O(n^3)\) operations. A rectangular matrix product with the last edge
+then gives the branch table at exponent \(25/8\). Assign each core edge to
+a branch containing both ends and multiply its weight into that table.
+At the central junction vertex 4 is common and each of \(1,2,3\) meets
+one pair of branches, giving exponent \(1+W(1,1,1)=13/4\).
+
+Conversely the four core subtrees have a common node by the clique
+argument. If a tree edge has boundary at least four we are done. Otherwise
+the three boundaries around this node together contain at most nine vertex
+occurrences, of which the four core labels use at least eight. Any \(v_i\)
+meeting two branches would need two more. Thus each \(v_i\) has all its
+edges in one branch, whose boundary contains its three core neighbors.
+Two of these vertices in one branch would force a boundary of size four.
+The three boundaries are therefore exactly the three indicated triples
+of core vertices, forcing the central charge \(13/4\). This graph and
+\(K_4\) have the same branchwidth: the common-node incidence count gives
+at least three, and the proved upper exponents below four bound the integer
+branchwidth by three. Their distinct exponents show what the triangle
+weights retain beyond ordinary branchwidth.
+
+\paragraph{Scope.}
+The theorem gives the exponent for one freely designed AKK network,
+including all its auxiliary tensors. An unrestricted arithmetic circuit
+can sum expressions evaluated with different branch decompositions. The
+three branches in Lemma~\ref{lem:branches} must belong to one execution. The conclusion for an arbitrary circuit would require a further argument.
+
+\pdfbookmark[1]{References}{akk-references}
+\bibliographystyle{../linkedtitles}
+\bibliography{../references}
+\end{document}

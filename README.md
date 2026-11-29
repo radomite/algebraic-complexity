@@ -29,6 +29,10 @@ For undirected Hamiltonian cycles, let $\rho$ be the exponential rank growth per
 
 ## Small patterns
 
+### Exact exponents for pattern counting in the Austrin–Kaski–Kubjas model
+
+For every fixed graph with an edge and no isolated vertices, the colorful count with independent edge tables has an exact single-network exponent obtained by scoring the three branches at each merge. The score is the Max-Cut vector relaxation on a weighted triangle, plus the number of labels common to all three branches. An edge-subset algorithm computes the exponent over every field. For the four- and five-cliques it gives $25/8$ and $4$. [Paper](patterns/akk-exponents.pdf) · [LaTeX source](patterns/akk-exponents.tex)
+
 ### Fixed-pattern catalogue
 
 Over every field, the unrestricted circuit exponent for the colorful four-clique lies between $9/4$ and $25/8$. For the colorful five-clique it is between $9/4$ and $3.992353870$. For $K_{3,3}$, the colorful homomorphism polynomial has circuit lower exponent at least $4/\sqrt{3}$ over every field. Various other bounds are shown as well. [Paper](patterns/small-patterns.pdf)
