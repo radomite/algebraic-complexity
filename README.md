@@ -29,10 +29,6 @@ For undirected Hamiltonian cycles, let $\rho$ be the exponential rank growth per
 
 ## Small patterns
 
-### Exact exponents for pattern counting in the Austrin–Kaski–Kubjas model
-
-For a fixed colorful graph pattern with independent edge tables, optimizing the contraction tree gives the exact tensor network exponent over every field. Each junction is scored using the rectangular matrix multiplication exponent. The resulting exponents are $25/8$ for the four-clique and $4$ for the five-clique. For a sum of patterns on the same edge colors, one tree must serve every summand with a nonzero coefficient. Two four-edge paths already separate the models. For a suitable pair, their sum has exponent $9/4$ on the best common tree and $2$ for unrestricted circuits. [Paper](patterns/akk-exponents.pdf) · [LaTeX source](patterns/akk-exponents.tex)
-
 ### Fixed-pattern catalogue
 
 Over every field, the unrestricted circuit exponent for the colorful four-clique lies between $9/4$ and $25/8$. For the colorful five-clique it is between $9/4$ and $3.992353870$. For $K_{3,3}$, the colorful homomorphism polynomial has circuit lower exponent at least $4/\sqrt{3}$ over every field. Various other bounds are shown as well. [Paper](patterns/small-patterns.pdf)
@@ -40,3 +36,7 @@ Over every field, the unrestricted circuit exponent for the colorful four-clique
 ### Parameterized sparse patterns
 
 For the ordinary weighted count of a fixed $k$-vertex pattern on an $n$-vertex host, explicit bounded-degree expanders have circuit-size exponent at least $(1/\sqrt{2}-\varepsilon)\sqrt{k}$ over every field. For a matching of $m$ edges the lower exponent is $(1/3-o(1))\sqrt{m}$ in characteristic zero and every odd characteristic. On bipartite hosts the same coefficient holds for weighted sums of matching polynomials whose highest order $m$ tends to infinity with $m\sqrt{\log(2m)}=o(\log n)$, where $n$ is the number of vertices per shore. The grid contraction from the counting-ETH refutation gives an upper exponent of $O(k/\sqrt{\log k})$ for every pattern with $O(k)$ edges. [Paper](patterns/sparse-patterns.pdf)
+
+### Exact exponents for pattern counting in the tensor contraction model
+
+For counting edge-colorful graph patterns, we consider the complexity in a multilinear tensor network contraction model introduced by Austrin–Kaski–Kubjas. The complexity exponents in this model are $25/8$ for $K_4$ and $4$ for $K_5$. We are far from such exact results for general circuits. In the tensor contraction model, given a sum of patterns on the same edge colors, one single tree must serve every summand, which may increase the complexity beyond that of its individual terms. Indeed, already two four-edge paths give general circuits an advantage of $2$ versus $9/4$. [Paper](patterns/akk-exponents.pdf) · [LaTeX source](patterns/akk-exponents.tex)
