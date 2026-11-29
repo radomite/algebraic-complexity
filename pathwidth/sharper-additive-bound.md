@@ -224,3 +224,5 @@ Process the blocks of one table successively. Its incident blocks have $O(t)$ ex
 | Directed arcs | Other than two / two | $3$ / $1+\sqrt2$ |
 
 More generally, if the undirected matching connectivity rank satisfies $r_j\ge u^j/j^{O(1)}$ on positive even orders, the two undirected lower bases with this error are $2+u$ at a vertex cut and $1+u$ at an edge cut. This includes every finite-block certificate $u=r_a^{1/(a-2)}$ for even $a\ge4$. An additive estimate at the limiting base uses quantitative control of that rate. [Rank substitution and finite blocks](matching-connectivity-width.pdf#nameddest=section.2)
+
+For minimum bandwidth $b$, the same five sharp pathwidth bases have witnesses with additive error $O(E(b))$ and $b-\operatorname{pw}(G)=O(E(b))$. In characteristic five the strict inequality $\rho>3.165456$ supplies the rank-growth hypothesis at $u=3.165456$, so the additive loss also holds at lower bases $5.165456$ for bandwidth and pathwidth and $4.165456$ for cutwidth. [Bandwidth theorem](matching-connectivity-width.pdf#nameddest=theorem.1.4) · [Modular rank certificate](matching-connectivity-width.pdf#nameddest=theorem.4.2)
