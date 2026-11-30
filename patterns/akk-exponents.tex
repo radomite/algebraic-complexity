@@ -769,7 +769,7 @@ gate, and a gate may feed several
 other gates. Restricted parse trees and sums with several tree shapes
 are studied in~\cite{lagarde-limaye-srinivasan,saptharishi-tengse}.
 For the related case of sums of ordered set-multilinear branching programs
-with different orders, see~\cite{ckss-roabps}.
+with different orders, see~\cite{bds-small-abps,ckss-roabps}.
 
 An \(r\)-tree circuit for \(P_n\) writes
 \[
@@ -825,8 +825,9 @@ entries. Its AKK input charge is \(n^2\).
 At the other endpoint let \(t_m\) be the number of rooted binary trees
 on \(m\) labeled leaves, with unordered children. Then
 \(\chi_{t_m}(P)=\chi(P)\) for every form on these blocks. To see this,
-start with an unrestricted division-free circuit of size \(s\). At each
-gate keep the component of degree one in precisely the blocks of
+start with an unrestricted division-free circuit of size \(s\). Following
+Nisan and Wigderson's conversion to set-multilinear circuits~\cite{nisan-wigderson-partial},
+at each gate keep the component of degree one in precisely the blocks of
 \(S\subseteq[m]\) and degree zero in the others. Label each component
 further by the tree of its nonconstant products. At a multiplication,
 sum over disjoint unions \(S=S_1\sqcup S_2\), joining the two child
@@ -933,7 +934,8 @@ matrix flattening that gives a lower bound for their total cost.
 Splitting a wire label into digits lets us place each pair of matching
 digits on opposite sides, making the target matrix invertible. We
 choose the sides so that each \(C_j\) has unequal numbers of row and
-column digits, limiting the rank of a product on that cut.
+column digits. As in Raz's coefficient-matrix argument~\cite{raz-multilinear-formulas},
+this imbalance limits the rank of a product on that cut.
 Orient each wire and put \(v_{je}=1\) if it leaves \(C_j\), \(-1\) if it
 enters, and \(0\) if it stays on one side. In particular,
 \(\|v_j\|_2^2\ge b\).
