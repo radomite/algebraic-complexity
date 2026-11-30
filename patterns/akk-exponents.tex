@@ -7,7 +7,7 @@
 \definecolor{linkblue}{RGB}{25,65,100}
 \hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,filecolor=linkblue,
   pdftitle={Exact exponents for pattern counting in the Austrin-Kaski-Kubjas model},
-  pdfsubject={Colorful graph patterns, tensor network contractions and branch decompositions}}
+  pdfsubject={Colorful graph patterns, tensor network contractions and circuits on several multiplication trees}}
 \usepackage{tikz}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -21,24 +21,25 @@
 \DeclareMathOperator{\cost}{cost}
 \title{Exact exponents for pattern counting in the\\ Austrin--Kaski--Kubjas model}
 \author{}
-\date{November 29, 2026}
+\date{November 30, 2026}
 \input{../page-notice.tex}
 
 \begin{document}
 \maketitle
 \begin{abstract}
 We determine the exact rational exponent for counting a fixed colorful
-pattern with independent \(n\)-by-\(n\) edge tables in a single tensor
-network over every field. At each junction, three-way rank gives the
-exponent attained by the independent rectangular matrix products of
-Austrin, Kaski and Kubjas~\cite{akk-networks}.
-A weighted triangle cut relaxation gives this cost, and a subset algorithm
-optimizes the tree. For a linear combination on common edge colors, one
-tree must serve every surviving pattern. The unrestricted circuit exponent
-is the largest individual circuit exponent. Two \(m\)-edge paths can have
-a sum with circuit exponent two and network exponent \(\Theta(m)\).
-The network exponents of \(K_4\) and \(K_5\) are \(25/8\) and \(4\).
-A signed identity gives a circuit exponent below four for \(K_5\).
+pattern with independent \(n\)-by-\(n\) edge tables in one tensor network
+of Austrin, Kaski and Kubjas~\cite{akk-networks}, over every field.
+Three-way tensor rank gives the cost of each junction, rectangular
+matrix multiplication attains it, and a subset algorithm optimizes the tree.
+The four- and five-clique exponents are \(25/8\) and \(4\).
+For a linear combination on common edge colors the optimum uses one tree
+for all surviving patterns. We then allow a circuit to sum computations
+on \(r\) multiplication trees, with arbitrary cancellation. For each
+fixed \(r\) and all sufficiently large \(m\), there are \(r+1\) orders
+of an \(m\)-edge path whose sum has exponent \(\Theta_r(m)\) on \(r\)
+trees and exactly two on \(r+1\). For a single colorful five-clique,
+two trees attain an exponent at most \(4-1/3200\).
 \end{abstract}
 
 \section{Counting colorful patterns}
@@ -72,7 +73,7 @@ rectangular matrix multiplication attains the junction exponents.
 Including the input cost and minimizing the peak over trees gives the exact network exponent
 (Theorem~\ref{thm:main}).
 
-\paragraph{Unrestricted circuits.}
+\paragraph{More than one multiplication tree.}
 Take two four-edge paths with orders \(ABCD\) and \(ACDB\) on the same
 independent matrices. With \(\mathbf1\) the all-ones column, their sum is
 \[
@@ -85,32 +86,27 @@ Their exponent-two tree splits are \(AB\mid CD\)
 and \(AC\mid BD\), respectively. A network chooses one split for both
 terms, and its best exponent is \(9/4\) (Section~\ref{sec:path-sums}).
 
-For a fixed linear combination on the same edge colors, collect terms
-with identical endpoint identifications over \(F\). Tags on the matrix
-indices recover each surviving term from \(O(1)\) evaluations of the
-sum on palettes of size \(O(n)\). These substitutions act
-on individual tables, so every term can be tested at the same junction.
-The exact network exponent is obtained by choosing one tree that
-minimizes the worst cost among the surviving patterns. For unrestricted
-circuits, extraction gives a lower bound from each term's own circuit
-exponent, and evaluating the terms separately attains their maximum
-(Theorem~\ref{thm:linear}). For every sufficiently large \(m\), two
-\(m\)-edge paths can have a sum with an \(O(mn^2)\) circuit and
-single-network exponent greater than \(m/64\) (Corollary~\ref{cor:two-paths}).
+Part~\ref{part:single} ends by explaining this choice for any prescribed
+sum. Tags on the matrix indices recover each surviving pattern from the
+sum. A single network must serve them all on its chosen tree.
+Unrestricted circuits can evaluate the patterns separately and attain the
+largest of their individual circuit exponents (Theorem~\ref{thm:linear}).
 
-For a single pattern a circuit can \emph{create} its own summands.
-With all ten edge tables of \(K_5\) variable, a circuit tests agreement
-between two copies of a pair of labels by writing equality on selected
-digits as a swap plus a signed correction. The swap makes two edge
-tables share a digit. In the correction the two copies can choose their
-orientations independently once an unordered pair is fixed. Adding
-the resulting contractions cancels inconsistent labelings and gives a
-circuit exponent strictly below the network optimum of
-four (Section~\ref{sec:full-five}). For \(K_4\) the network exponent is
-\(25/8\) and the unrestricted exponent remains open between \(9/4\)
-and \(25/8\).\footnote{Pin the fourth label to one value to recover the
-triangle polynomial. Its derivatives with respect to one edge table
-give a matrix product at constant circuit overhead~\cite{baur-strassen}.}
+Part~\ref{part:several} allows the circuit to choose the polynomials
+it adds together, giving each its own labeled multiplication tree as in
+restricted parse-tree circuits~\cite{lagarde-limaye-srinivasan,saptharishi-tengse}.
+Every fixed tree budget \(r\) can be separated from \(r+1\) by sums of
+paths. Suitable orders force one path to cross many times between the
+two sides of a cut in each of the \(r\) trees. A single matrix flattening
+then proves a lower exponent linear in the path length for fixed \(r\).
+Euclidean tensor prices~\cite{euclid,paths-trees-grids} improve its
+dependence on \(r\) (Theorem~\ref{thm:path-hierarchy}).
+
+Even a single pattern permits a useful signed decomposition. For the
+fully variable \(K_5\), a swap of label digits and its correction lead
+to two different groupings of the ten edge tables. Within each group
+of terms the tree stays fixed as the digits vary. Together the two
+trees beat the one-tree exponent of four (Corollary~\ref{cor:two-tree-clique}).
 
 \paragraph{Cost model.}
 A tensor here is an array over \(F\). A network is a hypergraph with a tensor
@@ -139,6 +135,7 @@ preserves the value because every vertex lies on an edge. Reindexing
 within a socket lets the network use fast matrix multiplication with one
 occurrence of each input table.
 
+\part{Exact exponents in a single tensor network}\label{part:single}
 \section{The exponent as a graph parameter}
 A \emph{branch decomposition} \cite{robertson-seymour-x} is an unrooted tree with leaves indexed by
 \(E\) and all internal vertices of degree three. Removing an internal node
@@ -222,7 +219,7 @@ matrix multiplication theorem \cite{matrix-exponent,euclid}.
 We state the tensor form of this input below. The proof of the pattern
 classification uses no circuit lower bound for the clique polynomial.
 
-\section{What one merge must pay}
+\section{What one merge must pay}\label{sec:junction-cost}
 For a scalar multilinear form, its coefficient tensor has one mode (array
 index) per input. An entry is the coefficient obtained by choosing one
 coordinate from each input. Grouping the modes in three sets turns it
@@ -572,7 +569,7 @@ at least three, and the proved upper exponents below four bound the integer
 branchwidth by three. Their distinct exponents show what the triangle
 weights retain beyond ordinary branchwidth.
 
-\section{Linear combinations on the same edge colors}\label{sec:linear}
+\section{When several patterns share a tree}\label{sec:linear}
 Give each of \(m\ge1\) edge colors its own ordered \(n\)-by-\(n\) input
 matrix \(X^e\). A pattern using every color once is specified by a partition
 \(\pi\) of the \(2m\) endpoint positions. Positions in the same block belong
@@ -687,82 +684,6 @@ finitely many supports, so the two AKK charges are
 \(N^{\Gamma(\mathcal S_N)+o(1)}\) along the sizes with nonempty support.
 An empty support gives the zero polynomial.
 
-\subsection{Paths with different edge orders}\label{sec:path-sums}
-For a word \(i_1\cdots i_m\) listing all the colors, take the path whose
-edges occur in that order, oriented along the path. Its polynomial is
-\(\mathbf1^{\mathsf T}X^{i_1}\cdots X^{i_m}\mathbf1\). Successive
-matrix--vector products take \(O(mn^2)\) operations, with peak
-charge \(n^2\) in a single network. Setting all but
-one matrix to the identity gives the sum of its \(n^2\) entries, so
-the circuit exponent is two.
-
-For four colors, the split on the middle edge determines the tree.
-Each column gives the cost of that tree for three path orders.
-\begin{center}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Edge order & \(AB\mid CD\) & \(AC\mid BD\) & \(AD\mid BC\)\\
-\midrule
-\(ABCD\) & \(2\) & \(3\) & \(9/4\)\\
-\(ACDB\) & \(9/4\) & \(2\) & \(3\)\\
-\(ADBC\) & \(3\) & \(9/4\) & \(2\)\\
-\bottomrule
-\end{tabular}
-\end{center}
-In the first row the consecutive pairs can be contracted at exponent
-two. The alternating split \(AC\mid BD\) cuts all three internal vertex
-labels, so its flattening has rank \(n^3\), and three labels suffice at
-either junction. On \(AD\mid BC\), the junction joining edges \(B,C\)
-has one label shared by each pair of branches, giving \(W(1,1,1)=9/4\).
-The junction joining the two end edges has cost two. Relabeling gives
-the other rows. For the two paths in the introduction the column maxima
-are \(9/4,3,3\), so the best common tree uses \(AB\mid CD\). Adding the
-third path raises all three column maxima to three. The circuit exponent
-of either sum is two by Theorem~\ref{thm:linear}, for any nonzero
-weights on the indicated paths over every field.
-
-\begin{corollary}\label{cor:two-paths}
-For every sufficiently large \(m\) there are two orders of the same
-\(m\) edge colors whose path polynomials have a sum of circuit size
-\(O(mn^2)\) and single-network exponent greater than \(m/64\).
-\end{corollary}
-\begin{proof}
-For a subset \(S\) of colors, mark its positions by ones in the path
-order and the other positions by zeros. Each change of bit is one
-independent vertex label shared across the cut \(S\mid S^c\).
-The flattening rank of that path is therefore \(n\) to the number of
-changes. Call \(S\) balanced if \(m/3\le |S|\le 2m/3\). We find two
-orders such that every balanced \(S\) has more than \(m/64\) changes
-in at least one of them.
-
-Fix the first order and put \(d=\lfloor m/64\rfloor\). The number \(B\)
-of binary strings with at most \(d\) changes satisfies
-\[
- B=2\sum_{j=0}^d \binom{m-1}{j}
- \le 2\cdot 64^d(1+1/64)^{m-1}\le 2^{1+m/8}.
-\]
-The last step uses \(1+x\le e^x\) and \(e<4\). In a uniform random
-second order the string of a fixed \(s\)-element set is uniform among
-the \(\binom{m}{s}\) strings of weight \(s\). Choosing one element from
-each of \(\min(s,m-s)\) disjoint pairs, and taking complements if
-necessary, gives at least \(2^{m/3}\) such strings for balanced \(s\).
-At most \(B\) sets fail the change threshold in the first order. Thus
-the probability that any balanced set fails it in both orders is at most
-\(B^2/2^{m/3}<1\) for large \(m\).
-
-Every trivalent tree on the colors has a balanced edge. Walk toward a
-branch containing more than half the leaves as long as there is one.
-At the stopping node its largest branch has between \(m/3\) and \(m/2\)
-leaves. On this edge one of the two paths has flattening exponent
-greater than \(m/64\), hence so does the maximum of their tree costs.
-Apply Theorem~\ref{thm:linear}. Conversely at most \(m-1\) internal path
-vertices cross any junction, and \(W(a,b,c)\le a+b+c\), so the exponent
-is at most \(m-1\). Two matrix--vector chains give the stated circuit size.
-\end{proof}
-Consequently a conversion of circuits to single AKK executions with
-multiplicative overhead \(f(m)n^{g(m)}\) on all these sums requires
-\(g(m)>m/64-2\) for every sufficiently large \(m\).
-
 \subsection{Equality types and missing colors}\label{sec:equality-rules}
 Suppose the coefficient of a choice of entries in the \(m\) matrices is
 a fixed function \(f(\rho)\) of the equality partition of their \(2m\)
@@ -798,46 +719,344 @@ constant overhead. For circuits on the original inputs, inclusion--exclusion
 over colors set to zero isolates each active set directly, giving the same
 maximum rule for \(\chi\).
 
-\section{Circuit decompositions for a single pattern}\label{sec:circuits}
-The tags in Theorem~\ref{thm:linear} isolate the prescribed homomorphism
-terms of a sum by their endpoint equalities. For an individual term
-\(Z_{H,n}\), the multiplication trees of a circuit give a decomposition
-determined by its gates.
+\subsection{Paths with different edge orders}\label{sec:path-sums}
+For a word \(i_1\cdots i_m\) listing all the colors, take the path whose
+edges occur in that order, oriented along the path. Its polynomial is
+\(\mathbf1^{\mathsf T}X^{i_1}\cdots X^{i_m}\mathbf1\). Successive
+matrix--vector products take \(O(mn^2)\) operations, with peak
+charge \(n^2\) in a single network. Setting all but
+one matrix to the identity gives the sum of its \(n^2\) entries, so
+the circuit exponent is two.
+
+For four colors, the split on the middle edge determines the tree. For
+the order \(ABCD\) the consecutive pairs can be contracted at exponent
+two. The alternating split \(AC\mid BD\) cuts all three internal vertex
+labels, so its flattening has rank \(n^3\), and three labels suffice at
+either junction. On \(AD\mid BC\), the junction joining edges \(B,C\)
+has one label shared by each pair of branches, giving \(W(1,1,1)=9/4\).
+The junction joining the two end edges has cost two. Relabeling gives
+the other rows. Each column gives the exponents for one tree.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Edge order & \(AB\mid CD\) & \(AC\mid BD\) & \(AD\mid BC\)\\
+\midrule
+\(ABCD\) & \(2\) & \(3\) & \(9/4\)\\
+\(ACDB\) & \(9/4\) & \(2\) & \(3\)\\
+\(ADBC\) & \(3\) & \(9/4\) & \(2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the two paths in the introduction the column maxima are \(9/4,3,3\),
+so the best common tree uses \(AB\mid CD\). Adding the
+third path raises all three column maxima to three. The circuit exponent
+of either sum is two by Theorem~\ref{thm:linear}, for any nonzero
+weights on the indicated paths over every field.
+
+How much can one additional tree save when \(r\) trees are already available?
+
+\part{From one multiplication tree to many}\label{part:several}
+\section{Circuits on several multiplication trees}\label{sec:tree-budget}
+
+Fix \(m\) blocks of variables. A circuit \emph{respects} a rooted binary
+tree on these labeled blocks if its gates have the following form.
+A gate on a set of blocks is set-multilinear, meaning that each
+monomial uses exactly one variable from each block in the set and no
+other variables. Circuit inputs are variables or field constants.
+Additions preserve the block set. A product on two nonempty sets
+joins the two children of a node of the tree. Constants may scale any
+gate, and a gate may feed several
+other gates. Restricted parse trees and sums with several tree shapes
+are studied in~\cite{lagarde-limaye-srinivasan,saptharishi-tengse}.
+For the related case of sums of ordered set-multilinear branching programs
+with different orders, see~\cite{ckss-roabps}.
+
+An \(r\)-tree circuit for \(P_n\) writes
+\[
+                         P_n=P_{1,n}+\cdots+P_{p,n},\qquad p\le r .
+\]
+It chooses the polynomials on the right and computes each on its own
+tree. The pieces can have arbitrary coefficients and can cancel. The
+cost counts all binary scalar gates in the pieces and their final sum.
+Write \(\chi_r(P)\) for the infimum of \(c\) for which this cost is
+\(O_\epsilon(n^{c+\epsilon})\) for every \(\epsilon>0\). We fix \(m\)
+and the field as \(n\) grows. Both the trees and the pieces may depend on
+\(n\). Allowing an additional tree can only lower the cost, so
+\(\chi(P)\le\chi_{r+1}(P)\le\chi_r(P)\).
 
 \subsection{Rank on a multiplication tree}\label{sec:parse-trees}
-Suppose each gate is set-multilinear on its specified blocks (one entry
-per block in each monomial), additions preserve that block set, and
-products on two nonempty sets join child sets of a fixed rooted tree.
-At a junction with children \(A,B\) and exterior
-\(C\), expand the output by distributivity. Each parse of the output uses
-exactly one product gate \(g\) joining \(A\) to \(B\). Grouping by this
-gate gives
-\[
-               T=\sum_g U_g(X_A)V_g(X_B)W_g(X_C).
-\]
-Here \(U_g,V_g\) are the operands, and \(W_g\) collects \emph{all} uses
-of their product in the output. Each outside factor uses only blocks in
-\(C\). Hence the grouped rank of the entire output is at most the number
-of such gates, even if a gate has many parents.
 
-For a general division-free circuit of size \(s\) on \(m\) input blocks,
-one can still group terms by their multiplication trees. At each gate keep
-the component of degree one in each block of \(S\) and zero in the other
-blocks, for every \(S\subseteq[m]\). At a product, sum over disjoint
-unions \(S=S_1\sqcup S_2\). Further label each component by the binary
-tree describing its multiplications. An addition preserves the label,
-a product joins the two labels, and multiplication by a scalar preserves
-the nonempty label. There are only \(O_m(1)\) labels per gate. This yields
-a sum \(T=\sum_\tau T_\tau\) of circuits respecting individual trees, of
-total size \(O_m(s+1)\). This is the fixed-arity parse-tree decomposition
-(cf.~\cite{lagarde-limaye-srinivasan,saptharishi-tengse}).
-The pieces \(T_\tau\) depend on the circuit. A monomial absent from
-the target may occur in several pieces with coefficients that sum to
-zero. The rank bound controls \(T_\tau\) on the junctions of \(\tau\).
-Rank subadditivity can bound the rank of \(T\) from above only by measuring
-\emph{all} the summands on the \emph{same} partition.
-A circuit lower bound along these lines would have to show that in
-\emph{every such sum}, some summand is expensive on its own tree.
+\begin{lemma}\label{lem:circuit-junction}
+On a single multiplication tree, the three-way rank at each trivalent
+junction and the matrix rank across each displayed edge are at most
+the circuit size plus one.
+\end{lemma}
+\begin{proof}
+At an internal node with child blocks \(A,B\) and exterior \(C\),
+expand the output by distributivity. Each term in this expansion passes
+through exactly one product gate \(g\) joining \(A\) to \(B\).
+Grouping according to that gate gives
+\[
+                 P_n=\sum_g U_g(X_A)V_g(X_B)W_g(X_C).
+\]
+Here \(U_g,V_g\) are its operands. All ways to use their product in
+the output contribute to \(W_g\), which uses only exterior blocks.
+Thus sharing a gate preserves the bound. Flattening this decomposition
+gives the bound on an incident edge. Suppressing the degree-two root
+gives the unrooted tree of trivalent junctions. For two blocks the
+same argument at the root gives the matrix rank bound directly.
+\end{proof}
+
+For every simple pattern in Part~\ref{part:single},
+\[
+                           \chi_1(Z_H)=\width(H).
+\]
+Indeed Lemma~\ref{lem:circuit-junction} and the junction ranks in
+Section~\ref{sec:junction-cost} give the lower bound at the internal
+nodes. Each of the \(n^2\) entries of any edge table occurs in the
+output, since distinct assignments give distinct monomials. Dependence
+on that many inputs needs at least \(n^2-1\) binary gates. In the
+other direction, the algorithm in Section~\ref{sec:realize} respects
+the chosen tree. Its linear maps operate within one block set and
+its bilinear products join the two children. The input argument here
+uses simplicity. For a single loop a scalar circuit sums \(n\) diagonal
+entries. Its AKK input charge is \(n^2\).
+
+At the other endpoint let \(t_m\) be the number of rooted binary trees
+on \(m\) labeled leaves, with unordered children. Then
+\(\chi_{t_m}(P)=\chi(P)\) for every form on these blocks. To see this,
+start with an unrestricted division-free circuit of size \(s\). At each
+gate keep the component of degree one in precisely the blocks of
+\(S\subseteq[m]\) and degree zero in the others. Label each component
+further by the tree of its nonconstant products. At a multiplication,
+sum over disjoint unions \(S=S_1\sqcup S_2\), joining the two child
+trees when both sets are nonempty. Addition preserves the tree label
+and a scalar product preserves the nonempty label. There are only
+\(O_m(1)\) updates per gate. Gathering the outputs by tree, and copying
+shared computations into each piece that needs them, gives total size
+\(O_m(s+1)\). Conversely each such sum is an arithmetic circuit.
+
+There is also a useful consequence for any \emph{fixed list} \(\mathcal L\)
+of allowed trees, used at every palette size. Denote the exponent for a
+sum of pieces on this list by \(\chi_{\mathcal L}\). For the fixed
+expansion in Theorem~\ref{thm:linear},
+\begin{equation}\label{eq:fixed-tree-list}
+                    \chi_{\mathcal L}(Q)
+                   =\max_{\pi\in\mathcal S}\chi_{\mathcal L}(Z_\pi).
+\end{equation}
+The tag substitutions in that proof act on each input block. They
+recover a constituent by a constant number of evaluations of \(Q\) on
+a palette larger by a constant factor. Add the resulting copies tree
+by tree. For the reverse inequality compute the constituents on the
+same list and again add their pieces on each tree. In the hierarchy
+below the list may vary with \(n\), so we apply restrictions to the
+actual trees at each size.
+
+\subsection{A path crossing every chosen cut}\label{sec:path-hierarchy}
+
+Write \(P_{\sigma,n}=\mathbf1^{\mathsf T}
+X^{\sigma(1)}\cdots X^{\sigma(m)}\mathbf1\) for the path with color
+order \(\sigma\). A longer path still takes only \(O(mn^2)\) operations
+on its own tree. We use the order of its edges to make every tree in
+a competing computation split many of its vertex labels.
+
+\begin{theorem}[Adjacent tree budgets]\label{thm:path-hierarchy}
+For every fixed \(r\ge1\) and all sufficiently large \(m\), there are
+\(r+1\) orders of the same \(m\) colors such that their path sum \(Q\)
+satisfies, over every field,
+\[
+          \chi_{r+1}(Q)=2,\qquad
+          \frac{\lfloor m/64\rfloor+1}{\sqrt r}\le\chi_r(Q)\le m-1 .
+\]
+Thus the harder exponent grows as \(\Theta_r(m)\), even though all
+the prescribed patterns are connected paths.
+\end{theorem}
+
+Call a cut \(C\mid\bar C\) of the colors balanced if each side contains
+at least \(m/3\) colors. Write \(b_\sigma(C)\) for the number of
+consecutive pairs of colors lying on opposite sides in order \(\sigma\).
+Each such pair shares one path vertex.
+
+\begin{lemma}\label{lem:path-orders}
+For \(d=\lfloor m/64\rfloor\) and \(m\) sufficiently large in terms of
+\(r\), one can choose \(r+1\) orders so that any balanced cut has
+\(b_\sigma(C)\le d\) in at most one of them.
+\end{lemma}
+\begin{proof}
+In a given order, record membership in \(C\) by a binary string. The
+number \(B\) of strings with at most \(d\) changes satisfies
+\[
+ B=2\sum_{j=0}^{d}\binom{m-1}{j}
+   \le 2\cdot64^d(1+1/64)^{m-1}\le 2^{1+m/8},
+\]
+using \(1+x\le e^x\) and \(e<4\). For balanced \(s=|C|\), choosing
+one element from each of \(\min(s,m-s)\) disjoint pairs and taking
+complements when \(s>m/2\) gives \(\binom ms\ge2^{m/3}\).
+Fix one order. It has at most \(B\) sets with at most \(d\) changes.
+In an independent uniform order, the string of such a set is uniform
+at its weight, so the probability of a common balanced set with at
+most \(d\) changes is at most \(B^2/2^{m/3}\). For \(r+1\) independent
+orders, the union bound over the \(\binom{r+1}{2}\) pairs tends to zero.
+\end{proof}
+
+Consider any decomposition on \(p\le r\) trees. Each tree displays a
+balanced edge cut \(C_j\mid\bar C_j\). Indeed, walk toward any branch
+containing more than half the leaves. At the stopping node its largest
+branch contains between a third and a half. By Lemma~\ref{lem:path-orders}
+at least one order \(\sigma\) has \(b_\sigma(C_j)\ge d+1\) for every
+\(j\). The chosen path may depend on all of the trees.
+
+One tag substitution from Section~\ref{sec:linear} isolates this path.
+Give each of its \(m+1\) vertices a distinct tag with \(q=\lfloor
+n/(m+1)\rfloor\) data labels. In the table of the \(k\)-th edge of
+\(\sigma\), keep only entries from tag \(k\) to tag \(k+1\). Any
+surviving term must follow successive tags through all \(m\) edges,
+which forces the order \(\sigma\). The substitution preserves every
+tree of the circuit. Now fix the two private end labels to one value.
+The coefficient tensor of the remaining form is
+\[
+              D=\bigotimes_{e=1}^{h}\left(\sum_{i=1}^{q}
+                   e_i\otimes e_i\right),\qquad h=m-1 .
+\]
+Here a \emph{wire} \(e\) joins the two copies of one internal path
+label. We view a matrix address as its two indices. Across a cut of
+whole matrices this preserves the flattening rank. Thus
+\(D=\sum_{j=1}^p D_j\), where the rank \(R_j\) of \(D_j\) across
+\(C_j\mid\bar C_j\) is at most its circuit size plus one by
+Lemma~\ref{lem:circuit-junction}. Discard any zero pieces.
+
+\subsection{Measuring different cuts together}\label{sec:common-measure}
+
+Suppose every \(C_j\) cuts at least \(b\) of the \(h\) wires in \(D\).
+The pieces have small rank on different cuts. We first find a single
+matrix flattening that gives a lower bound for their total cost.
+Splitting a wire label into digits lets us place each pair of matching
+digits on opposite sides, making the target matrix invertible. We
+choose the sides so that each \(C_j\) has unequal numbers of row and
+column digits, limiting the rank of a product on that cut.
+Orient each wire and put \(v_{je}=1\) if it leaves \(C_j\), \(-1\) if it
+enters, and \(0\) if it stays on one side. In particular,
+\(\|v_j\|_2^2\ge b\).
+
+\paragraph{Ordinary matrix rank.}
+Use the sign choice in Bang's plank lemma~\cite{bang-plank}. Choose
+\(\sigma_j\in\{-1,1\}\) maximizing \(\|z\|_2^2\), where
+\(z=\sum_j\sigma_jv_j\). Flipping sign \(j\) shows that
+\(\sigma_j\langle v_j,z\rangle\ge\|v_j\|_2^2\). Each \(z_e\) is an
+integer between \(-p\) and \(p\). Restrict the wire alphabet to
+\(a^{2p}\) labels, with \(a=\lfloor q^{1/(2p)}\rfloor\), and split
+each label into \(2p\) digits of size \(a\).
+
+Put \(p+z_e\) digits of the tail of wire \(e\) on the left of the new
+flattening and its remaining digits on the right. Put each corresponding
+head digit on the opposite side. The target flattening is a permutation
+matrix of rank \(a^{2ph}\). Within \(C_j\) the number of left digits
+minus the number of right digits is \(2\langle v_j,z\rangle\).
+For a product on \(C_j\mid\bar C_j\), the new matrix is a Kronecker
+product up to row and column permutations. The rank of each factor is
+at most its smaller dimension. The two imbalances are opposite, so
+the product rank is at most \(a^{2ph-2|\langle v_j,z\rangle|}\).
+Expand \(D_j\) into \(R_j\) such products and add all the pieces in
+the new flattening. Rank subadditivity gives
+\[
+              a^{2ph}\le a^{2ph-2b}\sum_j R_j,\qquad
+              \sum_j R_j\ge a^{2b}=q^{\,b/p-o(1)} .
+\]
+Taking \(b=d+1\) already gives a lower exponent linear in \(m\) for
+fixed \(r\), over the original field.
+
+\paragraph{Euclidean tensor prices.}
+To sharpen \(b/p\) to \(b/\sqrt p\), give each cut a coordinate in one
+Euclidean placement of the wire ends. We use the price theorem
+of~\cite{euclid} and the common-placement argument of~\cite{paths-trees-grids}.
+Over the algebraic closure of \(F\), a tensor with indices assigned to
+fixed sites \(X\) has a logarithmic price \(H_X\). Prices add under
+tensor product and do not increase under local linear maps. A wire of
+dimension \(q\) between two sites costs their distance times \(\log q\).
+An arbitrary tensor at a single site has price at most zero, and
+\[
+ H_X\left(\sum_{j=1}^p D_j\right)
+ \le \max_j H_X(D_j)+\delta(X)\log p .
+\]
+Here \(\delta(X)=\sqrt{2\pi}\,\mathbb E\max_{x\in X}\langle g,x\rangle\)
+for a standard Gaussian vector \(g\). These facts allow auxiliary sites
+for each piece while keeping all output indices at the same sites.
+
+Put the tail and head of wire \(e\) at \(u_e,-u_e\) in \(\mathbb R^p\).
+Give \(u_e\) coordinate \(v_{je}/\sqrt p\) whenever \(v_{je}\ne0\),
+and coordinate \(1/\sqrt p\) otherwise. Every site has norm one. Thus
+\(H_X(D)=2h\log q\). The sum of the \(j\)-th coordinates of the
+terminals in \(C_j\), counted with multiplicity, is at least
+\(b/\sqrt p\). Both ends of an internal wire cancel, and each crossing
+wire contributes \(1/\sqrt p\).
+
+A rank factorization supplies \(D_j\) from two sites joined by an
+\(R_j\)-dimensional wire. At one site a linear map on its end of
+the wire produces the factors on \(C_j\), and at the other a map
+produces those on \(\bar C_j\). Place the first site at \(t e_j\)
+for \(t>0\) and the second at the origin, with \(e_j\) the \(j\)-th
+coordinate vector. Send each index to its assigned terminal. Since
+\(\|x-t e_j\|\le1-tx_j+t^2/2\) for a unit vector \(x\), the price
+of this realization is at most
+\[
+       2h\log q-t(b/\sqrt p)\log q+h t^2\log q+t\log R_j .
+\]
+Compare the price of the sum with \(2h\log q\). The term
+\(\delta(X)\log p\) is bounded in terms of \(h,p\), since the sites
+are in the unit ball of \(\mathbb R^p\). Taking
+\(t=(\log q)^{-1/2}\) gives
+\begin{equation}\label{eq:several-cut-bound}
+       \log\max_j R_j\ \ge\ \frac{b}{\sqrt p}\log q
+                            -O_{h,p}(\sqrt{\log q}).
+\end{equation}
+Extending the field preserves all the matrix ranks and the given
+circuit identity.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:path-hierarchy}]
+Use \eqref{eq:several-cut-bound} with \(b=d+1\) and \(p\le r\).
+Since \(q=\Theta_m(n)\), the circuit exponent is at least
+\((d+1)/\sqrt r\). The proof applies to the trees actually chosen
+at each palette size. For the upper bound on \(r+1\) trees, evaluate the
+\(r+1\) matrix--vector chains separately. Conversely, after isolating
+one path by tags, setting all its matrices but one to identities yields
+the sum of \(q^2\) independent entries. This takes at least \(q^2-1\)
+binary gates. Finally, on any one tree each path has at most \(m-1\)
+shared labels at a junction. Since \(W(a,b,c)\le a+b+c\), the common
+tree construction of Section~\ref{sec:linear} costs at most exponent
+\(m-1\) for \(m\ge3\). Its multiplication gates respect that tree.
+\end{proof}
+
+\begin{corollary}\label{cor:two-paths}
+For every sufficiently large \(m\), two \(m\)-edge paths have a sum
+with an \(O(mn^2)\) circuit and single-network exponent greater than
+\(m/64\).
+\end{corollary}
+\begin{proof}
+Take \(r=1\). Evaluating the AKK upper construction on its one tree
+gives a tree-respecting scalar circuit, and Theorem~\ref{thm:linear}
+identifies the peak and total exponents. Thus a conversion to one
+network with overhead \(f(m)n^{g(m)}\) requires \(g(m)>m/64-2\)
+on these sums.
+\end{proof}
+
+\begin{corollary}\label{cor:sixty-four}
+There are three specified paths on the same \(64\) edge colors whose
+sum has \(\chi_3=2\) and \(\chi_2\ge4\sqrt2\) over every field.
+\end{corollary}
+\begin{proof}
+For each balanced cut, at most one order in Appendix~\ref{app:path-orders}
+has seven or fewer changes. Given two trees, pick one balanced cut
+from each. Some path crosses both cuts at least eight times.
+Equation~\eqref{eq:several-cut-bound} gives \(8/\sqrt2\).
+The path evaluation and input lower bound are the same as in the theorem.
+\end{proof}
+
+\section{Two trees for a single pattern}\label{sec:circuits}
+In the path hierarchy each inexpensive piece is already visible as
+a summand of the stated polynomial. For a single five-clique the
+circuit produces its own pieces. Freezing six edges first shows how
+different groupings arise. With all ten tables variable, the two
+groupings come from an identity on pairs of labels.
 
 \subsection{A quadratic circuit facing a cubic cut}\label{sec:four-spokes}
 Keep the four spokes of \(K_5\) as variable matrices \(A_j(i,a_j)\),
@@ -910,12 +1129,21 @@ method and report an earlier five-clique saving~\cite[Sections~3 and~6]{vw-zamir
 The integral factorization appears in Fischer~\cite[Lemma~3.1]{fischer-hyperclique}
 and Jabal Ameli, Mohrin and Nederlof~\cite[Lemma~3]{amn-six}.
 
+In the following trees a leaf name denotes an edge table, so \(bc\)
+also denotes that table when its first argument is \(b'\). Parentheses
+\((U,V)\) join two child blocks. Linear preprocessing, summation and
+multiplication by field constants preserve the block on which they act.
 \begin{itemize}
 \item \emph{Swap.} On a swapped digit \(b'\) equals \(a\). Thus the
 entries \(ac\) and \(b'c\) use the \emph{same} symbol at their first
 endpoint. Multiply these two tables first and sum out \(c\) against
 \(cd\) and \(ce\). Each swapped digit removes one free symbol from a
-matrix index in this product.
+matrix index in this product. After multiplying by \(de\), contract
+against \(ad,bd\), then absorb the three remaining factors. The tree is
+\[
+ S=((ac,bc),(cd,ce)),\quad U=((S,de),(ad,bd)),\quad
+ T_{\mathrm{s}}=(U,((ab,ae),be)).
+\]
 \item \emph{Correction.} Choose an unordered pair \(\{g,h\}\) on a
 corrected digit. Its unprimed orientation and primed orientation can
 now be summed independently, with a sign on each side. First contract
@@ -924,19 +1152,49 @@ now be summed independently, with a sign on each side. First contract
 by a different rectangular product. Each corrected digit offers only
 \(\binom{q}{2}\) unordered pairs in place of \(q^2\) ordered ones. The
 matrix products sum the orientations inside each choice of unordered pairs.
+Put \(ab\) into the \(ac\) operand of the first matrix product. The
+three operands of the final triangle and its tree are
+\[
+\begin{aligned}
+ C_1&=(((ab,ac),bd),cd), & C_2&=((bc,be),ce),\\
+ C_3&=((ad,ae),de),      & T_{\mathrm{c}}&=((C_1,C_2),C_3).
+\end{aligned}
+\]
 \end{itemize}
 The swap group \(\{ac,b'c\}\) and the correction group \(\{ab,ac,bd\}\)
 overlap at \(ac\), each has a socket of its own, and \(de\) lies outside
 both. No tree contains both groups, even if one stores \(P+K\) in an
 auxiliary tensor.
 
-Counting all the terms gives an unrestricted exponent at most
-\(4-1/3200\) over every field (Appendix~\ref{app:saving}). Grouping seven
-digits at a time improves the upper exponent to less than \(3.992353870\)
-in the \href{small-patterns.pdf#subsection.A.7}{companion fixed-pattern catalogue,
-appendix on the four- and five-clique bounds}. Thus any conversion of these
-circuits into a single AKK network must spend a positive power of the
-palette size even for this fixed pattern.
+\begin{corollary}\label{cor:two-tree-clique}
+For the fully variable colorful five-clique, over every field,
+\[
+                 \chi_1(Z_{K_5})=4,\qquad
+                 \chi_2(Z_{K_5})\le 4-1/3200 .
+\]
+\end{corollary}
+\begin{proof}
+The one-tree equality follows from Corollary~\ref{cor:clique} and
+Section~\ref{sec:parse-trees}. Appendix~\ref{app:saving} expands the
+digit identity into swap subsets and correction subsets and counts
+all their operations. Each rectangular matrix multiplication uses
+linear maps on its operands, products across the indicated split, and
+an output linear map as in Section~\ref{sec:realize}. The digit subset
+and the unordered pairs change the indices and coefficients within
+the displayed trees. Sum the swap circuits on \(T_{\mathrm{s}}\) and
+the correction circuits on \(T_{\mathrm{c}}\), then add the two results.
+The cost bound in the appendix includes all the additions within each tree.
+\end{proof}
+
+For unrestricted circuits the
+\href{small-patterns.pdf#subsection.A.7}{companion fixed-pattern catalogue,
+Appendix~A.7} obtains an upper exponent below \(3.992353870\) by
+grouping seven digits. For \(K_4\) we know
+\(9/4\le\chi(Z_{K_4})\le\chi_2(Z_{K_4})\le\chi_1(Z_{K_4})=25/8\).
+Pinning the fourth vertex leaves the triangle, whose derivatives in
+one edge table give a matrix product at constant circuit
+overhead~\cite{baur-strassen}. Can two multiplication trees improve
+the \(25/8\) exponent for the fully variable four-clique?
 
 \appendix
 \section{Counting the cost of the five-clique circuit}\label{app:saving}
@@ -946,9 +1204,9 @@ matrix product. The correction saves about \(2^h\) after charging for
 the choices of unordered pairs. We give parameters for which the savings
 exceed the number of terms.
 
-Set \(q=32\) and zero-pad the palettes to the next power \(n=q^m\),
+Set \(q=32\) and zero-pad the palettes to the next power \(n=q^k\),
 increasing their size by a factor of at most \(q\). Use
-\(\ell=\lfloor m/40\rfloor\) digits, writing \(\alpha=1/40\).
+\(\ell=\lfloor k/40\rfloor\) digits, writing \(\alpha=1/40\).
 For rational dimension exponents, clearing denominators in~\eqref{eq:import}
 gives the same formula \(W\). It suffices to consider \(\ell\ge1\). On the
 other digits keep the original equality. A tensor product of digit operators here acts only on
@@ -970,41 +1228,41 @@ can be used as field constants. In particular all cancellations work in
 characteristic two.
 
 \paragraph{One swap subset.}
-Write \(r=h/m\). On \(S\) let \(x,z\) be the selected digit words and
+Write \(\rho=h/k\). On \(S\) let \(x,z\) be the selected digit words and
 off \(S\) write \(A,B\) for the remaining words. Then
 \(a=(A,x),\,b=(B,z),\,a'=(A,z),\,b'=(B,x)\).
 The promised sum \(\sum_c(ac)(b'c)(cd)(ce)\) is a matrix product
 with row index \((A,B,x)\), inner index \(c\), and column index \((d,e)\).
 Its exponent by \eqref{eq:omega} is
-\(W(2-r,1,2)=4-r+r^2/(8(2-r))\). Multiply by \(de\).
+\(W(2-\rho,1,2)=4-\rho+\rho^2/(8(2-\rho))\). Multiply by \(de\).
 For each fixed \(A,B\), sum out \(d\) against \((a'd)(bd)\) on \(z,d\).
-The matrix dimensions have exponents \(r,1,1+r\), so their cost exponent
-is \(2+r\) for \(0\le r\le\alpha\). Over all \(A,B\) this costs exponent
-\(4-r\). Multiplying by \(ab,a'e,b'e\) and summing the remaining entries
+The matrix dimensions have exponents \(\rho,1,1+\rho\), so their cost exponent
+is \(2+\rho\) for \(0\le \rho\le\alpha\). Over all \(A,B\) this costs exponent
+\(4-\rho\). Multiplying by \(ab,a'e,b'e\) and summing the remaining entries
 costs \(O(n^3)\). Preparing the first two matrices also costs \(O(n^3)\).
 The cost of the whole subset is at most
 \[
           n^{4+\alpha^2/2+o(1)}q^{-h},
 \]
-since \(n^{-r}=q^{-h}\) and \(r^2/(8(2-r))\le\alpha^2/2\).
+since \(n^{-\rho}=q^{-h}\) and \(\rho^2/(8(2-\rho))\le\alpha^2/2\).
 
 \paragraph{One correction subset.}
 Choose the list of \(h\) unordered pairs. Write \(L,R\) for the unprimed
-and primed orientation words, each with \(2^h=n^{r/5}\) values. For fixed
-\(A,B\), summing \(ab,ac,bd\) over \(L\) costs exponent \(W(1,r/5,1)=2\).
+and primed orientation words, each with \(2^h=n^{\rho/5}\) values. For fixed
+\(A,B\), summing \(ab,ac,bd\) over \(L\) costs exponent \(W(1,\rho/5,1)=2\).
 Absorb \(cd\) into that table. The remaining computation is a rectangular
 triangle with indices \((B,c),(A,d),(e,R)\). Its second and third tables
 are \((b'c)(b'e)(ce)\) and \((a'd)(a'e)(de)\). The two orientation signs
 can be multiplied into the unprimed and primed tables. Formula~\eqref{eq:omega}
 gives exponent
 \[
- W(2-r,2-r,1+r/5)=4-2r+\frac{49r^2}{100(1+r/5)} .
+ W(2-\rho,2-\rho,1+\rho/5)=4-2\rho+\frac{49\rho^2}{100(1+\rho/5)} .
 \]
-This covers the \(n^{4-2r}\) operations up to subpolynomial factors for
+This covers the \(n^{4-2\rho}\) operations up to subpolynomial factors for
 the unprimed table and the \(O(n^3)\) entries of the two primed tables.
-Multiplying by \(\bigl(\binom{q}{2}\bigr)^h\le n^{2r}2^{-h}\) for the lists of unordered
+Multiplying by \(\bigl(\binom{q}{2}\bigr)^h\le n^{2\rho}2^{-h}\) for the lists of unordered
 pairs gives the bound \(n^{4+\alpha^2/2+o(1)}2^{-h}\) for this subset.
-To make both rectangular bounds uniform in \(r\), round dimensions up on
+To make both rectangular bounds uniform in \(\rho\), round dimensions up on
 a fixed mesh, use its finitely many algorithms, and let the mesh shrink
 by continuity of \(W\).
 
@@ -1019,6 +1277,58 @@ For the swaps take \((w,t)=(1/32,1/6)\) and for the corrections take
 at most \(n^{4+\alpha^2/2-\alpha/40+o(1)}
 =n^{4-1/3200+o(1)}\). The bound applies to the original colorful
 polynomial by \eqref{eq:swap} and the subset expansion.
+
+\section{A certificate for three paths on 64 colors}\label{app:path-orders}
+Use colors \(0,\ldots,63\). Order \(0\) lists them in increasing order.
+Read the four lines of each remaining order consecutively.
+\begin{center}
+\begin{tabular}{@{}cl@{}}
+\toprule
+Order & Colors in path order\\
+\midrule
+1 & \texttt{17 10 46 14 21 37 52 47 59 26 32 3 50 53 38 24}\\
+  & \texttt{48 13 33 56 15 57 7 4 35 12 31 2 20 22 18 5}\\
+  & \texttt{25 30 16 49 6 44 28 51 61 55 42 8 40 39 36 54}\\
+  & \texttt{45 34 60 9 62 19 27 63 41 23 29 43 1 58 11 0}\\
+\addlinespace
+2 & \texttt{35 53 12 0 28 18 11 5 15 62 7 51 22 25 50 57}\\
+  & \texttt{23 34 19 39 48 46 60 38 10 13 20 52 6 61 1 30}\\
+  & \texttt{9 44 47 33 55 56 29 16 63 32 59 8 43 24 58 54}\\
+  & \texttt{49 41 37 36 26 17 14 2 45 27 42 40 3 31 21 4}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each pair of orders test for a set of \(22\) to \(42\) colors with
+at most seven changes in both. Assign membership bits in the first
+order, fixing its first bit to zero by complement symmetry. In the
+second order, read the assigned bits in the subsequence they occupy.
+Inserting another bit can only increase or preserve the number of
+changes. Discard a prefix once either count exceeds seven, or when its
+possible final weights miss \([22,42]\). Otherwise try both next bits.
+No complete assignment survives in any of the three searches. The
+\href{check_path_tree_gap.py}{companion checker} implements this
+recurrence on the displayed orders.
+
+The numerical bound also has an independent counting proof. Let
+\(c(u,k)=\binom{u-1}{k-1}\) for \(u\ge k\ge1\), set \(c(0,0)=1\),
+and set all other values to zero. This counts ways to divide \(u\)
+bits of one kind into \(k\) positive runs. A string with \(k\) runs
+and first bit \(\eta\) has \(a=\lfloor(k+\eta)/2\rfloor\) runs of ones.
+Thus the number \(B_s\) of strings of weight \(s\) with at most seven
+changes is
+\[
+ B_s=\sum_{k=1}^{8}\sum_{\eta=0}^{1}
+     c\bigl(s,\lfloor(k+\eta)/2\rfloor\bigr)
+     c\bigl(64-s,k-\lfloor(k+\eta)/2\rfloor\bigr).
+\]
+For three independent uniform orders the union bound over pairs and
+balanced sets is
+\[
+ 3\sum_{s=22}^{42}\frac{B_s^2}{\binom{64}{s}}
+ =\frac{187368417160424209463}{773329986985100907582}<1 .
+\]
+These finite sums prove existence for 64 edge colors.
 
 \clearpage
 \pdfbookmark[1]{References}{akk-references}
