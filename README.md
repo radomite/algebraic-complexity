@@ -35,7 +35,9 @@ Over every field, the unrestricted circuit exponent for the colorful four-clique
 
 ### Parameterized sparse patterns
 
-For the ordinary weighted count of a fixed $k$-vertex pattern on an $n$-vertex host, explicit bounded-degree expanders have circuit-size exponent at least $(1/\sqrt{2}-\varepsilon)\sqrt{k}$ over every field. For a matching of $m$ edges the lower exponent is $(1/3-o(1))\sqrt{m}$ in characteristic zero and every odd characteristic. On bipartite hosts the same coefficient holds for weighted sums of matching polynomials whose highest order $m$ tends to infinity with $m\sqrt{\log(2m)}=o(\log n)$, where $n$ is the number of vertices per shore. The grid contraction from the counting-ETH refutation gives an upper exponent of $O(k/\sqrt{\log k})$ for every pattern with $O(k)$ edges. [Paper](patterns/sparse-patterns.pdf)
+For the ordinary weighted count of a fixed $k$-vertex pattern on an $n$-vertex host, explicit bounded-degree expanders have circuit-size exponent at least $(1/\sqrt{2}-\varepsilon)\sqrt{k}$ over every field. For a matching of $m$ edges the lower exponent is $(1/3-o(1))\sqrt{m}$ in characteristic zero and every odd characteristic. On bipartite hosts the same coefficient holds for weighted sums of matching polynomials whose highest order $m$ tends to infinity with $m\sqrt{\log(2m)}=o(\log n)$, where $n$ is the number of vertices per shore. The grid contraction from the counting-ETH refutation gives an upper exponent of $O(k/\sqrt{\log k})$ for every pattern with $O(k)$ edges.
+
+Under deterministic Weak #ETH, for every sufficiently large even $k$ there is a simple 3-regular expander on $k$ vertices whose circuit-size exponent in characteristic zero is $\Omega_\varepsilon(k/(\log k)^{1+\varepsilon})$ for every fixed $\varepsilon>0$. The same lower bound holds for ordinary $m$-edge matchings with $m$ in place of $k$. [Paper](patterns/sparse-patterns.pdf)
 
 ### Exact exponents in the tensor contraction model
 

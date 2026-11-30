@@ -28,7 +28,11 @@ A copy specifies its vertices and its edges. It contributes once, regardless of 
  a_F(H)=\liminf_{n\to\infty}\log_n(1+\sizeF(P_{H,n})),\qquad
  \bar a_F(H)=\limsup_{n\to\infty}\log_n(1+\sizeF(P_{H,n})).
 \]
-Size counts binary addition, subtraction and multiplication gates, with arbitrary field constants and unrestricted reuse. Equality is as formal polynomials, also over finite fields. The exponents $a_F(H)$ and $\bar a_F(H)$ take the host limit at fixed $H$, so a factor depending only on $H$ has no effect on them. Corollary~\ref{growing-bound} also treats matching orders that grow with the host.
+Size counts binary addition, subtraction and multiplication gates, with arbitrary field constants and unrestricted reuse. Equality is as formal polynomials, also over finite fields. The exponents $a_F(H)$ and $\bar a_F(H)$ take the host limit at fixed $H$, so a factor depending only on $H$ has no effect on them. The \href{https://github.com/radomite/algebraic-complexity/blob/main/patterns/small-patterns.pdf}{companion paper on small patterns} studies individual exponents in this model. Corollary~\ref{growing-bound} also treats matching orders that grow with the host.
+
+A family has edge expansion $\lambda>0$ if in every member each vertex set
+$S$ containing at most half the vertices has at least $\lambda |S|$ edges
+to its complement. An expander family has such a common $\lambda$.
 
 \begin{theorem}[Sparse pattern bounds]\label{main}
 \leavevmode
@@ -42,12 +46,63 @@ The same bound holds with host $K_{n,n}$. In terms of the $k=2m$ pattern vertice
 \item\label{main:upper} Over every field, $\bar a_F(H)\le C(k+m)/\sqrt{\log(2+k+m)}$ for an absolute $C$. In particular this is $O_D(k/\sqrt{\log(2+k)})$ whenever $m\le Dk$.
 \end{enumerate}
 \end{theorem}
-Section~\ref{expanders} proves the expander bound by placing an exterior tensor on each neighborhood. For matchings, Curticapean and Marx reduced counting color-prescribed copies of cubic bipartite graphs to counting bipartite matchings~\cite[Section~4]{cm}. In Section~\ref{matchsec} we use the vertex-fracture version~\cite{fractures} of the homomorphism-basis method of Curticapean, Dell and Marx~\cite{cdm}. Our source is the edge-labelled tensor of a four-regular expander on $h$ vertices. For $q$ wire labels its encoding uses a cubic bipartite graph with $3h$ edges and $q^2$ states per position. Together with the edge potential on the four-regular tree this gives the coefficient $1/3$. The fracture coefficient is a power of two up to sign, so the bound includes characteristic three.
+
+OpenAI and Anthropic independently refuted the classical ETH of Impagliazzo and Paturi~\cite{IP01,oa-eth-refutation,grid-sat}.
+In 3-SAT the input is a conjunction of clauses of at most three literals.
+Deterministic \emph{Weak ETH} asserts that for every fixed $0<\eta<1$
+there is no deterministic algorithm deciding 3-SAT on $v$ variables in
+$2^{O(v^{1-\eta})}$ bit operations times a polynomial in the input length.
+\emph{Weak $\#$ETH} makes the same assertion for the exact number of
+satisfying assignments. Weak ETH implies Weak $\#$ETH by testing whether
+the count is positive. Manurangsi formulated the variable-count decision
+hypothesis as Almost-ETH~\cite{Man26}. The MIT Hardness Group proved it
+equivalent to the input-length Satisfiability Hypothesis of Stearns and
+Hunt~\cite{SH90,mit-weak-eth}.
+
+\begin{theorem}[Cubic expanders under Weak $\#$ETH]\label{weak-cubic}
+Assume deterministic Weak $\#$ETH. There is a family of simple $3$-regular
+expanders $H_k$, one on every sufficiently large even number $k$ of vertices,
+with the following property. For every fixed $\varepsilon>0$ and all
+sufficiently large even $k$, over every characteristic-zero field $F$,
+\[
+   c_\varepsilon\frac{k}{(\log(2k))^{1+\varepsilon}}
+   \ \le\ a_F(H_k)\ \le\ \bar a_F(H_k)\
+   \le\ C\frac{k}{\sqrt{\log(2k)}} .
+\]
+The family is common to all $\varepsilon$ and has an absolute edge
+expansion constant.
+\end{theorem}
+Thus for any fixed $\delta>0$ even a size bound
+$A(k)n^{O(k/(\log k)^{1+\delta})}$ along an unbounded sequence of these
+orders would contradict Weak $\#$ETH. Take $\varepsilon=\delta/2$ and let
+$n$ grow at fixed $k$ to absorb the host-independent factor $A(k)$.
+Corollary~\ref{weak-matchings} gives the same lower exponent for ordinary
+$m$-edge matchings, with $m$ in place of $k$. Section~\ref{growing-matchings}
+also shows when the exponent $k/(\log k)^{17/2}$ already applies as the
+pattern and host grow together.
+
+Section~\ref{expanders} proves the unconditional expander bound by placing
+an exterior tensor on each neighborhood. Section~\ref{weak-expander-proof}
+obtains the conditional bound by transposing the indices of a hard tensor
+power on a graph of bounded degree. For matchings, Curticapean and Marx
+reduced counting color-prescribed copies of cubic bipartite graphs to
+counting bipartite matchings~\cite[Section~4]{cm}. In Section~\ref{matchsec}
+we use the edge-subgraph approach of Roth, Schmitt and Wellnitz~\cite{roth-schmitt-wellnitz-edgesub} and the vertex-fracture formula of Peyerimhoff et al.~\cite{fractures}, which builds on the homomorphism-basis
+method of Curticapean, Dell and Marx~\cite{cdm}. For the unconditional
+coefficient $1/3$, our source is the edge-labelled tensor of a four-regular
+expander on $h$ vertices. For $q$ wire labels its encoding uses a cubic
+bipartite graph with $3h$ edges and $q^2$ states per position. The fracture
+coefficient is a power of two up to sign, so the bound includes characteristic three.
 
 In characteristic two the signs in Iwata's Pfaffian completion for outerplanar matching polynomials~\cite[Lemmas~2.1--2.2 and Theorem~3.1]{iwata-matching-pfaffian} disappear on arbitrary hosts. In this case the polynomial-size construction uses a Pfaffian on an even host with upper entries $1+zX_{ij}$. Each matching has an odd number of perfect completions, so the coefficient of $z^m$ is the ordinary matching sum. For odd host order one adds a vertex whose incident edges have weight zero. Section~\ref{upper} applies the grid contraction of the counting-ETH refutation~\cite{grid-sat} to unlabelled copies, using orders on the pattern vertices to account for automorphisms over every field.
 
 \paragraph{Open questions.}
-Can the lower exponent grow faster than $\sqrt{k}$ for an ordinary sparse family, or for matchings in one specified odd characteristic? How large can the matching coefficient be if the growth is of square-root order?
+Can one prove an unconditional lower exponent growing faster than $\sqrt{k}$
+for an ordinary sparse family over a specified field, or faster than
+$\sqrt m$ for $m$-edge matchings in a specified odd characteristic?
+How large can the matching coefficient be if the growth is of square-root
+order? Under Weak $\#$ETH, does some cubic family reach the endpoint
+$\Omega(k/\log k)$?
 
 \section{A three-part circuit inequality}\label{geometry}
 For a fixed graph $G$ with $h\ge3$ vertices, let $Z_{G,q}$ sum over assignments of $q$ labels to its edges the product of one independent table entry per vertex. A table is indexed by the tuple of incident edge labels. Orient the edges, assign vectors $u_e$ of norm at most one, and let $b_v$ be the sum of its outgoing vectors minus the sum of its incoming vectors. Write $b_S=\sum_{v\in S}b_v$. For $b_1+b_2+b_3=0$ define
@@ -167,20 +222,231 @@ Use a singleton class for each base vertex and a data class of size $n$ for each
 For any $k$-vertex pattern $H$ with $m$ edges, the component of degree $\binom{k}{2}$ in its induced-copy polynomial is the ordinary $k$-clique polynomial times $(-1)^{\binom{k}{2}-m} k!/|\operatorname{Aut}H|$. Each $k$-set supports $k!/|\operatorname{Aut}H|$ copies, all with the same sign in this degree. The integer multiplier is nonzero in characteristic zero and can vanish in positive characteristic.
 \end{remark}
 
-\section{The matching constant from a four-regular tree}\label{matchsec}
+\section{Cubic expanders under Weak ETH}\label{weak-expander-proof}
+The two logarithmic losses in Theorem~\ref{weak-cubic} have different
+sources. One occurs in a circuit lower bound for a polynomial of degree
+$d$. The other is the cost of bringing its coefficients together on a
+bounded-degree graph. We give the reduction for the colorful sum first,
+since the same sum will serve as the source for matchings.
+
+\subsection{The hard polynomial}
+A tensor with $d$ indices in an alphabet $A$ is an array $T:A^d\to F$.
+For $h\ge1$, give row $i$ a variable $Y_{i,\mathbf x}$ for each word
+$\mathbf x\in A^h$. The polynomial of the \emph{grouped tensor power} is
+\begin{equation}\label{grouped-polynomial}
+ f_{T,h}(Y)=
+ \sum_{\mathbf x_1,\ldots,\mathbf x_d\in A^h}
+ \left(\prod_{s=1}^h T(x_{1s},\ldots,x_{ds})\right)
+ \prod_{i=1}^d Y_{i,\mathbf x_i}.
+\end{equation}
+Its degree stays $d$ as $h$ grows. Each row supplies a single variable
+indexed by its entire word.
+
+\begin{lemma}[Hard grouped powers under Weak $\#$ETH]\label{weak-tensor}
+Assume deterministic Weak $\#$ETH. For all sufficiently large $d=2^L$
+there is a zero-one tensor $T_d$ with $\log |A|=\Theta(w)$,
+$w=\lceil a d L^{3/2}\rceil$, such that over every characteristic-zero field
+$F$ and for every $h\ge1$,
+\begin{equation}
+ \log(1+\sizeF(f_{T_d,h}))\ \ge\ c h d w/\sqrt L . \label{hard-power-size}
+\end{equation}
+Here $a,c>0$ are absolute constants.
+\end{lemma}
+\begin{proof}
+OpenAI's Theorems~3.1 and~13.1~\cite{circuits} give the following alternative in
+characteristic zero. Either the stated tensors satisfy~\eqref{hard-power-size},
+or a uniform deterministic algorithm exactly contracts bounded-degree
+closed networks of zero-one bit tables in $2^{O(S^{1-\eta})}$ bit operations for
+some $\eta>0$, where $S$ counts vertices and edges. Contraction sums the
+product of the tables over the bit on each edge. The tensor theorem in fact
+bounds the border size of the degree-$d$ component.
+
+To count a 3-CNF formula with $v$ variables and $b$ clauses, put the truth
+table of each clause at a vertex. Connect the occurrences of each variable
+by a tree of equality tables of degree at most three. A bit at one
+occurrence determines the bits on its whole tree. A single occurrence gets
+a unary all-ones table, and each unused variable contributes a factor of
+two. This network has volume $O(v+b)$ and its value is the exact count.
+Quantitative sparsification goes back to Impagliazzo, Paturi and Zane
+and to Calabro, Impagliazzo and Paturi~\cite{IPZ01,CIP06}. Dell, Husfeldt,
+Marx, Taslaman and Wahl{\'e}n established its disjoint counting
+form~\cite{dell-sparsification}. For the weak decision hypothesis,
+Manurangsi treated 3-SAT and the ETH Group at UC San Diego treated
+every fixed clause width~\cite{Man26,UCSD26}. The MIT Hardness Group's
+size formulation of Weak $\#$ETH, obtained by disjoint sparsification,
+rules out the resulting fixed power saving in $v+b$
+\cite[Corollary~2.3]{mit-weak-eth}. This gives~\eqref{hard-power-size}.
+\end{proof}
+
+\subsection{Putting whole coefficients at the outputs of a transpose}
+Give each vertex $v$ of a graph $J$ a label set $A_v$. With a table $W_{uv}$
+on each edge, write
+\begin{equation}
+ P_J(W)=\sum_{x\in\prod_v A_v}\ \prod_{uv\in E(J)} W_{uv}(x_u,x_v).
+ \label{vertex-table-sum}
+\end{equation}
+We may also give a vertex a unary weight depending on its label and
+multiply it into one incident table. This is the colorful sum on a host
+with a class $A_v$ at each position $v$. The
+\href{https://github.com/radomite/algebraic-complexity/blob/main/patterns/akk-exponents.pdf}{companion paper on the Austrin--Kaski--Kubjas model}
+studies the cost of evaluating this sum along a contraction tree.
+
+Take $h=dr$. Split the $h$ letters at input row $i$ into $d$ packets
+$p_{i1},\ldots,p_{id}\in A^r$. After transposing this $d$-by-$d$ array of
+packets, output $j$ has exactly the arguments needed for the weight
+\[
+             \prod_{s=1}^r T_d(p_{1j}[s],\ldots,p_{dj}[s]).
+\]
+Multiply these $d$ output weights and all $h$ factors of the coefficient
+in~\eqref{grouped-polynomial} appear once. Give input $i$ the unary
+$Y_{i,\mathbf x_i}$. It suffices to impose the transpose by zero-one tables
+with a unique legal extension of every input.
+
+\begin{lemma}[Transpose realization]\label{transpose-pattern}
+For every fixed $\alpha>1/2$ and dyadic $d=2^L$, there is a graph with
+$O_\alpha(dL^\alpha)$ vertices and maximum degree $O_\alpha(1)$, independent
+of $h$, realizing $f_{T_d,h}$ by~\eqref{vertex-table-sum} whenever $d\mid h$.
+Each label takes $O_\alpha(wh)$ bits. The case $\alpha=1$ has an elementary
+construction of maximum degree four.
+\end{lemma}
+\begin{proof}
+First transpose a matrix with one bit per entry. On a butterfly, give
+the rows and columns $L$-bit addresses $i,j$. In layer $s$ place bit $(i,j)$
+at the address formed from the first $s$ bits of $j$ and the remaining
+$L-s$ bits of $i$. Each of the $d$ vertices in a layer stores $d$ bits.
+Each edge compares the bits shared with the next layer, with at most two
+neighbors in either direction. Every bit follows a prescribed path to its
+output, proving the claim for $d(L+1)$ vertices.
+
+For the sharper estimate use OpenAI's fixed-tape interchange
+algorithm~\cite[Theorem~2.1]{tape-multiplication}. On a $d$-by-$d$ binary
+matrix it takes $T=O_\alpha(d^2 L^\alpha)$ steps with a fixed number of
+finite-alphabet tapes. We use a feature of the construction in its proof.
+At fixed dimensions the head schedule can be chosen independently of the
+matrix entries. The stream lengths, scans, rotations and address
+comparisons are determined by indices. The spectral repair tables are
+selected by comparisons of address fields. Data symbols enter only fixed
+pointwise lookups, which can read their operands into finite control and
+write the result at prescribed positions. The recursion and the parking
+of streams likewise depend on dimensions. These facts fix the schedule
+inductively. Two scans suffice to align the rows and columns on separate
+input and output tapes.
+
+Use the time and tape blocking of~\cite[Section~8]{tape-multiplication}.
+Divide time into windows of $d$ steps and each tape into blocks of $d$ cells.
+A head can visit only its starting block and its two neighbors during a
+window. One vertex records their initial and final contents on each tape
+and the boundary control states. Its unary tests the transition by
+simulating the window. Pass the control between consecutive windows. For
+each block, join consecutive windows recording it and equate the earlier
+outgoing contents with the later incoming contents. At first use, supply
+its input row or its prescribed initial contents. At last use, read the
+designated output column. A block with no intervening use passes its
+contents directly. There are $2d+\lceil T/d\rceil$ vertices of bounded
+degree, with $O_\alpha(d)$ bits per label. Given the input, determinism
+fixes every record. Conversely the edge tests propagate the correct
+contents by induction over windows. This gives the required unique extension.
+
+Encode each letter in $\lceil\log_2|A|\rceil$ bits and run the same bit
+transpose in parallel on the $r\lceil\log_2|A|\rceil$ bit planes of the
+packets. Store all planes in the label at each vertex and test each plane
+separately. Enforce valid codes at the inputs. Each label now takes
+$O_\alpha(dr\log|A|)=O_\alpha(wh)$ bits. Applying the input and output
+weights above gives exactly~\eqref{grouped-polynomial}.
+\end{proof}
+
+\subsection{One cubic family at every even order}
+\begin{proof}[Proof of Theorem~\ref{weak-cubic}]
+Fix a large even $k$. We first fit the constructions for all $\varepsilon$
+into one graph. Replace any vertex of degree $b>3$ by a path of $b$ copies
+of its label, one per incidence. Equality along the path and the old unary
+at one copy preserve the sum. This gives maximum degree three at a cost
+linear in the number of vertices and edges. Parallel tests can be
+multiplied on one edge, and self-tests can be folded into a unary.
+
+Let $t$ be the largest even integer at most $k/7$. For each $j\ge2$ set
+$\alpha_j=1/2+1/j$ and assign $\lfloor t/2^j\rfloor$ positions to
+Lemma~\ref{transpose-pattern}. Use the butterfly when $j=2$.
+Take the largest sufficiently large dyadic $d$ whose vertex bound
+$C_jd(\log_2 d)^{\alpha_j}$ fits, including the path replacements. Omit
+empty ranges. Only finitely many constructions fit at fixed $k$, and for
+each fixed $j$ the chosen order is
+\begin{equation}
+             d=\Theta_j\bigl(k/(\log(2k))^{\alpha_j}\bigr)
+             \quad\text{as }k\longrightarrow\infty.       \label{dyadic-order}
+\end{equation}
+Indeed consecutive dyadic choices change the bound by a bounded factor.
+Assign $\lfloor t/4\rfloor$ further positions to the construction in
+Appendix~\ref{short-host}, which allows every positive $h$. It is used
+only for the shorter host range below. Pad to $t$ positions. When
+evaluating one construction, all positions outside it have a single
+label of weight one.
+
+On these $t$ vertices superimpose a simple four-regular expander of
+absolute edge expansion $\lambda>0$. Such graphs exist at every
+sufficiently large even order by the fixed-degree spectral gap
+theorem~\cite{friedman}. Give new edges weight one, retaining existing
+tables on coincident edges. Every vertex of the union has degree between
+four and seven. Replace each by a cycle with one vertex per incidence,
+keep its unary on one vertex, and impose equality on the cycle. The
+result is simple and cubic, has even order $p\in[4t,7t]$, and realizes
+the same sum. Replace $(k-p)/2$ of its vertices by triangles, with one
+incidence per triangle vertex and equality inside. This is possible in
+a single round since $p\le k\le3p$ for all large $k$.
+
+For the expansion check, suppose each old vertex is replaced by a connected
+cluster of at most $D$ vertices, each with at most three external edges.
+In a cut with smaller side $x$ and boundary $b$, round each cluster to
+its majority side. Every split cluster contains a boundary edge, so at
+most $Db$ vertices move. Each rounded side contains at least $(x-Db)/D$
+old vertices. At old expansion $\lambda$ the rounded cut has at least
+$\lambda(x-Db)/D$ crossing edges, and at most $b+3Db$.
+Thus the new edge expansion has a positive lower bound depending only on
+$\lambda,D$. Apply this first with $D=7$ and then with $D=3$. This proves
+the uniform expansion assertion for $H_k$.
+
+Use a host class for every vertex of $H_k$, one host vertex per possible
+label. Place the pair tables on the class pairs. Absorbing unaries into
+edges leaves at most one row variable from each endpoint in any table
+entry. Preparing all entries costs $O(n^2)$ gates. As in
+Theorem~\ref{expbound}, inclusion--exclusion over the $2^k$ subsets of
+classes keeps precisely those copies meeting all classes. Each uses one
+vertex per class and the unique full set of pattern edges on them.
+Isolated host vertices allow padding to any larger $n$. Consequently
+on component $j$, for each positive multiple $h$ of $d$,
+\begin{equation}
+  1+\sizeF(f_{T_d,h})
+   \ \le\ 2^{O(k)}\bigl(1+\sizeF(P_{H_k,n})+n^2\bigr)
+   \qquad\bigl(n\ge k\exp(C_jwh)\bigr).                 \label{ordinary-budget}
+\end{equation}
+For prescribed classes one evaluation suffices.
+
+At fixed $k$ choose $h=d\lfloor\log(n/k)/(C_jwd)\rfloor$. For all
+sufficiently large $n$, $wh=\Omega_j(\log n)$. By~\eqref{hard-power-size}
+the left side of~\eqref{ordinary-budget} is at least $n^{c_jd/\sqrt L}$.
+This exponent exceeds two with room to spare as $k$ grows. Taking the
+lower limit in $n$ and using~\eqref{dyadic-order} gives
+$a_F(H_k)\ge c'_jk/(\log(2k))^{1+1/j}$. For any fixed $\varepsilon>0$
+choose $j$ with $1/j\le\varepsilon$. The upper bound is
+Theorem~\ref{main}(\ref{main:upper}) with $m=3k/2$.
+\end{proof}
+
+\section{Matchings from sparse graph sums}\label{matchsec}
 Let $\Match_{n,m}$ denote the ordinary $m$-edge matching polynomial of $K_{n,n}$. Its lower host exponent is
 \[
  \beta_F(m)=\liminf_{n\to\infty}\log_n(1+\sizeF(\Match_{n,m})).
 \]
 Zeroing the edges within two shores of $K_n$ gives $a_F(mK_2)\ge\beta_F(m)$, since both shores can have size $\lfloor n/2\rfloor$.
-For numerical evaluation, Bl\"aser and Curticapean proved parameterized counting hardness for weighted bipartite matchings~\cite{bc}. Curticapean, Dell and Husfeldt proved modular counting hardness for odd moduli and recorded the polynomial-time parity algorithm~\cite{cdh}. Here $\beta_F(m)$ measures the size of a circuit computing the formal polynomial.
+For numerical evaluation, Bl\"aser and Curticapean proved parameterized counting hardness for weighted bipartite matchings~\cite{bc}. Curticapean proved hardness for unweighted matchings~\cite{curticapean-matchings-2013}.
+Curticapean and Marx later excluded uniform running time
+$f(m)n^{o(m/\log m)}$ on bipartite graphs under classical ETH~\cite{cm}.
+Corollary~\ref{weak-matchings} concerns nonuniform arithmetic circuits
+under Weak $\#$ETH. Curticapean, Dell and Husfeldt proved modular counting hardness for odd moduli and recorded the polynomial-time parity algorithm~\cite{cdh}. Here $\beta_F(m)$ measures the size of a circuit computing the formal polynomial.
 
 \subsection{From color-prescribed homomorphisms to matchings}
-Let \(H\) be a bipartite graph with no isolated vertices. Give position \(v\) a set \(A_v\) of labels, and edge \(uv\) a table \(W_{uv}:A_u\times A_v\to F[\mathbf X]\). The desired sum is
-\[
- P_H(W)=\sum_{a\in\prod_v A_v}\prod_{uv\in E(H)} W_{uv}(a_u,a_v).
-\]
-This is the color-prescribed homomorphism sum into the host with one vertex class $A_v$ per color $v$. In our application every table entry is a variable, zero, or one.
+Let $H$ be bipartite with no isolated vertices. The sum $P_H(W)$
+in~\eqref{vertex-table-sum} counts color-prescribed homomorphisms, with
+one host class $A_v$ at each vertex and entries in $F[\mathbf X]$.
 \begin{lemma}[Weighted fracture reduction]\label{split}
 Suppose \(\Delta(H)\le3\), \(b=|E(H)|\le m\), and \(2\) is invertible in \(F\).
 Then \(P_H(W)\) is an \(F\)-linear combination of at most \(5^{|V(H)|}2^m\) evaluations of \(\Match_{n,m}\) with entries from the tables or from \(\{0,1\}\). One may take \(n\le 3\sum_v |A_v|+m\).
@@ -196,6 +462,39 @@ Their integer unitriangular system recovers $c_H P_H$ from one sum per fracture 
 To pass from counts to formal weights, first give each base host edge its own indeterminate and copy that weight into every query. Both sides are multiaffine because each term uses one edge per color. The counting identity on all $0/1$ assignments therefore implies the polynomial identity, and we can substitute the entries of $W$. Finally add $m-b$ disjoint unit edges of fresh colors. Inclusion--exclusion over the resulting $m$ colors~\cite[Lemma~4.7]{fractures} gives $2^m$ ordinary $\Match_{n,m}$ evaluations per fracture. Padding the shores with isolated vertices gives the stated $n$.
 \end{proof}
 
+\begin{corollary}[Matchings under Weak $\#$ETH]\label{weak-matchings}
+Assume deterministic Weak $\#$ETH. For every characteristic-zero field
+$F$ and every fixed $\varepsilon>0$, at all sufficiently large orders $m$,
+\[
+    a_F(mK_2)\ \ge\ \beta_F(m)\
+       \ge\ c_\varepsilon\,m/(\log(2m))^{1+\varepsilon}.
+\]
+\end{corollary}
+\begin{proof}
+Let $p$ be the largest even integer at most $m/3$ and take the colorful
+sum on $H_p$ in the proof of Theorem~\ref{weak-cubic}. Subdivide each
+edge once. For an old table $W(x,y)$ the subdivision vertex stores a
+copy $z$ of the first endpoint label. Its new tables are $1[x=z]$ and
+$W(z,y)$, so summation over $z$ recovers the old sum. The subdivision
+is bipartite, has maximum degree three and has exactly $3p\le m$ edges.
+Lemma~\ref{split} recovers the sum from $2^{O(m)}$ evaluations of
+$\Match_{n,m}$, including the padding to exactly $m$ edges. There are
+$O(m)\exp(C_jwh)$ vertices per shore and the entries cost $O(n^2)$ gates
+to prepare. Since $p=\Theta(m)$, the calculation in~\eqref{ordinary-budget}
+gives the bound for $\beta_F(m)$. Zeroing the within-shore edges gives
+the bound on general hosts.
+\end{proof}
+
+Over $\mathbb C$ both conditional lower bounds also hold for the
+degree-component border size of Corollary~\ref{border}. At fixed order,
+extract the host polynomial's homogeneous component at each circuit gate
+before substituting the tables. This costs a factor polynomial in the
+pattern order. Each fixed substitution and finite sum of evaluations is
+linear on coefficient vectors, hence preserves limits in the Zariski
+closure. Taking the degree-$d$ component gives the border computation
+covered by Lemma~\ref{weak-tensor}.
+
+\subsection{Encoding the four-regular source}
 \begin{lemma}[Cubic encoding of a four-regular tensor]\label{encoding}
 Let $G$ be a connected simple four-regular graph on $h$ vertices. For $m\ge3h$ and $\operatorname{char} F\ne2$, the polynomial $Z_{G,q}$ is an $F$-linear combination of $O_m(1)$ evaluations of $\Match_{n,m}$ on at most $C_mq^2$ vertices per shore. Every substituted entry is a variable, zero, or one. In particular,
 \[
@@ -319,6 +618,33 @@ For $P_n$, retain the homogeneous components through degree $m$ at each gate. Co
 For the uniform bound suppose first that $1\le m\le n/2$. Put $d=\min\{m,\lfloor c_1 B(n)^2\rfloor\}$ and reserve $m-d$ disjoint unit edges on private rows and columns. Retain an $n'\times n'$ variable array on the remaining rows and columns, where $n'=n-m+d\ge n/2$, and set all other entries to zero. Degree $d$ in the array forces every reserved edge, so this component of $\Match_{n,m}$ is exactly $\Match_{n',d}$. Choose $c_1$ small enough that $d\le c_0 B(n')^2$. The two degree extractions cost a polynomial factor in $n$, hence an additive constant in the base-$n$ exponent. Bounded orders and $P_n=0$ are covered by increasing $C$. Finally, for $m>n/2$, restricting $\Match_{n,m}$ to an $m\times m$ array gives the permanent. The permanent lower bound in characteristic different from two~\cite{circuits} gives a base-$n$ exponent of $\Omega(\log n/(\log\log n)^2)$, which eventually exceeds $B(n)$ even after the extraction cost.
 \end{proof}
 
+\paragraph{Host sizes for the conditional bounds.}
+There are also simultaneous estimates under deterministic Weak $\#$ETH
+in characteristic zero. Let $r$ denote the number of vertices of the
+cubic pattern $H_r$ (even), or the number of matching edges (every order).
+Put $\ell=\log(2r)$. For all sufficiently large $r$, each row of the table
+gives size at least $n^{c e(r)}$ when its condition holds. For matchings
+$n$ counts vertices per shore. The positive constants in the last row
+may depend on the fixed integer $j$.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+Construction & $e(r)$ & Sufficient host size \\ \hline
+Exterior coefficients (Appendix~\ref{short-host}) & $r/\ell^{17/2}$ & $\log n\ge B r/\ell^{13/2}$\\
+Butterfly & $r/\ell^{3/2}$ & $\log n\ge B r^2/\sqrt\ell$\\
+Tape transpose, $j\ge3$ & $r/\ell^{1+1/j}$ & $\log n\ge B_j r^2\ell^{1/2-2/j}$
+\end{tabular}
+\end{center}
+For the last two rows $h$ must be a multiple of $d$. The choice after
+\eqref{ordinary-budget} gives $wh=\Omega_j(\log n)$ as soon as
+$\log n\ge B_jdw$, and~\eqref{dyadic-order} gives
+$dw=\Theta_j(r^2\ell^{1/2-2/j})$. The first row permits every $h\ge1$,
+so $\log n\ge Bw$ suffices, with $w=\Theta(r/\ell^{13/2})$. For each
+row $e(r)\log n$ dominates $r$ and $2\log n$ in its stated range. This
+absorbs the query and table-preparation costs for ordinary copies and
+for the matching reduction. The same estimates apply to $P_n$ in
+Corollary~\ref{growing-bound} with highest nonzero order $r$, by its
+homogeneous-component extraction.
+
 \section{Sublinear upper exponent}\label{upper}
 \begin{lemma}[Counting unlabelled copies by vertex orders]\label{orders}
 Let $H$ have $k\ge1$ vertices and $m$ edges. Choose a set $\mathcal O$ of representatives of the orbits of linear orders of $V(H)$ under $\operatorname{Aut}(H)$. Over every field,
@@ -410,6 +736,101 @@ Since \(h(A)=h(A')\), the polynomial is homogeneous of degree zero. Take its coe
 \]
 Taking ceilings adds at most two. An identity matrix on a full pair of indices caps either width at \(2\lambda\). At fixed energies every intermediate-state sum is finite, and the Hasse coefficients and basis changes are integral, so both factorizations have integer entries.
 \end{proof}
+
+\section{Exterior coefficients for smaller hosts}\label{short-host}
+The transpose in Lemma~\ref{transpose-pattern} groups at least $d$ copies
+of the tensor. For smaller hosts we use the coefficient formula for the
+exterior tensor underlying Lemma~\ref{weak-tensor}. A larger graph can
+then accommodate even a single copy.
+
+\begin{lemma}\label{all-powers-layout}
+Under deterministic Weak $\#$ETH, for the same dyadic $d,L,w$ as in
+Lemma~\ref{weak-tensor}, there is a bounded-degree graph on $O(dL^8)$
+positions realizing a polynomial satisfying~\eqref{hard-power-size} for
+every $h\ge1$. Each label uses $O(wh)$ bits. The tables may use constants
+in an algebraically closed extension $K$ of the characteristic-zero field $F$.
+\end{lemma}
+\begin{proof}
+In the hard case of the alternative in Lemma~\ref{weak-tensor}, the
+proof of Theorem~3.1 of~\cite{circuits} establishes~\eqref{hard-power-size}
+over $K$ already for the following tensor $U$, before passing to the
+binary tensor $T_d$. We use its formula from Section~11 of that paper.
+Put $q=\lceil w/L^2\rceil$, $u=dq$ and $b=L^3$. Give each row $q$
+consecutive slots in $[u]$. A retained row letter specifies which slots
+are occupied in each of $b$ copies, with at most $\exp(Cw)$ possible
+letters. Let $S_e$ be the chosen slots in copy $e$. The coefficient is zero
+unless $|S_e|=u/2$ for every $e$. Otherwise it equals
+\[
+    (-1)^I\prod_{e=1}^b\ \prod_{\substack{i<j\\i,j\in S_e}}(\xi_j-\xi_i)
+\]
+for fixed distinct $\xi_1,\ldots,\xi_u\in K$. Here $I$ counts inversions
+of occupied positions in passing from slot order (copy index innermost)
+to copy order (slot index innermost).
+
+For one copy let $E:K^{u/2}\to K^u$ evaluate a polynomial with the given
+coefficient vector at $\xi_1,\ldots,\xi_u$. The product tree of
+$z-\xi_i$ and the remainders passed down the tree compute $E$ by a
+linear circuit of size $O(u\log^2 u)$ and depth $O(\log^2 u)$
+\cite{borodin-moenck}. Indeed each division is by a fixed monic polynomial,
+so reversed coefficients and a fixed truncated reciprocal reduce it to
+convolutions with fixed vectors. A length-$t$ convolution costs
+$O(t\log(2t))$ linear operations in depth $O(\log(2t))$ by the binary
+Fourier transform over $K$. Sum over the tree levels. Copy trees give
+fan-out two with linear extra size and at most a logarithmic factor in
+depth. Carry each live coordinate until its next use. This writes the
+map as $O(\log^3 u)$ layers of disjoint bounded-size linear maps and
+permutations, of width $W=O(u\log^2 u)$.
+
+On exterior powers, the entry of a linear map from an occupied input
+subset to an equally large output subset is the corresponding minor.
+Subsets of unequal size have entry zero. Replace each small map by this
+table on occupancy bits. Summing the intermediate bits composes the
+exterior maps. Pinning all $u/2$ inputs to occupied produces the indicated
+Vandermonde determinant at each possible output. A permutation layer also
+carries the sign of its occupied inversions. Scan the inputs in their
+order and keep parity sums on a binary interval tree of destination
+indices. At each occupied input with destination $j$, add to the inversion
+parity the sum on destinations greater than $j$ and toggle the leaf $j$.
+The addresses are prescribed, so the query and update take $O(\log W)$
+Boolean gates. The final parity supplies the scalar $+1$ or $-1$.
+Across the $b$ copies and the final change from slot to copy order, this
+uses
+\[
+       O\bigl(bu\log^6 u+bu\log(2bu)\bigr)=O(dwL^7)
+\]
+bit occurrences in bounded-arity tables. Here $bu=O(dwL)$, and repeated
+reads can be split by equality trees at linear cost in their occurrences.
+
+Group these tables into sets of $O(w)$ bit occurrences. A group stores
+its bits in one label and checks its internal equalities locally. At each
+external row, distribute its $qb$ requested bits over $O(1+qb/w)=O(L)$
+positions on a path. Each stores the same retained letter, checked by
+equality along the path, and supplies at most $w$ requested bits. There
+are now $g=O(dL^7)$ positions in all.
+
+It remains to impose equalities of the requested bits at bounded degree.
+Orient each request and make an input and an output terminal for each
+position. The requests form a bipartite multigraph of degree $D=O(w)$.
+Pad and complete it to a $D$-regular bipartite multigraph on a power
+of two between $g$ and $2g$ terminals per shore. Repeated application of
+Hall's theorem decomposes its edges into $D$ permutations. Route them in
+parallel on one Bene\v{s} network of $O(g\log(2g))$ two-by-two switches
+\cite{benes-rearrangeable}. Each permutation has its own fixed switch
+settings. A switch stores $O(D)$ bits across all lanes, and edge tables
+compare the incident words. Pin the dummy requests to zero. Every consistent
+assignment therefore has one routing extension. This gives $O(dL^8)$
+bounded-degree positions. For $h$ copies, store the $h$ labels together
+and use a single variable $Y_{i,\mathbf x_i}$ at the first position of
+each row. The resulting sum is $f_{U,h}$.
+\end{proof}
+
+Within the $t/4$ positions in Theorem~\ref{weak-cubic}, take the largest
+eligible dyadic $d$ whose bound $C dL^8$ fits after reducing degrees.
+Then $d=\Theta(k/(\log(2k))^8)$ and $w=\Theta(k/(\log(2k))^{13/2})$.
+An $F$-circuit for the host polynomial also works over $K$, so
+\eqref{ordinary-budget} applies with $\operatorname{size}_K(f_{U,h})$
+on the left. Taking $h=\lfloor\log(n/k)/(Cw)\rfloor$ proves the first
+row of the host-size table in Section~\ref{growing-matchings}.
 
 \bibliographystyle{../linkedtitles}
 \bibliography{../references}
