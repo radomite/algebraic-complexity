@@ -1,0 +1,379 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{algorithm,algpseudocode}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor,hyperref}
+\definecolor{linkblue}{RGB}{25,65,100}
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+pdftitle={Rectangle counts for generalized convolutions}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Q}{\mathbb Q}
+\DeclareMathOperator{\rank}{rank}
+\title{Rectangle counts for generalized convolutions}
+\author{}\date{}
+\input{../page-notice.tex}
+\begin{document}
+\maketitle
+\section{Reading a convolution table}
+
+Brand, Curticapean, Li and Pratt compute generalized convolutions by applying a
+bilinear algorithm for a small table along each coordinate of a large one.
+Their algorithm leads to a question one can ask directly of the table.
+Suppose somebody marks cells, possibly marking a cell several times.
+We want the total number of marks of each color. We may choose a set of rows
+and a set of columns and ask for the number of marks in their rectangle.
+How many rectangles must we choose in advance to recover all the totals?
+\cite{conv-bclp}
+
+This gives concrete, easily testable combinatorial measures of convolution
+complexity. A proposed list of rectangles can be checked by one matrix rank
+test. On a surjective table with \(q\) colors, we can even decide in polynomial
+time whether \(q\) rectangles suffice, without being given the rectangles.
+Across powers of the table, the growth rate of the minimum list length gives
+the exact arithmetic base, subject to the cost of reading the inputs.
+The finite tests certify upper bounds. The characterization gives no bound
+on how large a power one must examine to approach the optimal base.
+
+Fix a set \(B\) of size \(q\ge2\) and a partial operation
+\(h:B^2\rightharpoonup B\). Leave undefined cells blank. In the \(n\)-fold
+table, cell \((x,y)\) has color \((h(x_i,y_i))_{i=1}^n\) if every
+coordinate is defined. A single undefined coordinate makes the cell blank.
+For rational arrays \(u,v\) on \(B^n\), the output for \(z\in B^n\) is
+\[
+ (u*_h v)(z)=\sum_{x,y:\,h^n(x,y)=z} u(x)v(y).
+\]
+Our circuits have fan-in two. They use rational constants and addition,
+subtraction and multiplication, with free reuse of gate outputs.
+Write \(C_n(h)\) for the minimum number of arithmetic gates computing all
+output polynomials. Write \(b_n(h)\) for the fewest rectangles whose counts
+determine every color total on every multiset of cells. Each side may be an
+arbitrary subset of \(B^n\). A mark on a blank cell counts in every query
+containing it and contributes zero to every output.
+
+Let \(a\) be the number of rows containing a defined cell, \(b\) the
+corresponding number of columns, and \(s\) the number of colors used.
+Put \(p=\max(a,b)\). For a total table \(p=q\).
+
+\begin{theorem}\label{main}
+The full-output arithmetic base satisfies
+\[
+ \lim_{n\to\infty} C_n(h)^{1/n}
+ =\max\left\{p,\inf_{m\ge1} b_m(h)^{1/m}\right\}.
+\]
+The infimum is also the limit, and \(b_m(h)\ge s^m\).
+For a surjective table the rectangle counts alone give the base.
+\end{theorem}
+
+\begin{corollary}\label{alg}
+Suppose \(k\) proposed rectangles pass the rank test of Lemma~\ref{span}
+on the \(m\)-fold table of a fixed partial rule. For every \(n\) one can
+compute the full convolution in
+\[
+ O_{h,m,k}\!\left(n\,\max\{p,k^{1/m}\}^{\,n}\right)
+\]
+rational arithmetic operations. In particular a surjective \(q\)-color rule
+passing the \(q\)-rectangle test on one copy admits an \(O_h(nq^n)\) algorithm.
+\end{corollary}
+\begin{proof}
+Elimination gives a linear map from the \(k\) counts to all color totals.
+Form the two lists of rectangle-side sums and multiply corresponding entries.
+This gives a block algorithm with \(k\) products. Applying its three linear
+maps one block at a time gives the stated operation count by the construction
+in the proof of Theorem~\ref{main}. The all-blank rule returns zero throughout.
+\end{proof}
+
+Charging explicit reads and writes of the dense arrays adds a floor of \(q\) to the base. The gate count above permits unused entries and shared zero outputs. For inputs of length \(N=q^n\), a base of \(\rho\) means circuit size
+\(N^{\log_q\rho+o(1)}\). Esmer, Kulik, Marx, Schepper and W\k{e}grzycki
+obtain convolution algorithms by partitioning the table into rectangles
+on which the local rule can be encoded by cyclic addition \cite{conv-ekmsw}.
+Here the rectangles can overlap. Recovering a color total may require
+subtracting a multiple of one rectangle count from another.
+
+\section{Which counts suffice?}
+Index the columns of a matrix \(D\) by cells. Give each proposed rectangle
+one row, its zero-one indicator. Let \(H\) have a row for each color, with a
+one in every cell of that color. A blank cell has a zero column in \(H\).
+\begin{lemma}\label{span}
+The list suffices exactly when stacking \(H\) below \(D\) leaves the rational
+rank unchanged.
+\end{lemma}
+\begin{proof}
+A multiset is a nonnegative integer column \(a\). Its measurements are \(Da\)
+and its color totals are \(Ha\). If the rows of \(H\) lie in the row span
+of \(D\), the measurements recover the totals by linear combinations.
+Otherwise there is a rational vector in \(\ker D\) outside \(\ker H\).
+Clear its denominators and split its positive and negative parts. The resulting
+two multisets have equal measurements and different totals.
+\end{proof}
+
+A successful test gives the reconstruction coefficients by elimination. In
+particular, it works for arbitrary rational cell weights. On a surjective table
+the \(q\) color indicators have disjoint nonempty supports and are independent.
+The same reasoning on the powered table gives the lower bound \(q^n\).
+
+\begin{algorithm}[htbp]
+\caption{Testing whether \(q\) rectangle counts suffice}\label{alg:closure}
+\begin{algorithmic}
+\Require A partial table \(h:B^2\rightharpoonup B\) using all \(q=|B|\) colors.
+\For{each color \(c\in B\)}
+  \State \(S_c\gets\{c\}\)
+  \Repeat
+    \State \(S\gets S_c\)
+    \State Let \(R\) and \(C\) be the rows and columns containing a color in \(S\).
+    \If{\(R\times C\) contains a blank cell}
+      \State \Return \textbf{no}
+    \EndIf
+    \State \(S_c\gets\{h(x,y):x\in R,\ y\in C\}\)
+  \Until{\(S_c=S\)}
+\EndFor
+\State \Return \textbf{yes} if the sets \(S_c\) are pairwise distinct, and \textbf{no} otherwise.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}\label{closure}
+Algorithm~\ref{alg:closure} decides whether \(b_1(h)=q\) in \(O(q^4)\)
+elementary table operations.
+\end{theorem}
+\begin{proof}
+Call a set of colors closed if its cells form a rectangle. The update only
+adds colors. At a fixed point all cells in the spanned rectangle have selected
+colors, so the set is closed. Every closed set containing \(c\) contains each
+iterate and its spanned rectangle. Encountering a blank therefore rules out
+every closed set containing \(c\). Otherwise the iteration stabilizes, hence \(S_c\) is the smallest such set. There are at most \(q\) scans
+per starting color, each costing \(O(q^2)\).
+
+If \(q\) rectangles suffice, their indicators span the \(q\)-dimensional
+color space and therefore belong to it. Each rectangle is consequently a
+union of whole colors. If \(S_c=S_d\), every closed set contains either both
+of \(c,d\) or neither, so their individual totals cannot be recovered. Every color must occur in at
+least one chosen rectangle to recover its total, which also justifies rejection
+upon encountering a blank.
+
+Conversely, put \(d\preceq c\) when \(d\in S_c\). This is equivalent to
+\(S_d\subseteq S_c\), and distinct closures make it a partial order.
+List the colors in any linear extension. The matrix with entries
+\([d\in S_c]\), indexed by \(c,d\) in this order, is triangular with diagonal
+one. The \(q\) rectangles belonging to the closures therefore recover every
+color total by back substitution.
+\end{proof}
+
+Enumerating the total surjective labelled operation tables gives 12 successes among
+14 binary tables and 2,820 among 18,150 ternary tables. These counts can be
+reproduced by listing all words of length \(q^2\) on \(B\), retaining those
+using all colors, and applying Algorithm~\ref{alg:closure} to the table each word specifies in row-major order.
+
+For the minimum operation on an ordered alphabet, the colors at least \(c\)
+form the square of the letters at least \(c\). Successive differences of these
+square counts recover every total. Products of the squares work on all powers,
+giving \(b_n=q^n\).
+
+\subsection{The exact rectangle count for XOR}
+
+\begin{lemma}\label{lem:latin-rectangles}
+Suppose each color of a \(q\times q\) table occurs once in every row and once
+in every column. Then its \(n\)-fold table requires at least \(2q^n-1\)
+rectangle counts. For binary XOR, \(b_n=2^{n+1}-1\).
+\end{lemma}
+\begin{proof}
+Put \(N=q^n\). Each color indicator in the powered table is a permutation
+matrix of order \(N\). These matrices have disjoint supports, so their span
+\(U\) has dimension \(N\). Under the row-sum map \(A\mapsto A\mathbf 1\),
+each indicator maps to \(\mathbf 1\). Thus \(U\) has an \((N-1)\)-dimensional
+subspace of matrices with zero row sums.
+
+Let \(V\) be the span of a sufficient family of rectangle indicators. By
+Lemma~\ref{span}, \(U\subseteq V\). For a nonempty rectangle
+\(R\times C\), the row-sum vector is \(|C|\mathbf 1_R\), so the image
+\(V\mathbf 1\) contains \(\mathbf 1_R\). Every column of every matrix in \(V\)
+lies in the span of these row indicators. Since \(U\) contains a permutation
+matrix, its columns already span \(\Q^N\). Hence \(V\mathbf 1\) has
+dimension \(N\). Rank--nullity gives \(\dim V\ge 2N-1\), and the number of
+rectangles is at least \(\dim V\).
+
+For the matching upper bound on binary XOR, write addition in \(\mathbb F_2^n\).
+For each \(s\) put
+\(\chi_s(x)=(-1)^{s\cdot x}\). The signed count with weight
+\(\chi_s(x+y)=\chi_s(x)\chi_s(y)\) is the whole-table count minus twice the
+counts in the two rectangles where the signs differ. These signed counts
+recover each color indicator by
+\[
+ [x+y=z]=2^{-n}\sum_s\chi_s(x+y)\chi_s(z).
+\]
+Indeed the summands cancel in pairs when \(x+y\ne z\). Sharing the whole-table
+count gives \(1+2(2^n-1)=2^{n+1}-1\) rectangles.
+\end{proof}
+
+In particular \(b_1=3\) for XOR, and the asymptotic base is two.
+
+\section{Join operations from generalized convolution}
+The examples below specialize the partial rules used by Brand et al. at joins
+of tree decompositions \cite[Section 1]{conv-bclp}. A word records one state
+for each of the \(n\) vertices in the bag. The two input arrays count partial
+solutions on the two sides. The rectangle counts describe which child states
+can be summed together before multiplication.
+
+\paragraph{Three-coloring.}
+The two assignments must agree at each vertex. Put \(h(c,c)=c\) for the
+three colors and leave the six off-diagonal cells blank. The three singleton
+rectangles recover the three totals. On words the convolution is the
+pointwise product \(w(z)=u(z)v(z)\). Exactly \(3^n\) rectangles suffice
+and \(3^n\) multiplications compute the join.
+
+\paragraph{Covering product and dominating sets.}
+For union of subsets encode membership by \(0,1\) and take \(h(x,y)=x\lor y\).
+The full square and the singleton \((0,0)\) recover both totals by subtraction.
+For the dominating-set join, write \(F,P,I\) for future, past and in.
+On \(\{F,P\}\) the rule is OR with \(P=1\). The pair \((I,I)\) gives \(I\)
+and all mixed pairs involving \(I\) are blank. Use the three squares
+\(\{I\}^2,\{F\}^2,\{F,P\}^2\). The first two give the \(I,F\) totals and
+the third minus the second gives the \(P\) total. Products of these squares
+give \(b_n=3^n\) and Corollary~\ref{alg} computes a join in \(O(n3^n)\)
+operations for each pair of cardinality layers. Restriction to \(\{F,P\}\)
+gives the covering product with base two.
+
+\paragraph{Perfect matchings and subset convolution.}
+A bag vertex may be matched by either child, but matching it twice makes
+the pair incompatible. Leave \((1,1)\) blank in the OR table. Identifying
+words with subsets of \([n]\), the output on \(Z\) is now
+\(\sum_{X\sqcup Y=Z}u(X)v(Y)\). On one copy the two cells of color one
+span a square containing the blank, so Algorithm~\ref{alg:closure} rejects.
+The three defined singletons give \(b_1=3\).
+
+On powers we can write the ranked subset convolution of
+Bj\"orklund et al.~\cite{conv-ranked} directly as rectangle counts.
+For \(W\subseteq[n]\) and \(0\le i,j\le n\), query the rectangle with
+row side \(\{X\subseteq W:|X|=i\}\) and column side
+\(\{Y\subseteq W:|Y|=j\}\). Denote its count by \(D_{W,i,j}\).
+Then the count of pairs with disjoint union \(Z\) is
+\[
+ \sum_{W\subseteq Z}(-1)^{|Z|-|W|}
+       \sum_{i+j=|Z|}D_{W,i,j}.
+\]
+Indeed a pair contributes only when \(|X|+|Y|=|Z|\), and the alternating
+sum over \(X\cup Y\subseteq W\subseteq Z\) vanishes unless \(X\cup Y=Z\).
+Together these conditions give disjointness. Thus
+\(2^n\le b_n\le(n+1)^2 2^n\), proving base two despite the failed
+one-copy test. To evaluate the formula on input arrays, compute the subset
+sums in each size layer by successively adding the value with one bit
+deleted to the value with that bit present. At each \(W\), convolve the two
+lists of size layers by ordinary polynomial multiplication. Apply the inverse
+subset sum transform (subtract at each bit) separately to each resulting
+degree, and read degree \(|Z|\) at \(Z\). This gives \(O(n^2 2^n)\)
+arithmetic operations.
+
+\section{From rectangles to circuits and back}
+Let \(T_n(x,y,z)=[h^n(x,y)=z]\). Its rational tensor rank \(r_n\) is the
+least number of terms in an expression
+\[
+ T_n(x,y,z)=\sum_{j=1}^{r_n} a_j(x)b_j(y)c_j(z).
+\]
+A term computes one product of input linear forms and distributes that product
+to the outputs using \(c_j\). Write \(\widetilde R=\inf_n r_n^{1/n}\).
+Products of decompositions give \(r_{m+n}\le r_mr_n\). The same holds for
+rectangle families by multiplying indicator expansions for output colors.
+For either sequence \(s_n\), writing \(n=mt+k\), \(0\le k<m\), bounds
+\(s_n\) by \(s_m^t\) times a constant depending on \(m\). Hence its root
+limit equals its root infimum.
+
+\begin{lemma}\label{levels}
+\(\lim_n b_n^{1/n}=\widetilde R\).
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{span}, each rectangle supplies its two indicator vectors and
+one vector of reconstruction coefficients. Thus \(r_n\le b_n\).
+For the converse, fix a decomposition on \(m\) coordinates with \(r=r_m\)
+terms. Take its product on \(t\) blocks. In each of the resulting \(r^t\)
+terms, every entry of the row vector is a product of \(t\) scalars from a
+fixed list of length \(L\) containing all input coefficients on the original
+block. The multiplicities of these scalars determine their product, so the
+row vector has at most \((t+1)^L\) different values. The same holds for the
+column vector. On each product of two level sets their outer product is
+constant. Using that constant times the output vector for reconstruction gives
+\[
+ b_{mt}\le r_m^t(t+1)^{2L}.
+\]
+Taking \(mt\)-th roots and letting \(t\) grow with \(m\) fixed gives an upper
+rate of \(r_m^{1/m}\). Now take the infimum over \(m\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For the lower bound, keep at each gate the homogeneous components of degrees
+\((0,0),(1,0),(0,1),(1,1)\) in the two input arrays. At a product gate the
+bilinear component is a constant linear combination of earlier bilinear
+components plus at most two new products of input linear forms. Inductively
+all outputs lie in the span of at most \(2C_n(h)\) such products, so
+\(r_n\le 2C_n(h)\). Each of the \(a^n\) active left inputs and \(b^n\) active
+right inputs occurs in some output monomial and hence feeds a gate.
+Fan-in two gives \(2C_n(h)\ge a^n+b^n\).
+
+For the upper bound discard inactive input indices and unused output colors.
+Discarded outputs can all use the zero constant. For the all-blank rule both
+gate and query counts are zero. Otherwise a rank decomposition on \(m\)
+coordinates gives input maps from dimensions \(a^m,b^m\) to \(r_m\),
+a componentwise product, and an output map to dimension \(s^m\).
+The output slices have disjoint nonempty supports, so \(s^m\le r_m\).
+On \(t\) blocks apply each linear map along one coordinate at a time, as in
+the Yates algorithm of Brand et al.~\cite{conv-bclp}. With
+\(D=\max(p^m,r_m)\), a coordinate step applies a fixed matrix to at most
+\(D^{t-1}\) fibers. The product stage uses \(r_m^t\) gates.
+The whole circuit costs \(O_m(tD^t)\). For arbitrary \(n\) use
+\(t=\lceil n/m\rceil\). Choose any defined pair \(h(i,j)=c\).
+Pad left words by \(i\), right words by \(j\), set other inputs to zero,
+and retain outputs padded by \(c\).
+Taking roots and optimizing \(m\) proves the formula by Lemma~\ref{levels}.
+\end{proof}
+
+For a total constant operation a single rectangle recovers the only occupied color
+at every power. Its full convolution still sums both input arrays before
+multiplying. This accounts for the input-size term in the theorem.
+
+\section{Counting the ones of a tensor}
+The argument also gives a symmetric question about a finite relation
+\(S\subseteq X_1\times\cdots\times X_d\). Given a multiset of entries in its
+\(n\)-fold table, count the marks for which all \(n\) coordinate tuples belong
+to \(S\). A query specifies one subset of \(X_i^n\) for each \(i\) and counts
+all marks in their Cartesian product. Write \(k_n(S)\) for the minimum
+number of such boxes sufficient for every multiset.
+
+\begin{theorem}
+For fixed \(d\), \(\lim_n k_n(S)^{1/n}=\widetilde R_{\Q}(\mathbf1_S)\),
+where the right side is the root infimum of the ranks of the grouped tensor
+powers of the indicator.
+\end{theorem}
+\begin{proof}
+The empty relation needs zero queries. Otherwise Lemma~\ref{span} with one
+target row says that the powered indicator is a rational linear combination
+of the chosen box indicators. Each box has rank one, and products give
+submultiplicativity. In the converse direction take a rank-\(r\) decomposition
+on \(m\) copies and repeat it \(t\) times. Split the coefficient vectors on
+all \(d\) legs into level sets as in Lemma~\ref{levels}. Each of the \(r^t\)
+terms requires at most \((t+1)^{dL}\) boxes, where \(L\) counts the fixed
+coefficient list. Taking roots gives the claim.
+\end{proof}
+
+Weighted boxes occur in Frieze and Kannan's cut approximations
+\cite{conv-cut}. Hambardzumyan, Lovett and Shirley show that a zero-one
+matrix of rank \(r\) is a sum of \(O(r\log(2r))\) rectangle indicators with
+unit signs. On matrix powers their bound already gives the exact exponential
+rate, even with that stronger coefficient restriction. Their order-\(d\)
+bound has exponent \(d-1\) \cite[Theorems 2 and 13]{conv-signed}.
+Our proof uses the composition expansion of Kronecker powers from Kaski and
+Micha{\l}ek \cite[Section 1.3]{conv-types}, applied separately to each input
+map. Ye uses the same splitting into levels for nonnegative rectangle covers
+\cite[Section 9.6]{conv-ye}. Here the scalar attached to a box is free because
+we measure how many counts suffice to reconstruct the answer.
+
+For a fixed table, a certified family at power \(m\) gives the upper base
+\(\max(p,b^{1/m})\) when it contains \(b\) rectangles. In particular every
+strict upper bound above the true base can be witnessed on a finite table.
+Finding a family of a given size can require searching among exponentially
+many subsets of the row and column sets. The closure test resolves the
+smallest possible size on a surjective table. XOR shows why an unsuccessful
+test leaves room for an optimal algorithm on powers.
+
+\bibliographystyle{../linkedtitles}
+\bibliography{../references}
+\end{document}

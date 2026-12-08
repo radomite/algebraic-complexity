@@ -46,3 +46,9 @@ For a fixed simple pattern $H$ with an edge and no isolated vertices, the homomo
 For counting edge-colorful graph patterns, we consider the complexity in a multilinear tensor network contraction model introduced by Austrin–Kaski–Kubjas. The complexity exponents in this model are $25/8$ for $K_4$ and $4$ for $K_5$. We are far from such exact results for general circuits.
 
 In the tensor contraction model, given a sum of patterns on the same edge colors, one single tree must serve every summand, which may increase the complexity beyond that of its individual terms. Indeed, already two four-edge paths give general circuits an advantage of $2$ versus $9/4$. We consider a setting with several multiplication trees and prove a sharp hierarchy: For every fixed $r\ge 1$ and all sufficiently large $m$, there are $r+1$ paths on the same $m$ edge colors whose sum has exponent $\Theta_r(m)$ on $r$ trees and exactly $2$ on $r+1$ trees, over every field. For a single colorful $K_5$, two trees give an exponent at most $4-1/3200$. [Paper](patterns/akk-exponents.pdf)
+
+## Generalized convolutions
+
+### Rectangle counts for generalized convolutions
+
+In this follow-up to Brand, Curticapean, Li and Pratt, the arithmetic base of a generalized convolution is determined by the growth rate of the minimum number of rectangle counts needed to recover all output totals, together with the number of active inputs. A polynomial-time test decides whether $q$ rectangles suffice on one copy of a table using all $q$ colors. The downloadable lookup gives exact bases or proved intervals for every partial and total table on two or three symbols. [Paper](convolutions/rectangle-counts.pdf) · [Offline lookup (HTML)](convolutions/base-lookup.html)
