@@ -6,9 +6,7 @@ While I have asked the questions and tried to ensure a minimum of output quality
 
 ### VP versus VNP from Euclidean flatness
 
-OpenAI’s flatness theorem assigns each binary tensor wire a cost equal to the Euclidean distance between its endpoints. A 5-page argument shows how this geometry implies a lower bound for the clique polynomial. For cliques of size $k$ on $N$ vertices, the circuit-size exponent in $N$ grows as $\Omega(\sqrt{k})$. This implies $\mathrm{VP}\ne\mathrm{VNP}$ over every field. This is not a new result, merely a self-contained presentation. [Elementary version](vp-vnp/vp-vnp.pdf)
-
-An additional companion paper uses the same import and obtains the same result, but in GCT language, by constructing a polynomial equation that separates the clique tensor from an orbit closure containing all the balanced decompositions of a small circuit. [GCT version](vp-vnp/vp-vnp-gct.pdf)
+OpenAI’s flatness theorem assigns each binary tensor wire a cost equal to the Euclidean distance between its endpoints. A 5-page argument shows how this geometry implies a lower bound for the clique polynomial. For cliques of size $k$ on $N$ vertices, the circuit-size exponent in $N$ grows as $\Omega(\sqrt{k})$. This implies $\mathrm{VP}\ne\mathrm{VNP}$ over every field. This is not a new result, merely a self-contained presentation. [Paper](vp-vnp/vp-vnp.pdf)
 
 ### When does a field have ports?
 
@@ -38,6 +36,10 @@ Over every field, the unrestricted circuit exponent for the colorful four-clique
 When counting fixed $k$-vertex pattern on $n$-vertex hosts, explicit bounded-degree expanders have circuit-size exponent at least $(1/\sqrt{2}-\varepsilon)\sqrt{k}$ over every field. For a matching of $m$ edges the lower exponent is $(1/3-o(1))\sqrt{m}$ in characteristic zero and every odd characteristic. The grid contraction from the counting-ETH refutation gives an upper exponent of $O(k/\sqrt{\log k})$ for every pattern with $O(k)$ edges.
 
 The lower and upper bounds above exhibit quite a gap. Under Weak #ETH, for every sufficiently large even $k$ there is a simple 3-regular expander on $k$ vertices whose circuit-size exponent in characteristic zero is $\Omega_\varepsilon(k/(\log k)^{1+\varepsilon})$ for every fixed $\varepsilon>0$. The same lower bound holds for ordinary $m$-edge matchings with $m$ in place of $k$. [Paper](patterns/sparse-patterns.pdf)
+
+### Symmetric circuits, skew circuits, and formulas
+
+For a fixed simple pattern $H$ with an edge and no isolated vertices, the homomorphism polynomial on an $n$-vertex host has sharp symmetric size exponents $\operatorname{tw}(H)+1$ for circuits, $\operatorname{pw}(H)+1$ for skew circuits, and $\operatorname{td}(H)$ for formulas, over the complex numbers. For $k$-cliques all three exponents equal $k$. For $k$-matchings on $K_n$, the circuit exponent is $1+\max_{|E(H)|=k}\operatorname{tw}(H)$, and the skew-circuit and formula exponents are the corresponding maxima of $\operatorname{pw}(H)+1$ and $\operatorname{td}(H)$. A direct proof of the exponential permanent lower bound of Dawar and Wilsenach gives $2^{11n/400-O(1)}$ for independent row and column permutations and $2^{11n/800-O(1)}$ for simultaneous permutations, counting gates and wires. [Paper](patterns/symmetric-circuit-widths.pdf)
 
 ### Exact exponents in the tensor contraction model
 

@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Symmetric circuit lower bounds for cliques, matchings and the permanent}
+\author{}\date{}
+\input{../page-notice.tex}
+\begin{document}
+\maketitle
+\section{Three counting polynomials}
+Give every edge of $K_n$ a variable. The $k$-clique polynomial adds one monomial per $k$-vertex clique, and the $k$-matching polynomial adds one per set of $k$ disjoint edges. On $K_{n,n}$ the matching polynomial at $k=n$ is the permanent. A host relabeling must extend to a circuit automorphism fixing the output. On a square matrix we distinguish simultaneous row and column permutations from independent permutations. Size $L$ counts gates and incoming wires with multiplicities. Depth, fan-in, signs and reuse are unrestricted.
+
+\begin{theorem}[Fixed order and explicit permanent bases]
+Over $\mathbb C$, for fixed $k\ge2$ the ordinary $k$-clique polynomial has symmetric circuit size $\Theta_k(n^k)$. For $k$-matchings the size is $\Theta_k(n^{a(k)})$, where
+\[
+ a(k)=1+\max\{\operatorname{tw}(H):1\le |E(H)|\le k\}.
+\]
+The maximum ranges over simple isolate-free graphs, restricted to bipartite graphs for the bipartite host. In particular $a(k)=\Theta(k)$. For the $n$-square permanent the lower bounds are
+\[
+ 2^{11n/400-O(1)}\quad\text{(independent permutations)},\qquad
+ 2^{11n/800-O(1)}\quad\text{(simultaneous permutations)}.
+\]
+These certify bases $1.019244\ldots$ and $1.009576\ldots$. The symmetric upper bound is $2^n\operatorname{poly}(n)$.
+\end{theorem}
+\begin{theorem}[Growing order]
+With absolute implicit constants, the ordinary clique satisfies
+$\log(2+L)=\Theta(\log n+\log\binom nk)$ for $2\le k\le n$ over every field.
+For matchings on $K_n$ or $K_{n,n}$,
+\[
+ \log(2+L)=\Theta\big(k\log(1+n/k)\big)
+\]
+throughout the feasible range $1\le k\le\lfloor n/2\rfloor$ or $1\le k\le n$, respectively, in characteristic different from two. Simultaneous permutations suffice on the square. In particular the permanent has size $2^{\Theta(n)}$ throughout these characteristics.
+\end{theorem}
+The first theorem identifies the fixed-$k$ exponent hidden by the second. For example, on $K_n$ the exponents for a three-clique and a three-matching are both three, whereas a six-clique needs exponent six and a six-matching needs four. The uniform estimate accounts for the opposite end as well: there is only one $n$-clique, while an $n$-matching in the square still requires exponential size.
+
+\section{Fixed patterns and a successful parse}
+In this part work over $\mathbb C$. A skew product has at most one non-input factor occurrence. This is the symmetric branching-program model. In a formula every internal operation has a unique path to the output, and input occurrences may share an input node.
+
+For a fixed simple graph $H$ with at least one edge and no isolated vertices, put
+\[
+ P_{H,n}=\sum_{f:V(H)\to[n]}\prod_{uv\in E(H)}X_{f(u)f(v)},\qquad X_{ij}=X_{ji},\quad X_{ii}=0 .
+\]
+On a bipartite host use a separate set of $n$ names on each shore, and sum over shore-preserving maps of a bipartite pattern. A colorful variant gives each vertex a separate name class and each edge its own table.
+\begin{theorem}
+Under host permutations, the optimal sizes for $P_{H,n}$ are
+\[
+\begin{array}{c|ccc}
+ &\text{circuit}&\text{skew circuit}&\text{formula}\\ \hline
+ \text{size}&\Theta_H(n^{\operatorname{tw}(H)+1})&
+ \Theta_H(n^{\operatorname{pw}(H)+1})&\Theta_H(n^{\operatorname{td}(H)})
+\end{array}
+\]
+in all three host conventions. On square matrices the estimates also hold when the same permutation acts on both shores.
+\end{theorem}
+Treewidth and pathwidth minimize the maximum bag size minus one in tree and path decompositions. Treedepth minimizes the height, counted in vertices, of a rooted forest in which every edge has comparable endpoints. For a path on eight vertices the three exponents are $2,2,4$. A formula must pay for the assignments along a whole ancestor chain.
+
+Dawar, Pago and Seppelt characterize symmetric circuits by bounded-treewidth homomorphism polynomials \cite{dps-tree}. Dwivedi, Pago and Seppelt give the pathwidth and treedepth characterizations for skew circuits and formulas and the corresponding strict class separations \cite{dps-path}. Their classes bound maximum orbit size. The theorem above asks for the exponent of total size for an individual fixed pattern. The proof counts translates of a selected circuit operation or wire. Its character calculation avoids a classification of gate stabilizers.
+\section{A test at the output}
+
+Write \(h=|V(H)|\), \(m=|E(H)|\), and \(\Delta=\max_v d_v\). Give every pattern vertex a disjoint class of host names \((v,i,z)\), where \(i\in\{1,\ldots,r\}\) and \(z\in\mathbb Z/M\). Take \(r,M\) to be powers of two. At each vertex independently allow cyclic rotation of the \(r\) buckets and independent translations of \(z\) in each bucket. The resulting group is a 2-group. Let \(D\) be its abelian subgroup of all translations. Use disjoint row and column name ranges as well if a single simultaneous permutation is required.
+
+For every edge \(e=uv\) give its block of matrix entries a formal marker \(t_e\). Substitute zero outside the blocks for the fixed-pattern homomorphism test. We may analyze coefficients in the algebra with \(t_e^2=0\). For the proof keep the entries \(Y^e_{i,z;j,z'}\) formal until evaluation. Marking slots, taking components and scalar tests here are mathematical operations. There is no charge for a coefficient circuit or a Fourier circuit.
+
+At \(v\), assign the incidence weights \(1,\ldots,1,1-d_v\), including weight zero for a vertex of degree one. They sum to zero. Every nonempty proper subset has nonzero integer sum of absolute value at most \(d_v-1\). Choose \(M\ge\Delta\). Over a field extension take a primitive \(M\)-th root \(\zeta\). At the test, evaluate the entry of slot \(uv\) as
+\[
+ {\bf1}_{i=j=1}\,\zeta^{\,w_{u,e}z+w_{v,e}z'} .
+\]
+An edge table is a matrix between two separate vertex classes. The indicator requires the chosen bucket at each endpoint. Relabellings within buckets act on this evaluation functional by a character of \(D\), up to a common sign convention. For the squarefree component on slots \(A\), the coordinate of the character at \((v,1)\) is \(\sum_{e\in A:e\ni v}w_{v,e}\pmod M\). This follows by changing the two endpoint indices in each variable and multiplying. All other coordinates vanish.
+
+For the colorful homomorphism polynomial the coefficient of \(\prod_e t_e\) at this test is \(M^h\). For the ordinary homomorphism of a simple isolate-free \(H\), maps contributing to that coefficient project to edge-bijective endomorphisms of \(H\). They hit every vertex and hence are automorphisms. The value is \(M^h\) times the order of the applicable automorphism group. For the ordinary unlabelled \(k\)-clique on \(k\) independent classes, every contributing clique chooses one vertex per class, so the factor is one. The general proof below only requires a nonzero output test. An affine leaf with one possible variable slot may contribute either its constant or its variable.
+
+\section{Reading one parse}
+
+First use binary products and arbitrary sums. At a sum whose component has nonzero evaluation choose one nonzero summand. At a product choose one partition of the current slots between the two operands for which both component evaluations are nonzero. This is possible by the product rule and works with cancellation. Drop branches assigned no slots and suppress unary nodes in the resulting parse. Its leaves are the individual edge slots. A branching node retains its actual syntactic product and its two supplying operands, including any intervening unary choices inside those operands.
+
+Suppose some specified components \(p_j\) of gates or leaves along this parse have nonzero readings. Each has a character vector \(a_j\) at the chosen buckets. We want to detect every vertex at which at least one of those characters is nonzero. For the distinguished raw variable of a leaf we may add one copy using weights one at both its endpoints. Its original nonzero reading forces both endpoints into their prescribed buckets, where the altered reading is again nonzero.
+
+Choose positive integers \(b_j\le h+1\) such that \(\sum_j b_j a_{j,v}\ne0\) as an integer at every such vertex. Independent uniform choices in \([h+1]\) suffice, since each nontrivial equation rules out at most one choice of a particular coordinate with the others fixed. A union bound over at most \(h\) equations proves existence. In the applications the slot sets of the \(p_j\) are disjoint, apart from the one extra leaf copy. Thus \(\sum_j |a_{j,v}|\le 2(d_v-1)+1\). For the full junction and path results take the first power of two strictly above \((h+1)(2\Delta+1)\). This ensures each desired sum is nonzero also modulo \(M\).
+
+Consider the tensor \(P=\bigotimes_j p_j^{\otimes b_j}\), with its factors in a fixed order. These are tensor powers in the proof, with the original component evaluations used on their own factors. Its nonzero reading has character \(\sum_j b_j a_j\). The span \(W\) of the translates of \(P\) is \(D\)-stable. An eigenfunctional with a nonzero reading on \(W\) gives a nonzero character space in \(W^*\). Independently rotating the bucket at each of \(b\) active vertices gives \(r^b\) distinct such characters by moving a nonzero coordinate. Distinct characters have linearly independent eigenvectors. Therefore
+\[
+                                \dim W\ \ge\ r^b .
+\]
+The cost is at most the number of possible syntax indices from which the transported tensor is read. Taking tensor powers creates no new indices. For one cut a single component already carries every split vertex and \(M\ge\Delta\) suffices. For several pieces the tensor powers prevent cancellation of opposite characters at an internal vertex.
+
+\section{Where the three widths enter}
+
+\textbf{Circuits.} At a branching node let \(A,B\) be the child slot sets and \(C\) the rest. Read both child components. A vertex incident with at least two of \(A,B,C\) is active. At a leaf take both endpoints using the raw variable. These bags form a tree decomposition on the parse. Indeed the bags containing \(v\) are exactly the minimal subtree connecting its incident edge leaves, including a single leaf if its degree is one. Some bag contains at least \(\operatorname{tw}(H)+1\) vertices. The ordered pair of operands at an actual binary product has at most two orientations per gate. Their components on the fixed slots are determined by the oriented product.
+
+\textbf{Skew circuits.} A binary skew parse adds one raw edge at a time. At the step adding \(e\), read the prefix component and the raw variable for \(e\), including the altered leaf reading. Both endpoints of \(e\) are active. Every other vertex with incident edges before and after the step is active in the prefix. The sequence of these bags is a path decomposition, since \(v\) occurs from its first incident edge to its last. The first step can use a raw variable alone. Some step has at least \(\operatorname{pw}(H)+1\) vertices. The prefix and its selected raw input are determined by the oriented skew product.
+
+\textbf{Formulas.} Fix a distinguished edge leaf. Read its variable and the nonempty siblings at multiplicative branches along its path to the root, and include the altered leaf reading. Put each pattern vertex at the lowest common ancestor of its incident edge leaves. The path test detects all vertices whose ancestor lies on this path. For a vertex of degree at least two these incidences occupy two or more pieces of the path partition. Degree-one vertices on the path are endpoints of the distinguished leaf. Adjacent pattern vertices are assigned to comparable nodes because they share an edge leaf. Order the vertices at each assigned node in a chain and attach each chain below the closest assigned ancestor's chain. This gives an elimination forest. Hence some path detects at least \(\operatorname{td}(H)\) vertices. Its full tuple of sibling gates comes from a single syntactic leaf occurrence. The path in the formula is unique. The chosen depths and slot sets stay fixed under translation. This is the step that would fail with gate reuse.
+
+\textbf{Upper bounds.} In a nice tree decomposition, one gate per bag assignment suffices for summation over a forgotten name, extension at an introduced name, multiplication when an edge is introduced and joining tables at a shared bag. Each forget operation has at most \(n^{\operatorname{tw}+1}\) wires in total. A path decomposition has no joins and every edge is an input factor, giving skew circuits. For a formula use an elimination forest and sum over a vertex name after the ancestors have been fixed. Multiply the factors from its edges to ancestors and its separately expanded child subtrees. There are \(O_H(n^{\operatorname{td}})\) gate and wire occurrences. Host permutations act on all these assignments. This proves the fixed-pattern estimates.
+
+\section{Fan-in and the size measure}
+
+For ordinary circuits and formulas with unbounded fan-in, refine each gate equivariantly under the test 2-group. If lifts are nonunique, take a Sylow 2-subgroup of the finite group of lifting pairs. Its image has odd index in the input 2-group and hence is the full group. A gate stabilizer permutes incoming wire occurrences, with parallel copies assigned fixed ordinal numbers. Every transitive orbit is a coset space \(P/K\) of a finite 2-group. A chain from \(K\) to \(P\) in index-two steps gives a binary tree of nested cosets. Combine the different orbit trees in any fixed order for that gate and transport to its translates. The number of binary merges is bounded by the original number of wires. Refinement preserves the formula tree on internal operations.
+
+For skew circuits, keep the squarefree parts for the fixed \(m\) slots. At a product the only non-input factor supplies a component for an initial slot set, or take the scalar one if absent. The raw affine factors each have either one variable slot or only a constant. Group them by slot. In a slot group the degree-zero part is a scalar and the degree-one part is a linear form in its raw variables. The coefficient of an individual variable is obtained by multiplying the other factors' constant terms and summing over occurrences, including zero constant terms correctly. At each requested multidegree choose which remaining slots use their linear form. Multiply by these forms in a fixed slot order. Implement a prefix times \(\sum_j a_jY_j\) as \(\sum_j a_j(\text{prefix}\cdot Y_j)\) using scalar input factors at a skew gate. This preserves skewness and has \(O_m(L)\) total size.
+
+Choose $r$ maximal subject to fitting the $h$ classes of $rM$ names. At fixed $H$, $M$ is constant and $r=\Theta_H(n)$. This completes the lower bounds, including disjoint row and column ranges for simultaneous permutations.
+\section{Cliques and matchings}
+For the unlabelled $k$-clique, take $H=K_k$. Each clique contributes $k!$ times to the homomorphism sum. All three widths in the theorem give exponent $k$. For example, at a circuit junction the subtrees belonging to the $k$ vertices pairwise intersect at their common edge leaves, so they share a bag. For $n\ge12k^3$, the palette construction with $M\le2(k+1)(2k-1)$ and the sum over $k$-subsets give
+\[
+ \Omega((n/(12k^3))^k)\le L\le O(n^2+k^2\binom nk).
+\]
+For an ordinary \(k\)-matching put
+\[
+ a(k)=1+\max_{|E(H)|\le k}\operatorname{tw}(H).
+\]
+Use simple graphs without isolated vertices and with an edge. On \(K_{n,n}\) take the maximum only over bipartite \(H\). In characteristic zero the general circuit size is exactly \(\Theta_k(n^{a(k)})\). Replacing \(\operatorname{tw}+1\) in the maximum by \(\operatorname{pw}+1\) or \(\operatorname{td}\) gives the skew or formula wire exponent.
+
+For the lower bound use the winning graph \(H\) to mark edge blocks. Put \(k-m\) disjoint private unit edges outside all classes and set all unused entries to zero. At \(\prod_e t_e\) the private edges are forced. The sum over the \(d\) incidences at each vertex is a sum over distinct residues in bucket one. Partition-lattice inversion gives its exact value
+\[
+ \sum_{\text{all }z_j\text{ distinct}}\zeta^{\sum_j w_jz_j}
+ =\sum_{\pi}\mu(\hat 0,\pi)\prod_{B\in\pi}\sum_z\zeta^{z\sum_{j\in B}w_j}
+ =(-1)^{d-1}(d-1)!\,M .
+\]
+Only the one-block partition survives. The output test is the product of these nonzero integers. This proves the lower bounds directly on the matching polynomial. For the upper bound, sum over labelled matching endpoints and enforce their distinctness by partition-lattice inversion, separately on each shore of a bipartite host. Divide by the number of labellings, \(2^k k!\) or \(k!\), respectively. A loop kills a term on the loopless host. On each quotient, keep parallel edge powers and evaluate by a decomposition of its simple underlying graph. The width is unchanged. In a skew circuit insert repeated factors one at a time. This is the symmetric version of the homomorphic-image expansion. The upper expansion is the homomorphism-basis construction of Curticapean, Dell and Marx \cite{cdm}.
+
+There are \(k^{O(k)}\) terms in this upper bound. In the lower bound \(h\le 2k,\ \Delta\le k\), so the explicit palette and padding cost is \(O(k^3 r+k)\). In the wire convention this sandwiches the size between \(\Omega((n/(C k^3))^{a(k)})\) and \(k^{O(k)}n^{a(k)}\) for absolute \(C\) and \(n\ge C k^3\). Both types of host admit sparse expanders with linear treewidth, so \(a(k)=\Omega(k)\). Hence \(\log L=(a(k)+o(k))\log n\) when \(k\to\infty\) and \(\log k=o(\log n)\).
+
+For example, on \(K_n\), the exponents for \(k=1,2\), for \(3\le k\le5\), and for \(6\le k\le8\) are respectively \(2,3,4\). A triangle first fits at three edges and \(K_4\) first fits at six. Treewidth at least three requires a \(K_4\) minor. Every graph with at most eight edges has treewidth at most three. Repeatedly eliminate a vertex of degree at most two, completing its neighbors to a clique. If a minimum-degree-three nonempty graph remains, it has at most five vertices. On five vertices at least one edge is missing, giving two bags of size four by omitting one end of that missing edge in each bag. On a bipartite host the corresponding first orders for exponents three and four are four and eight. A \(K_4\) minor yields a subdivision since \(K_4\) is subcubic. At least two of its six branch pairs are monochromatic in any bipartition, and each requires a subdividing vertex. Subdividing the two monochromatic edges in a balanced coloring of \(K_4\) attains eight.
+
+\section{An explicit permanent base without a permanent gadget}
+
+In characteristic zero the following wire-size bounds hold with an absolute constant in the \(O(1)\):
+\[
+\begin{array}{ll}
+ L(\operatorname{per}_n)\ge 2^{11n/400-O(1)}
+       &\text{independent row and column permutations},\\[2pt]
+ L(\operatorname{per}_n)\ge 2^{11n/800-O(1)}
+       &\text{simultaneous row and column permutations}.
+\end{array}
+\]
+Dawar and Wilsenach established an exponential lower bound for symmetric permanent circuits \cite{dw-per}. The estimates here give explicit bases for the wire convention. Summing Ryser's inclusion--exclusion terms over column subsets gives a structurally symmetric $2^n\operatorname{poly}(n)$ upper bound. The optimal base is open.
+Use a bipartite graph \(H\) that is the union of four perfect matchings on \(N+N\) vertices. Allow parallel edges with separate markers. Set the permanent input to \(J+Y\), with \(J\) all ones and \(Y\) the marked block matrix. If several slots have the same endpoints, use the sum of those marked entries in that block. The test coefficient is
+\[
+ (n-m)!\prod_{v\in V(H)}(-1)^{d_v-1}(d_v-1)!\,M .
+\]
+Indeed each choice of a marked matching in the permanent has exactly \((n-m)!\) completions and the preceding distinct-residue test factors at its vertices. Take \(M=4\), \(r=2\), and weight one at each of the four incidences, so every proper nonempty subset has nonzero character. A qualifying cut in any binary parse therefore forces at least \(2^{|\partial A|}\) translated components at one gate, where \(\partial A\) is the set of vertices meeting both edge shores of the cut. For a suppressed unary chain, use the supplying gate for the selected positive-degree subtree. The equivariant binary refinement costs \(O(L)\).
+
+Every binary tree on the \(4N\) edge slots displays a shore containing a fraction \(p\in[1/3,2/3]\) of them. We next show that for each sufficiently large \(N\) there is a union of four matchings for which every such shore has \(|\partial A|>0.11(2N)\). This elementary count makes the numerical base reproducible.
+
+Choose four independent uniform permutations between the shores. For a putative split, on each shore mark the fractions \(x,y,s\) of vertices incident only with edges in \(A\), only with edges outside \(A\), or with both. Write \(s_L,s_R\) for the two mixed fractions. Regularity gives \(x\ge p-s,\ y\ge1-p-s\). A matching cannot connect an \(x\)-vertex on one side to a \(y\)-vertex on the other. For fixed marked classes consider the classes of the left preimages of all right vertices under a uniform permutation. They are uniformly distributed among the multinomial arrangements. Choose the positions of all left mixed labels. Outside the right mixed class the remaining labels are forced, while the right mixed positions have at most \(2^{Ns_R}\) possibilities. The acceptance probability is at most \(2^{Ns_R}/\binom{N(1-s_L)}{Nx_L}\). Reversing left and right gives a second bound. Use their geometric mean for each of the four matchings.
+
+The number of choices of the classes on a shore is \(\binom N{Ns}\binom{N(1-s)}{Nx}\). Let \(H_2\) be binary entropy and \(a=1/3\). For \(s\le .22\), the lower bound on both interior classes gives
+\[
+ (1-s)H_2\!\left(\frac{x}{1-s}\right)\ge
+ f(s)=(1-s)H_2\!\left(\frac{a-s}{1-s}\right).
+\]
+Using binomial entropy bounds and summing over polynomially many types, the binary logarithm of the expected count of admissible marked class pairs of a given type is at most
+\[
+ N\big(g(s_L)+g(s_R)\big)+O(\log N),\qquad
+ g(s)=H_2(s)+2s-f(s).
+\]
+If \((s_L+s_R)/2\le t=11/100\), each individual \(s\le2t\). On \([0,2t]\) the tangent to \(g\) at \(t\) majorizes \(g\). Indeed \(g''\) has the sign of \((2-a)s-a\), so \(g\) is concave up to \(1/5\) and convex thereafter. At the other endpoint \(g(2t)-g(t)-t g'(t)<-0.0339\). The derivative \(g'(t)=2+\log_2((1-t)^2/(t(a-t)))\) is positive and \(g(t)<-0.0034\). Consequently the expected number of bad class pairs tends to zero. This proves existence at every sufficiently large \(N\).
+
+Independent permutations require \(8N\) names on each shore. Simultaneous permutations use disjoint name ranges for the two shores, hence \(16N\) names in total. Rounding \(N\) down gives the asserted constants. The binary exponent cannot reach one in this particular single-cut, disjoint-class test: on a pattern of maximum degree at least three, this injectivity test needs \(M\ge4\), and even activating every vertex gives at most \(2n\log_2(r)/(Mr)\le n/4\) bits under independent symmetry. Degree-at-most-two patterns admit edge orders of bounded boundary. This ceiling concerns this numerical certificate alone.
+
+\section{One tree on an expander}
+
+Let \(G\) be a simple four-regular graph on \(h\) vertices with a constant edge expansion bound. By Friedman \cite{friedman}, such graphs exist for every sufficiently large \(h\). In particular there is an absolute \(\eta>0\) such that each shore between \(h/3\) and \(2h/3\) crosses at least \(\eta h\) edges. Use the tensor \(T_{G,q}\) with a \(q\)-letter wire on each edge. At each vertex there is one independent variable table addressed by the four incident symbols. The polynomial sums the products of one entry per vertex over the consistent edge assignments.
+
+We need a bound at a \emph{constant} alphabet with a loss independent of \(h\). Use a smaller group that admits a binary bracketing of every gate. For \(q=2r\) a power of two, group the letters into \(r\) pairs. Allow independent flips within the pairs and a cyclic rotation of the pairs. These permutations form a group of order \(2^r r\), a power of two. Use its direct product over all wires.
+
+Any circuit admitting this group on its inputs has an equivariant binary refinement of size \(O(L)\) when wires are counted, or \(O(L^2)\) for gates of a simple DAG. To see this even when lifts of input permutations were not chosen coherently, take the group of pairs of an input permutation and a lifting automorphism. A Sylow 2-subgroup maps onto the input group, since the index of its image divides an odd index. For a gate, its stabilizer in the lifted 2-group acts on the incoming wires. Each transitive orbit is a coset space \(P/H\). A chain from \(H\) to \(P\) of index-two steps gives a binary tree of nested cosets with an action of \(P\). Such a chain exists by the normalizer condition for finite 2-groups. Combine these orbit trees in any order fixed at that gate, and transport the bracketing from each representative gate to its orbit. Every binary gate consumes one merge. This permits ordinary symmetric sums and products of arbitrary fan-in in the original circuit.
+
+In the binary expansion, group distributive terms using every table once by their tree \(\tau\) on the named tables. The tensor \(P_\tau\) of each group is invariant under the independent wire permutations. Across any cut displayed by \(\tau\), its rank is at most the binary circuit size by marking the supplying gate. More explicitly, choose the occurrence producing the indicated subtree at its first branching multiplication (or its input leaf). For a fixed supplying gate, the compatible parses below it and the contexts above it combine independently: the named table sets and both reduced tree shapes are fixed. Their sums therefore give one product across the cut. There are at most as many such products as gates. This is the branch-marking argument; see also \href{https://doi.org/10.4230/LIPIcs.ESA.2026.63}{Brand, Kaski and Wang}.
+
+On an oriented wire subtract row \((i,1)\) from row \((i,0)\), for every pair \(i\), and keep column \((j,0)\) for each \(j\). In an invariant matrix the difference is zero if \(i\ne j\), since flipping pair \(i\) fixes this column. Rotation makes the diagonal difference constant. Therefore every invariant matrix goes to a scalar multiple of \(I_r\) and \(I_q\) goes to \(I_r\) itself. The product group acts independently on the two symbols of each wire, so its orbit indicators factor over wires in every field. The operation sends each completed \(P_\tau\) to a scalar multiple of \(T_{G,r}\). Their scalars sum to one. Choose a surviving tree and any balanced edge on it. If \(b\) wires cross that cut, its filtered rank is \(r^b\). Thus for an absolute \(c>0\),
+\[
+                  \log(2+L(T_{G,q}))\ \ge\ c h\log(q/2)-O(1).
+\]
+This applies also at \(q=4\), including in characteristic two. The proof uses the symmetry \emph{within} a tree contribution and pays once for its cut.
+
+\section{Cliques}
+
+First suppose \(k\le n/2\). Use \(h\) table classes, one additional vertex \(z\), and \(k-h-1\) singleton classes. Class \(v\) has \(q^4\) vertices, one for each word addressing table \(v\). Put zero within a class. Between classes corresponding to adjacent vertices of \(G\), allow a unit edge exactly when their words agree on the shared wire. All other interclass edges have weight one, except that \(z\) connects to word \(\alpha\) of class \(v\) with weight \(x^{(v)}_\alpha\). Every contributing \(k\)-clique takes precisely one vertex from each class. Its weight is exactly the product of the selected entries. The projection commutes with the wire group acting by permuting the word vertices. All spare host vertices can be isolated.
+
+The vertex count is \(k+h(q^4-1)\). For sufficiently large \(k\), take \(h=\lfloor k/512\rfloor\) and the largest power of two \(q\) that fits. Then \(q\ge4\), \(h=\Theta(k)\), and \(\log(q/2)=\Omega(\log(1+n/k))\) uniformly for \(n\ge2k\). The wire bound gives \(\log(2+L)\ge c' k\log(1+n/k)\). For bounded \(k\ge2\) the essential \(\binom n2\) inputs suffice after adjusting the absolute constant.
+
+For \(k>n/2\) write \(t=n-k\). The following reduction treats the omissions even when \(t\ll n\). Distinguish an apex in \(K_n\) and put variables \(z_{ij}\) on the edges of the other \(n-1\) vertices. Write \(d_i=\prod_{j\ne i}z_{ij}\) on this smaller host, \(D=\prod_{i<j}z_{ij}\). Give the apex edge to \(i\) weight \(d_i^{-1}\). Subtract a second evaluation with the apex isolated. The surviving clique chooses a \((k-1)\)-set \(R\) besides the apex. Its contribution after multiplying by \(D\) is
+\[
+ D\prod_{i\in R}d_i^{-1}\prod_{\{i,j\}\subseteq R}z_{ij}
+       =\prod_{\{i,j\}\subseteq [n-1]\setminus R} z_{ij}.
+\]
+Thus the result is the ordinary \(t\)-clique polynomial on \(n-1\) vertices. To implement this with division-free gates over any field, set \(z_{ij}=1+u X_{ij}\) and retain powers of \(u\) through \(d=\binom t2\). Each \(d_i\) has constant term one, so its inverse is a truncated geometric series. The coefficient of \(u^d\) is exactly the \(t\)-clique polynomial on \(X\). These operations commute with the desired input permutations. More explicitly, on composing with the previous wire projection take the binary refinement for its 2-group and perform truncated convolution at each binary gate. All overhead is polynomial in \(n\) and the original size, with absolute degree; the products defining the \(d_i\) can be bracketed by the same 2-group argument. Since the original size includes \(\binom n2\) essential inputs, this polynomial cost changes \(\log(2+L)\) by at most a constant factor. Apply the first case with \(t\le(n-1)/2\); \(t=0,1\) need only the input bound. Enumeration of the \(\binom nk\) monomials gives the upper bound in the table.
+
+\section{A permanent projection preserving simultaneous permutations}
+
+Use \(q=4\) on the expander. Construct a weighted directed graph whose cycle-cover sum is \(T_{G,4}\). Relabeling its vertices permutes its matrix rows and columns \emph{by the same permutation}.
+
+A selector has a center without a loop and a private directed return path per option. Give each private vertex a unit loop. A cycle cover chooses exactly one path and loops on the unused ones. An option can carry a variable on its first arc and distinct marked unit arcs in its interior. Provide two private vertices per marked arc to keep all marks disjoint. Use the following selectors.
+
+\begin{enumerate}
+\item For each \(v\), make a selector with the \(q^4\) table words as options. Word \(\alpha\) has weight \(x^{(v)}_\alpha\) and one marked arc per incident edge, in a fixed order of these four \emph{edges}.
+\item For each incidence \(v,e\) and symbol \(a\), make a selector with one option for every word satisfying \(\alpha_e=a\), and a dummy option. Each has one mark. Couple each real option's mark to the mark for \(e\) on that word's path at \(v\).
+\item For each \(e=vw\) and each \(a\), couple the dummy marks for \(v,e,a\) and \(w,e,a\).
+
+\end{enumerate}
+
+To couple two marks \(s\to t\) and \(s'\to t'\), delete both arcs and add three vertices carrying the internal matrix
+\[
+ B=\begin{pmatrix}-1&1/2&1\\-1&1/2&1\\1&-1/2&1\end{pmatrix}.
+\]
+Connect \(s,s'\) to the first and second new columns, respectively, and the first and second new rows to \(t,t'\), all with weight one. Its permanent is one, its bottom-right entry is one, and deleting any single one of the first two rows and any single one of the first two columns leaves permanent zero. Unequal row and column deletions cannot be completed internally. Thus no terminals used and all four used each have weight one. Every partial use cancels. This is the equality gadget for permanent reductions in the tradition of \href{https://doi.org/10.1016/0304-3975(79)90044-6}{Valiant}.
+
+Once the table words are chosen, each auxiliary selector is forced. At \(v,e,a\) it uses a real option exactly when the selected word has symbol \(a\), and then it uses that very word. Coupling the dummies imposes agreement across \(e\) with weight one. Conversely each consistent word tuple has one external selector configuration. Summing the internal extensions of each couple therefore gives the desired formal polynomial.
+
+Crucially, a relabeling on a wire permutes entire options and entire selectors. It preserves the order of the four marks on each word path, since the named incident edges stay fixed. With a fixed orientation per edge it also preserves the two port roles at every coupling. Consequently it acts on the directed graph and the substitution intertwines this action with the wire-label action. For the indicated path lengths the matrix order is \(h(1+28q^4+18q)\), linear in \(h\) for \(q=4\). Pad by an identity block to every sufficiently large order \(n\), keeping \(h=\Theta(n)\). The wire rank bound gives \(2^{\Omega(n)}\) gates. Ryser's subset formula uses \(2^{O(n)}\) gates and wires and respects even independent row and column permutations.
+
+Dawar and Wilsenach established an exponential \emph{orbit-size} bound for the square-symmetric permanent in characteristic zero and for the matrix-symmetric permanent outside characteristic two. The construction above proves a total-size bound for the \emph{formal polynomial} with simultaneous permutations also in odd characteristic. The equality gadget uses \(1/2\). This argument leaves the characteristic-two permanent untreated.
+
+\section{Matchings}
+
+Write \(M_{n,k}\) for the weighted \(k\)-matching polynomial on \(K_{n,n}\), with independent edge variables. We use the weighted matching reduction in the \href{https://github.com/radomite/algebraic-complexity/blob/main/patterns/sparse-patterns.pdf}{companion sparse-pattern note}. Orient an Euler tour of \(G\). Give each vertex one position for its two incoming symbols and another for its two outgoing symbols, on opposite shores. Each position has \(q^2\) states. One variable edge table per old vertex joins the two positions, and \(2h\) equality tables check the old wires. This is a cubic bipartite pattern on \(2h\) positions with \(3h\) edges. Its color-prescribed weighted homomorphism sum is \(T_{G,q}\).
+
+Splitting the three incidences at a position into blocks of a partition and inverting the resulting triangular system expresses this sum by colorful matchings, using partition inversion as in Peyerimhoff et al.~\cite{fractures}. The coefficient of the unsplit pattern is \(\prod_v(-1)^{d_v-1}(d_v-1)!=2^{2h}\). Padding with private unit edges and inclusion–exclusion on edge colors give at most \(5^{2h}2^k\) ordinary \(k\)-matching evaluations for \(k\ge3h\). Each uses at most \(6h q^2+k\) vertices per shore. Its input entries are variables, zero or one.
+
+Every query respects the same wire group. Relabel the two named coordinates of each \(q^2\)-state and use this action on every copy of that state class. The split pattern, edge colors and padding stay fixed. To use only simultaneous permutations on an \(n\)-square, give the active row and column sets \emph{disjoint index ranges}. Their permutations then extend simultaneously to the common set of \(n\) names. Hence, if \(12h q^2+2k\le n\), the query costs at most one copy of the proposed symmetric circuit. Combining all queries and applying the wire estimate gives absolute constants \(c,C>0\) with
+\[
+ \log(2+L(M_{n,k}))\ \ge\ c h\log(q/2)-Ck.
+\]
+In particular there is no factorial loss from ordering a matching or from expanding an unbounded product.
+
+For large \(k\) choose \(h=\lfloor k/3\rfloor\). When \(n/k\) exceeds a sufficiently large absolute constant, the largest feasible dyadic \(q\) has \(\log(q/2)=\tfrac12\log(n/k)-O(1)\). The first term then absorbs \(Ck\). For bounded \(n/k\), zero every entry outside a \(k\)-square. A \(k\)-matching on the surviving square is a perfect matching, so the permanent bound gives \(\log(2+L)=\Omega(k)\). Bounded \(k\) is covered by the essential inputs. For general-host matchings, zero edges within the shores of a balanced bipartition and use the square of side \(\lfloor n/2\rfloor\), isolating an extra vertex if needed. This restriction preserves the requisite subgroup.
+
+For the upper bound, sum the permanents of all \(k\)-by-\(k\) submatrices using Ryser's formula. This costs \(n^{O(1)}\binom nk^2 2^{O(k)}\) with a symmetric construction. On \(K_n\) choose a \(2k\)-set, sum the bipartite perfect matchings over all ordered balanced bipartitions of it, and divide by \(2^k\), the number of orientations of a matching. This gives the claimed upper order. The zero factor at degree three in the fracture identity prevents this lower-bound transfer in characteristic two. In particular an efficient unrestricted Pfaffian algorithm for parity does not determine the symmetric circuit size.
+\bibliographystyle{../linkedtitles}
+\bibliography{../references}
+\end{document}
