@@ -52,3 +52,9 @@ In the tensor contraction model, given a sum of patterns on the same edge colors
 ### Rectangle counts for generalized convolutions
 
 In this follow-up to Brand, Curticapean, Li and Pratt, the arithmetic base of a generalized convolution is determined by the growth rate of the minimum number of rectangle counts needed to recover all output totals, together with the number of active inputs. A polynomial-time test decides whether $q$ rectangles suffice on one copy of a table using all $q$ colors. The downloadable lookup gives exact bases or proved intervals for every partial and total table on two or three symbols. [Paper](convolutions/rectangle-counts.pdf) · [Offline lookup (HTML)](convolutions/base-lookup.html)
+
+## Holant classifications
+
+### Arithmetic circuit dichotomies for Holant* with formal unaries
+
+In the Holant* tradition of Cai, Lu and Xia, unary signatures are freely available. Giving each unary occurrence its own variables turns the value of a wiring into a polynomial. For every fixed finite set of ordered complex signatures on two or three states, either all wirings admit linear-size arithmetic circuits or the independent-entry permanent reduces to their evaluation with polynomial arithmetic overhead. On four states the same dichotomy holds for complex signatures of arity at most three and for real signatures of arbitrary arity. The general complex four-state case at higher arity remains open. [Paper](holant/holant-returned-spaces.pdf)
