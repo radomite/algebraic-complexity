@@ -62,7 +62,7 @@ There are graphs of minimum pathwidth \(p\to\infty\) with
 \]
 At minimum cutwidth \(k\to\infty\) there is a sequence with \(\log_2 s_\F(\hc(G))\ge k\log_2(1+\rho_\F)-o(k)\) and \(\log_2 \|G\|=o(k)\).
 \end{theorem}
-The two lower bases differ by one because an undirected vertex of even degree can have degree zero or two on the processed side, whereas a crossing edge has only one unused state. In characteristics zero, two and three the respective matching rates are \(4,\sqrt2,1+2\cos(2\pi/9)\). In characteristic five, \(3.165456<\rho_\F\le 2+2\cos(\pi/5)\). The lower bound uses two exact modular ranks and the first returns of an orthogonal module (Proposition~\ref{prop:returns}). It gives lower bases exceeding \(5.165456\) for pathwidth and bandwidth and \(4.165456\) for cutwidth. Section~\ref{sec:rank-rate} proves the growth formula. Sections~\ref{sec:quant-transfer} and~\ref{sec:cut-blocks} prove the circuit consequences.
+The two lower bases differ by one because an undirected vertex of even degree can have degree zero or two on the processed side, whereas a crossing edge has only one unused state. In characteristics zero, two and three the respective matching rates are \(4,\sqrt2,1+2\cos(2\pi/9)\). For every prime \(\ell\ge5\), the rate is exactly \(2+2\cos(\pi/\ell)\). The finite rank is half a return count on the grid strip of width \(\ell-1\) plus one quarter of a return count on the cycle of length \(\ell\) (Proposition~\ref{prop:tour-strip}). Theorem~\ref{thm:wall-rate} derives the asymptotic from the modular character of the natural orthogonal representation. For example, in characteristic five the vertex base is \((9+\sqrt5)/2\) and the edge base is \((7+\sqrt5)/2\). Sections~\ref{sec:quant-transfer}--\ref{sec:bandwidth} give the circuit and layout consequences. In the numerical model, substituting this rate in the reduction of Curticapean, Lindzey and Nederlof~\cite[Lemma~5.1]{cln} shows that any fixed decrease in the pathwidth base for counting tours modulo \(\ell\) gives a fixed decrease from base two for counting CNF satisfactions modulo \(\ell\) in the number of variables.
 
 \begin{theorem}[Directed Hamiltonian cycle]\label{thm:tours}
 Fix a field \(\F\). Set \(b=6\) if its characteristic differs from two and \(b=2+2\sqrt 2\) if its characteristic is two. There are directed graphs of minimum pathwidth \(p\to\infty\), with all indegrees and outdegrees at most three, for which
@@ -88,6 +88,7 @@ Directed Hamiltonian cycle & \(2\) & \(p\log_2(2+2\sqrt2)\)\\
 Undirected Hamiltonian cycle & \(0\) & \(p\log_2 6\)\\
 Undirected Hamiltonian cycle & \(2\) & \(p\log_2(2+\sqrt2)\)\\
 Undirected Hamiltonian cycle & \(3\) & \(p\log_2(3+2\cos(2\pi/9))\)\\
+Undirected Hamiltonian cycle & prime \(\ell\ge5\) & \(p\log_2(4+2\cos(\pi/\ell))\)\\
 \hline
 \end{tabular}
 \end{center}
@@ -105,13 +106,8 @@ There are graphs of minimum bandwidth \(b\to\infty\) with
  \log_2 s_\F(\hc(G))\ge b\log_2 B-O(E(b)),\qquad
  \log_2\|G\|=O(E(b)),\qquad b-\pw(G)=O(E(b)).
 \]
-In every characteristic the undirected polynomial has bandwidth witnesses with
-lower base \(2+\rho_\F\), error \(o(b)\) in the exponent, and \(\log_2\|G\|=o(b)\).
 \end{theorem}
-The lower bound is proved in Section~\ref{sec:bandwidth}. Since \(\pw(G)\le\operatorname{bw}(G)\), every pathwidth upper base applies to bandwidth. For undirected tours in characteristic five the optimal bases therefore satisfy
-\[
- 2+\rho_\F\ \le B_{\rm bw}\le B_{\rm pw}\le 4+2\cos(\pi/5).
-\]
+Thus minimum bandwidth and minimum pathwidth have the same sharp base over every field. The lower bound is proved in Section~\ref{sec:bandwidth}. Since \(\pw(G)\le\operatorname{bw}(G)\), each pathwidth upper bound applies to bandwidth.
 
 \begin{theorem}[Cutwidth of Hamiltonian cycles]\label{thm:layouts}
 For Hamiltonian cycles the following bases \(b\) give an upper bound \(\|G\|^{O(1)}b^k\) on every graph and witnesses of minimum cutwidth \(k\to\infty\) satisfying
@@ -124,6 +120,7 @@ Tour polynomial and cut & Characteristic & \(b\)\\
 Undirected, edges & \(0\) & \(5\)\\
                   & \(2\) & \(1+\sqrt2\)\\
                   & \(3\) & \(2+2\cos(2\pi/9)\)\\
+                  & prime \(\ell\ge5\) & \(3+2\cos(\pi/\ell)\)\\
 Directed, underlying edges & different from \(2\) & \(5\)\\
                            & \(2\) & \(1+2\sqrt2\)\\
 Directed, arcs & different from \(2\) & \(3\)\\
@@ -135,15 +132,8 @@ Directed, arcs & different from \(2\) & \(3\)\\
 
 The circuit lower bounds use the rectangular table polynomial of \href{sharp-pathwidth-bases.pdf}{\emph{Sharp Width Bounds for Counting Polynomials}}. A nonsingular minor of the tour compatibility matrix can serve directly as a wire of this polynomial. Section~\ref{sec:transfer} gives the width accounting. The companion note \href{sharper-additive-bound.md}{\emph{The sharper additive width bound}} gives the stronger error \(O(x^{3/4}(\log_2(2+x))^{3/8})\) for the tabulated bases, with \(x\) the minimum pathwidth or cutwidth.
 
-\paragraph{Open questions.}
-\begin{enumerate}[leftmargin=*,label=\textnormal{(\arabic*)}]
-
-\item What is \(\rho_{\mathbb F_\ell}\) for a fixed prime \(\ell\ge5\), beginning with five? Can pathwidth and cutwidth sweeps attain \(2+\rho_{\mathbb F_\ell}\) and \(1+\rho_{\mathbb F_\ell}\) in scalar gates up to polynomial factors? For a lower bound with the additive error in the companion note, it would suffice to prove \(\rank_{\mathbb F_\ell} M_j\ge \rho_{\mathbb F_\ell}^j/j^{O(1)}\) on positive even \(j\).
-\item For undirected tours in characteristic \(\ell\ge5\), do the optimal bandwidth and pathwidth bases coincide? Both have lower base \(2+\rho_{\mathbb F_\ell}\). Theorem~\ref{thm:bandwidth} settles bandwidth in every case listed in Theorem~\ref{thm:path-bases}.
-
-\item Can unrestricted circuits save a factor \(2^{\sqrt p}\) at a sharp pathwidth base? The cut-rank argument for independently ordered linear sweeps is given in Section~\ref{sec:orders}.
-
-\end{enumerate}
+\paragraph{Open question.}
+Can unrestricted circuits save a factor \(2^{\sqrt p}\) at a sharp pathwidth base, with a polynomial prefactor in the host size?
 
 \section{Substitution of matching blocks}\label{sec:rank-rate}
 
@@ -194,106 +184,327 @@ For the upper bound, give an open strand the space \(V\) and use its invariant f
 Project away any equivariant summand free on \(H\) during the calculation. Every complete coefficient lost this way is a scalar endomorphism of \(V\) factoring through an \(H\)-free module, hence zero by the same splitting argument. The retained types are \(\mathbf1,V,W,U\). A pair of retained types decomposes into retained types and an \(H\)-free complement, since each type is a summand of a tensor power of \(V\) or of the unit. Fix the finitely many inclusion and projection matrices. A balanced binary tree on the bag slots, with a type and multiplicity label at each node, specifies coordinates in the retained space. Its dimension for \(k\) slots is \(O((2+\rho)^k)\), by summing \(O(\rho^j)\binom kj2^{k-j}\) over the number of open slots. On an unaffected subtree projection after inclusion is the identity on the chosen copy and zero between different copies. An edge update can therefore change labels only on the ancestors of its two leaves. The \(O(\log(p+2))\) affected nodes have constantly many choices and bounded-size matrices, giving polynomial work per coordinate. All the finitely many matrices are defined over one finite extension of \(\mathbb F_3\), which can be simulated at constant cost over the original field. The matching lower bound is obtained by realizing the undirected block in Section~\ref{sec:quant-transfer}.
 \end{proof}
 
-For comparison, let the characteristic be a fixed prime \(\ell\ge5\). The truncation and its dimension calculation use the ordinary Verlinde category~\cite[Section~5.1]{beo-verlinde}. Use a two-dimensional even space with symmetric form and a two-dimensional odd space \(J\) with alternating form. Interchanging two odd strands supplies a minus sign. Evaluation uses the form and coevaluation its inverse. These satisfy the two cancellation identities for a continuing strand, while a closed component evaluates to \(2-2=0\). The edge rules in the preceding proof thus count spanning paths with external ends pinned to an even color. As an \(\mathrm{SL}_2\)-module one slot is \(4\mathbf1\oplus J\), with \(J\) the natural module. For \(0\le i\le\ell-2\), tensoring \(\operatorname{Sym}^i J\) with \(J\) gives \(\operatorname{Sym}^{i-1}J\oplus\operatorname{Sym}^{i+1}J\), omitting the negative index. Symmetric multiplication has its polarized splitting because \(i+1\) is invertible. The first omitted type, \(\operatorname{Sym}^{\ell-1}J\), is free on translations by \(\mathbb F_\ell\), by evaluation. Through a free summand the composite on the trivial external label is zero. The retained transition for multiplication by \(J\) is the adjacency matrix of the path on \(0,\ldots,\ell-2\), whose spectral radius is \(2\cos(\pi/\ell)\) by its sine eigenvector. The same finite-type update therefore gives upper base \(4+2\cos(\pi/\ell)\). As a first lower estimate, explicit nonsingular minors and their matching patches~\cite[Lemma~3.1 and Corollary~3.6]{cln} give the pathwidth lower base \(2+9890^{1/12}\) in characteristic five and \(2+9933^{1/12}\) in characteristics seven, eleven and thirteen. Their patch realizes a tensor power on the disjoint union of the blocks' sites. Restricting the binomial sum to multiples of twelve preserves its exponential base up to a polynomial factor. Section~\ref{sec:mod-rank} gives larger certified bases using the eigenvalues on a larger set of sites.
+Now let the characteristic be a fixed prime \(\ell\ge5\). The truncation and its dimension calculation use the ordinary Verlinde category~\cite[Section~5.1]{beo-verlinde}. Use a two-dimensional even space with symmetric form and a two-dimensional odd space \(J\) with alternating form. Interchanging two odd strands supplies a minus sign. Evaluation uses the form and coevaluation its inverse. These satisfy the two cancellation identities for a continuing strand, while a closed component evaluates to \(2-2=0\). The edge rules in the preceding proof thus count spanning paths with external ends pinned to an even color. As an \(\mathrm{SL}_2\)-module one slot is \(4\mathbf1\oplus J\), with \(J\) the natural module. For \(0\le i\le\ell-2\), tensoring \(\operatorname{Sym}^i J\) with \(J\) gives \(\operatorname{Sym}^{i-1}J\oplus\operatorname{Sym}^{i+1}J\), omitting the negative index. Symmetric multiplication has its polarized splitting because \(i+1\) is invertible. The first omitted type, \(\operatorname{Sym}^{\ell-1}J\), is free on translations by \(\mathbb F_\ell\), by evaluation. Through a free summand the composite on the trivial external label is zero. The retained transition for multiplication by \(J\) is the adjacency matrix of the path on \(0,\ldots,\ell-2\), whose spectral radius is \(2\cos(\pi/\ell)\) by its sine eigenvector. The same finite-type update therefore gives upper base \(4+2\cos(\pi/\ell)\). Section~\ref{sec:mod-rank} proves that the upper base is attained.
 
-\section{Finite rank certificates modulo a prime}\label{sec:mod-rank}
+\section{Matching ranks in odd characteristic}\label{sec:mod-rank}
 
-Over characteristic zero, two and three the rank rates per labelled site are respectively \(4,\sqrt2,1+2\cos(2\pi/9)\) by~\cite{cln,ckn} and Proposition~\ref{prop:mod3}. For odd primes, Curticapean, Lindzey and Nederlof~\cite[Theorem~1.3]{cln} obtained rank rates of at least \(1.979\), and at least \(2.152\) for primes from \(5\) through \(13\).
+Over characteristic zero, two and three the rank rates per labelled site are respectively \(4,\sqrt2,1+2\cos(2\pi/9)\) by~\cite{cln,ckn} and Proposition~\ref{prop:mod3}. Curticapean, Lindzey and Nederlof used finite matching matrices and compositions of their minors to obtain odd-prime lower bounds~\cite[Theorem~1.3, Lemma~3.1 and Corollary~3.6]{cln}.
+
+Over \(\overline{\mathbb F}_\ell\) let \(V\) be the natural \(\ell\)-dimensional orthogonal space. Then \(r_j\) is the multiplicity of \(V\) as an indecomposable direct summand of \(V^{\otimes(j-1)}\). Indeed, cutting at one distinguished site makes a pair of matching diagrams compose to \(\ell^{c-1}\id_V\) when their union has \(c\) cycles. The diagrams span both orthogonal intertwiner spaces by orthogonal Schur--Weyl duality~\cite[Theorem~1.2]{doty-hu}. Since \(\End_{\mathrm O(V)}(V)\) consists of scalars, the rank of the composition pairing counts copies of \(V\), by the splitting argument of Proposition~\ref{prop:mod3}. We compute this multiplicity using the first affine wall.
+
+\subsection{The matching rank at every prime at least five}\label{sec:wall-rate}
+
+\begin{theorem}\label{thm:wall-rate}
+Let the characteristic be a prime \(\ell\ge5\) and set
+\(u_\ell=2+2\cos(\pi/\ell)\). There is a constant \(c_\ell>0\) such that,
+on positive even \(j\) tending to infinity,
+\[
+  \rank_\F M_j\sim c_\ell\,u_\ell^j/\sqrt j .
+\]
+\end{theorem}
+We compute the split multiplicity of the natural orthogonal representation
+using its highest weight, which lies on the first affine wall.
+The necessary inverse character coefficient is known for the ordinary
+canonical basis. We first show why the same coefficient occurs in positive
+characteristic.
+
+\begin{lemma}\label{lem:tour-cell}
+In the equal-parameter Hecke algebra of affine type \(C_r\), \(r\ge2\), let
+\(c_w\) be the canonical basis, \({}^\ell c_w\) the modular canonical basis
+of the crystallographic realization in characteristic \(\ell\ge5\), and
+\(I\) the span of the \(c_w\) for which \(w\) has more than one reduced word.
+Then \(I\) is a two-sided ideal and \({}^\ell c_w=c_w\bmod I\).
+\end{lemma}
+\begin{proof}
+The identity has Lusztig \(a\)-value zero. The nonidentity elements with a
+unique reduced word form the subregular cell, of \(a\)-value one. All other
+elements have \(a\)-value at least two, and their span is a two-sided ideal
+by monotonicity of the affine two-sided cell order~\cite[Propositions~3.1, 3.7 and Corollary~3.1]{tour-xu}.
+Products of modular basis elements have nonnegative Laurent coefficients
+in that basis. Each \({}^\ell c_w\) expands with leading term \(c_w\) and
+nonnegative Laurent coefficients in the ordinary basis~\cite[Proposition~4.2]{tour-jw}.
+
+For an element \(w\) with several reduced words, choose one exhibiting a full
+braid, using the word property for Coxeter groups. In its product of simple
+basis elements replace the braid by \(c_d\), where \(d\) is the corresponding
+finite dihedral longest element. This is also its modular basis element
+(the parabolic flag variety is smooth). The product belongs to \(I\) and
+has leading term indexed by \(w\), with coefficient one, by length additivity.
+Positivity in both bases forces \({}^\ell c_w\in I\).
+
+For a unique nonempty reduced word, take its maximal alternating dihedral
+segments. Consecutive segments overlap in one letter. On each segment the
+two bases agree. The finite parabolics involved have types \(A_1,A_2,B_2\),
+and the dihedral calculation in type \(B_2\) has only the exceptional prime
+two~\cite[Section~5.1]{tour-jw}. Let \(x,y\) be a prefix and a suffix
+overlapping at \(s\) where the dihedral segment changes, and let \(x*y\)
+be their concatenation with the repeated \(s\) removed. Then
+\[
+ c_xc_y\equiv(v+v^{-1})c_{x*y}\pmod I .
+\]
+Indeed, both segments meeting at \(s\) involve different pairs of letters,
+so Xu's product rule in the subregular asymptotic algebra gives
+\(t_xt_y=t_{x*y}\)~\cite[Proposition~4.5]{tour-xu}. This computes the
+degree-one coefficients on the subregular cell. Each corresponding Laurent
+coefficient is bar-invariant with largest degree at most one by the
+definition of \(a\). It is divisible by \(v+v^{-1}\), since \(c_y\in c_sH\)
+and \(c_xc_s=(v+v^{-1})c_x\), with \(H\) the Hecke algebra.
+For the first inclusion, the right ideal \(c_sH\) has the standard
+coset-pair basis \(c_s H_t\) indexed by \(st>t\). These span the integral
+\((v+v^{-1})\)-eigenspace for left multiplication by \(c_s\), which
+contains each \(c_y\) with left descent \(s\). Thus the degree-one coefficient
+determines each Laurent coefficient. The product has no identity term since
+the span for \(a\ge1\) is also an ideal.
+
+Induct on the number of segments. The product of modular characters for
+the two shorter words projects to the displayed multiple of \(c_{x*y}\).
+In its modular basis expansion, all terms indexed by words with multiple
+expressions vanish in the quotient. Each surviving modular basis element
+contains its ordinary leading term with coefficient one, and all other
+ordinary coefficients are nonnegative. The projected product is supported
+only at \(x*y\), with coefficient \(v+v^{-1}\). Thus its sole surviving
+modular index is \(x*y\), and that modular element projects to \(c_{x*y}\).
+The empty word and
+a single letter give the initial cases.
+\end{proof}
+
+The finite-parabolic antispherical quotient sends each ordinary or modular
+basis element at a minimal left coset representative to the corresponding
+antispherical element, and kills nonminimal indices~\cite[Section~1.3]{tour-rw}.
+After quotienting further by the image of \(I\), Lemma~\ref{lem:tour-cell}
+therefore permits extraction of any subregular coefficient in the ordinary
+basis. This holds for arbitrary affine lengths.
+
+\paragraph{Translation off the wall.}
+Write \(\ell=2r+1\), \(\delta=(r-1/2,r-3/2,\ldots,1/2)\) and
+\(a=\delta+e_1\). Let \(W\) be the group of signed permutations, and put
+\[
+ A_\delta(z)=\sum_{u\in W}\det(u)z^{u\delta},\qquad
+ X(z)=1+\sum_{i=1}^r(z_i+z_i^{-1}),\qquad
+ D_m(x)=[z^x]A_\delta(z)X(z)^m .
+\]
+Over the algebraic closure, let \(Q_m\) be the multiplicity of the natural
+module \(V\) as a direct summand of \(V^{\otimes m}\) for \(\mathrm{SO}_\ell\).
+For odd \(m=j-1\) this is \(\rank M_j\) by the orthogonal pairing above:
+the central involution of \(\mathrm O_\ell\) acts by a single scalar on the
+tensor power. We claim the finite identity
+\begin{equation}\label{eq:tour-wall-sum}
+ Q_m=-\sum_{\gamma\in\mathbb Z^r}
+    \left\lceil\|\gamma\|_1/2\right\rceil D_m(a+\ell\gamma).
+\end{equation}
+
+Use the simply connected cover \(\mathrm{Spin}_\ell\), which preserves
+the intertwiner spaces of the pulled-back representations.
+In shifted orthogonal coordinates its fundamental alcove is
+\(\ell/2>x_1>\cdots>x_r>0\), and its affine Weyl system is of dual
+affine type \(C_r\), with translation lattice \(\ell\mathbb Z^r\).
+Here \(\delta\) represents the regular weight zero, and \(a\) lies in the
+relative interior of the wall fixed by \(s_0:x_1\mapsto\ell-x_1\).
+The character of \(V\) is \(X\), and its tensor powers are tilting.
+At dominant \(\lambda\) the Weyl filtration multiplicity in its \(m\)-th
+power is \(D_m(\delta+\lambda)\) by the Weyl character formula.
+
+In the block of \(e_1\), apply translation off this wall to the regular block
+of zero. Andersen's translation theorem sends each singular indecomposable
+tilting to the regular indecomposable indexed by the larger of the two
+neighboring alcoves. A singular Weyl section gives one regular section in
+each neighbor~\cite[Sections~II.7 and II.E.11]{tour-andersen}.
+In particular \(V\) goes to the tilting with index \(s_0\), and no other
+singular indecomposable maps to that tilting. For \(\gamma\in\mathbb Z^r\)
+let \(u\) be the unique signed permutation for which
+\(u(\delta+\ell\gamma)\) is strictly dominant. The segment between
+\(\delta+\ell\gamma\) and \(a+\ell\gamma\) meets no finite root
+hyperplane: the other coordinates have smaller, pairwise distinct absolute
+residues modulo \(\ell\) than the moving first coordinate throughout the
+segment. Both regular alcoves neighboring the resulting dominant wall point
+are therefore dominant. The translated regular section indexed by the
+minimal left representative \(w=u t_\gamma\), where \(t_\gamma\) translates
+by \(\ell\gamma\), has multiplicity
+\[
+ D_m\bigl(u(a+\ell\gamma)\bigr)=\det(u)D_m(a+\ell\gamma).
+\]
+
+Since \(\ell>h=2r\), the tilting character theorem identifies the regular
+tilting basis in Weyl coordinates with the modular antispherical basis at
+\(v=1\)~\cite[Theorem~7.6]{tour-amrw}. Extract its \(s_0\) coefficient
+using Lemma~\ref{lem:tour-cell}. Krylov and Suzuki use shortest right coset
+representatives. Inverting indices gives \(w^{-1}=t_{-\gamma}u^{-1}\),
+their \(w_{-\gamma}\), and \(s_0=w_{e_1}\). Their inverse coefficient
+at \(s_0\) is
+\[
+ (-1)^{\ell_W(w)-1}\mathbf m^{w_{-\gamma}}_{s_0}
+       =-\det(u)\left\lceil\|\gamma\|_1/2\right\rceil ,
+\]
+where \(\ell_W\) is Coxeter length.
+In their simple-coroot coordinates, the successive differences in the
+type \(C_r\) formula give the orthogonal coordinates up to sign; the sign
+of a translation is positive~\cite[Section~2.1 and Theorem~7.7]{tour-ks}.
+Projection to the antispherical module preserves this inverse coefficient
+because only minimal canonical indices survive. Multiplying by the regular
+section multiplicity proves~\eqref{eq:tour-wall-sum}.
+
+\paragraph{The asymptotic.}
+Reflect the first coordinate in~\eqref{eq:tour-wall-sum}. Since
+\(a_1=\ell/2\), this pairs \(\gamma_1=k\ge0\) with \(-1-k\), reversing
+the sign of \(D_m\). The two ceilings differ by one exactly when
+\(\sum_i\gamma_i\) on the first member is even. Therefore
+\(Q_m=H_m/2+J_m/4\), where
+\[
+ H_m=\sum_{\gamma_1\ge0,\ \gamma'\in\mathbb Z^{r-1}}D_m(a+\ell\gamma),
+ \qquad J_m=\sum_{\gamma\in\mathbb Z^r}(-1)^{\sum_i\gamma_i}D_m(a+\ell\gamma).
+\]
+The signed summand in \(J_m\) is invariant under the same reflection.
+In the roots-of-unity filter for this sum the variables satisfy
+\(z_i^\ell=-1\). Subtraction of the offset \(a\) makes the exponents
+integral before filtering. The alternant vanishes for frequencies repeated
+up to inversion. Of the \(r\) pairs and the singleton \(-1\), a surviving
+tuple uses all but one absolute frequency. If the singleton is omitted,
+\(X=2\) by the geometric series. If the pair at angle \(\phi\) is omitted,
+\(X=-2\cos\phi\). Thus \(J_m=O_\ell(2^m)\).
+
+For \(H_m\) filter just the last \(r-1\) variables at ordinary \(\ell\)-th
+roots. Repetition up to inversion and a coordinate equal to one each kill
+the alternant. The surviving absolute angles are
+\(\phi_k=2\pi k/\ell\) for \(k\in K_b=\{1,\ldots,r\}\setminus\{b\}\).
+We use increasing order on \(K_b\) and write
+\(\delta'=(\delta_2,\ldots,\delta_r)\).
+Summing over signs and orders multiplies
+\(A_\delta(e^{i\theta},e^{i\phi_{K_b}})\) by
+\(\overline{A_{\delta'}(e^{i\phi_{K_b}})}\): the signed sum of the offset
+phases \(e^{-i\delta'\cdot\phi}\) is precisely this alternant.
+Half powers in this expression use the displayed angles.
+At these frequencies the free character is
+\[
+ X_b(\theta)=2\cos\theta-2\cos\phi_b .
+\]
+For \(m\ge1\), the sum of coefficients in the first coordinate at
+\(\ell/2+\ell k\), \(k\ge0\), is the constant coefficient after dividing
+\(A_\delta X_b^m\) by \(z^{\ell/2}-z^{-\ell/2}\), expanded at infinity.
+This division cancels in the Laurent polynomial ring. Indeed the type
+\(B\) Weyl denominator, or its sine Vandermonde determinant, gives
+\[
+ A_\delta(e^{i\theta},e^{i\phi_{K_b}})
+ =A_{\delta'}(e^{i\phi_{K_b}})\,2i\sin(\theta/2)
+          \prod_{k\in K_b}2(\cos\theta-\cos\phi_k).
+\]
+Also \(\sin(\ell\theta/2)/\sin(\theta/2)
+=\prod_{k=1}^r 2(\cos\theta-\cos\phi_k)\), since both sides are monic
+of degree \(r\) in \(2\cos\theta\) with the same roots. Consequently
+\[
+ H_m=\ell^{1-r}\sum_{b=1}^r |A_{\delta'}(e^{i\phi_{K_b}})|^2
+       \int_{-\pi}^{\pi}X_b(\theta)^{m-1}\,\frac{d\theta}{2\pi}.
+\]
+All the displayed weights are positive by the sine Vandermonde formula.
+The unique maximum of \(|X_b(\theta)|\) on these circles is
+\(u_\ell\), at \(b=r,\ \theta=0\). The largest magnitude at a negative
+extremum is \(2+2\cos(2\pi/\ell)<u_\ell\).
+Near its maximum \(X_r(\theta)=u_\ell-\theta^2+O(\theta^4)\).
+The substitution \(\theta=y/\sqrt{m-1}\) gives a positive Gaussian
+integral, while the complement of any fixed neighborhood contributes
+exponentially less. Thus \(Q_m\sim c'_\ell u_\ell^m/\sqrt m\) with
+\(c'_\ell>0\). Taking \(m=j-1\) proves Theorem~\ref{thm:wall-rate}.
+
+
+\begin{proposition}[A walk formula for the finite ranks]\label{prop:tour-strip}
+Let \(\ell\ge5\) be prime. Let \(U_t\) count \(t\)-step returns to \((0,1)\) in the grid strip
+\(\mathbb Z\mathbin\square P_{\ell-1}\), where \(1\) is an endpoint of the path.
+Let \(L_t\) count returns to a specified vertex in the cycle \(C_\ell\).
+For every positive even \(j\),
+\[
+             \rank_{\mathbb F_\ell} M_j=\tfrac12 U_{j-2}+\tfrac14 L_j .
+\]
+\end{proposition}
+\begin{proof}
+Put \(m=j-1\). The matrix with entries
+\((2/\sqrt\ell)\sin((i-1/2)\phi_b)\), \(1\le i,b\le r\), is orthogonal by the finite cosine sums.
+Its squared minor omitting row \(r\) and column \(b\) equals
+the square of the omitted entry, namely \(4\sin^2\phi_b/\ell\). This is
+the weight \(\ell^{1-r}|A_{\delta'}(e^{i\phi_{K_b}})|^2\) in \(H_m\).
+The circle average of \((2\cos\theta+c)^{m-1}\) is even in \(c\).
+The path adjacency eigenvalues are \(2\cos(\pi k/\ell)\) with squared endpoint
+weights \(2\sin^2(\pi k/\ell)/\ell\), \(1\le k<\ell\). Pairing \(k\) with
+\(\ell-k\) doubles the weights at even indices, yielding exactly the
+formula for \(H_m\). The other coordinate is the line with adjacency
+symbol \(2\cos\theta\), so \(H_m=U_{m-1}\).
+
+For \(J_m\), use the angles \(\alpha_h=(2h-1)\pi/\ell\), \(1\le h\le r+1\),
+with \(\kappa_1=\cdots=\kappa_r=1\) and \(\kappa_{r+1}=1/2\). The matrix
+\[
+ B_{ih}=\frac{2\sqrt{\kappa_i\kappa_h}}{\sqrt\ell}
+           \sin((i-1/2)\alpha_h),\qquad 1\le i,h\le r+1 ,
+\]
+is orthogonal. Apply the sine product identity and sum cosines over the
+\(\ell\)-th roots of \(-1\). The last unnormalized row has doubled squared norm
+because its doubled frequency is \(\ell\).
+Each surviving orbit in the Fourier sum omits one angle \(\alpha_h\). Summing
+the offset phases with their signs as for \(H_m\) produces the two alternants
+with weights \(a,\delta\). In increasing row order these omit rows \(r,r+1\)
+of the sine matrix, respectively. If the selected angles include \(\pi\), its
+sign choices coincide on the grid, giving the factor
+\(\prod_{k\ne h}\kappa_k\). Including the normalization \(\ell^{-r}\), the orbit
+coefficient is therefore \(\sqrt2\) times the product of those two minors of
+\(B\) omitting column \(h\). The extra factor undoes the normalization of the
+last row in one minor. The two cofactor signs are opposite, so this product
+with its prefactor is
+\[
+ -\sqrt2\, B_{r,h}B_{r+1,h}=-\frac4\ell\kappa_h\cos\alpha_h .
+\]
+The character on the orbit equals \(-2\cos\alpha_h\), including the case
+\(\alpha_h=\pi\). Hence
+\(J_m=\ell^{-1}\sum_{z^\ell=-1}(-z-z^{-1})^{m+1}=L_{m+1}\)
+by substituting \(-z\) and diagonalizing cycle adjacency. The claim follows from
+\(Q_m=H_m/2+J_m/4\).
+\end{proof}
+
+For a binomial evaluation set \(d=(j-2)/2\) and take out-of-range binomial
+coefficients as zero. Reflection at the two absorbing lines \(y=0,\ell\)
+gives
+\[
+ U_{2d}=\sum_{k\in\mathbb Z}\left[
+ \binom{2d}{d+k\ell}^{\!2}-\binom{2d}{d+1+k\ell}^{\!2}\right],\qquad
+ L_j=\sum_{k\in\mathbb Z}\binom{j}{j/2+k\ell}.
+\]
+Indeed the translated positive sources are at \(1+2k\ell\) and the
+negative ones at \(-1+2k\ell\). Their signed walk count satisfies the strip
+recurrence, vanishes on both absorbing lines, and has the required initial value.
+An unrestricted walk with displacement \((0,2a)\) corresponds in diagonal
+coordinates to two independent sign walks ending at \(2a,-2a\).
+For the cycle the displacement is even and divisible by the odd modulus.
+Taking a prime larger than \(j\) gives the rational rank by
+Proposition~\ref{prop:rank-primes}. In particular at the first possible
+failure of that proposition, \(j=2\ell+2\), reduction lowers the rank by
+\(2\ell^2-\ell-2\), as the \(k=\pm1\) terms show. For example
+\(\rank_{\mathbb F_5} M_{20}=196\,950\,219\).
+The rank deficit persists at all larger even orders. In the integral
+pairing-diagram category with loop value zero, a single strand is a retract
+of three. Create a cup on the last two positions and evaluate the first two.
+The composite is a through strand. Tensor with identity strands to obtain
+a retraction of \(j+1\) strands onto \(j-1\). On the two integral spaces of
+diagrams to and from one distinguished strand this gives direct summands;
+the two complementary kernels pair to zero with the opposite retained
+summands. Choosing integral bases in the direct sums makes \(M_{j+2}\)
+equivalent to \(M_j\oplus B_j\) for an integral matrix \(B_j\).
+Reduction cannot raise the rank of \(B_j\).
+At three, Proposition~\ref{prop:mod3} gives the first loss \(105-90=15\)
+at eight sites. Thus at every odd prime rational rank is preserved exactly
+through \(2\ell\) sites.
+
+The walk formula computes the rank directly. The signed-block eliminations
+in Appendix~\ref{app:ranks} give independent finite checks.
+
+\subsection{Agreement with rational rank at small orders}
 
 \begin{proposition}\label{prop:rank-primes}
 For every odd prime \(\ell\) and \(1\le a\le\ell\),
 \(\rank_{\mathbb F_\ell}M_{2a}=\rank_{\mathbb Q}M_{2a}\).
-In particular, as the primes grow,
-\[
-       4\exp\!\bigl(-O(\log\ell/\ell)\bigr)
-            \ \le\ \rho_{\mathbb F_\ell}\ \le\ 4 .
-\]
 \end{proposition}
 \begin{proof}
 Lindzey~\cite{lindzey-thesis} treats the bipartite and undirected matching spectra together and derives the real connectivity rank. For the modular estimate, form the integer polynomial matrix \(G(z)_{P,Q}=z^{\#\text{ cycles of }P\cup Q}\), so \(M_{2a}=[z]G(z)\). In the common characteristic-zero eigenspaces indexed by partitions \(\lambda\vdash a\), the eigenvalue of \(G(z)\) is \(\prod_{(i,j)\in\lambda}(z+2j-i-1)\), of multiplicity \(f^{2\lambda}\), the number of standard Young tableaux of the shape with doubled row lengths~\cite[Sections~3--4]{collins-matsumoto}. Consequently the eigenvalue of \(M_{2a}\) is
 \[
        \eta_\lambda=\prod_{(i,j)\in\lambda\setminus\{(1,1)\}}(2j-i-1).
 \]
-If \(a\le\ell\), every nonzero factor in the first row is \(2s\) with \(1\le s<\ell\). Below the first row, \(i\ge2\) implies \(2j\le a\), and \(1-a\le 2j-i-1\le a-3\). Every nonzero eigenvalue thus remains a unit modulo \(\ell\). The characteristic polynomial reduces integrally, so the algebraic multiplicity at zero modulo \(\ell\) equals the rational nullity. Modular nullity is at most that multiplicity and is at least the rational nullity by reduction of minors. This proves equality of ranks. Applying Proposition~\ref{prop:rank-rate} at \(2\ell\) and using \(\rank_{\mathbb Q} M_{2\ell}\ge 4^{2\ell}/\ell^{O(1)}\) from~\cite[Section~4]{cln} gives the lower bound. Reduction of minors gives the upper bound.
+If \(a\le\ell\), every nonzero factor in the first row is \(2s\) with \(1\le s<\ell\). Below the first row, \(i\ge2\) implies \(2j\le a\), and \(1-a\le 2j-i-1\le a-3\). Every nonzero eigenvalue thus remains a unit modulo \(\ell\). The characteristic polynomial reduces integrally, so the algebraic multiplicity at zero modulo \(\ell\) equals the rational nullity. Modular nullity is at most that multiplicity and is at least the rational nullity by reduction of minors. This proves equality of ranks.
 \end{proof}
-
-For arbitrary \(a\), summing the multiplicities of eigenvalues that remain units gives the explicit lower bound
-\begin{equation}\label{eq:unit-rank}
- r_{2a}\ \ge\
- \sum_{\substack{\lambda\vdash a,\ \lambda_1\le\ell,\ \lambda_2\le(\ell+1)/2\\
-                  \lambda_3\le1,\ \operatorname{length}(\lambda)\le\ell}} f^{2\lambda}
- \qquad(\F=\mathbb F_\ell,\ \ell\text{ odd}).
-\end{equation}
-Take missing parts to be zero. The first forbidden cell in row one is \((1,\ell+1)\), in row two it is \((2,(\ell+3)/2)\), in row three it is \((3,2)\), and in column one below the top it is \((\ell+1,1)\). These four exclusions characterize the shapes with \(\eta_\lambda\ne0\bmod\ell\). For example, at \(\ell=5,a=10\) the three doubled shapes are \((8,6,2,2,2)\), \((10,4,2,2,2)\) and \((10,6,2,2)\). Their tableau counts by the hook-length formula are \(44\,089\,500\), \(21\,318\,000\) and \(13\,323\,750\). Evaluating the same tableau sum at the orders below and taking the power \(1/(2a-2)\) gives the following bounds, rounded down in the last column.
-\begin{center}
-\begin{tabular}{@{}rrrr@{}}
-\hline
-Prime \(\ell\) & Sites \(2a\) & Lower bound for \(r_{2a}\) & Lower bound for \(\rho_{\mathbb F_\ell}\)\\
-\hline
-\(5\) & \(20\) & \(78\,731\,250\) & \(2.7458\)\\
-\(7\) & \(28\) & \(2\,780\,465\,900\,940\) & \(3.0103\)\\
-\(11\) & \(42\) & \(473\,351\,068\,880\,568\,259\,953\) & \(3.2876\)\\
-\(13\) & \(50\) & \(21\,441\,474\,512\,641\,445\,329\,515\,812\) & \(3.3708\)\\
-\hline
-\end{tabular}
-\end{center}
-These single-block estimates meet the rank-growth hypothesis of the companion note by Proposition~\ref{prop:rank-rate}. The next calculation combines information from several orders.
-
-For \(a>(5\ell-3)/2\) no shape in \eqref{eq:unit-rank} remains. Then \(M_{2a}\) is nilpotent over \(\mathbb F_\ell\), although its rank still grows exponentially by patching. Rank in this range depends on the generalized zero eigenspace. There is also an exact representation-theoretic description. Over \(\overline{\mathbb F}_\ell\) let \(V\) be the natural \(\ell\)-dimensional orthogonal space. Then \(r_j\) is the multiplicity of \(V\) as an indecomposable direct summand of \(V^{\otimes(j-1)}\). Indeed, cutting at one distinguished site makes a pair of matching diagrams compose to \(\ell^{c-1}\id_V\) when their union has \(c\) cycles. The diagrams span both orthogonal intertwiner spaces by orthogonal Schur--Weyl duality~\cite[Theorem~1.2]{doty-hu}. Since \(\End_{\mathrm O(V)}(V)\) consists of scalars, the rank of the composition pairing counts copies of \(V\), by the splitting argument of Proposition~\ref{prop:mod3}. We use this multiplicity to obtain stronger fixed-prime bounds.
-
-\subsection{First returns in the tensor powers of the natural module}
-
-\begin{proposition}\label{prop:returns}
-In characteristic five, \(r_{18}=16\,045\,535\), \(r_{20}\ge165\,614\,753\), and
-\(\rho_{\mathbb F_5}>3.165456\).
-In characteristics seven, eleven and thirteen the rates exceed
-\(3.202655,\ 3.448156,\ 3.518461\), respectively.
-\end{proposition}
-\begin{proof}
-Work first over \(\overline{\mathbb F}_5\). For \(G=\mathrm{SO}(V)\) let \(S_n\) count the split copies of \(V\) in \(V^{\otimes(n+1)}\).
-Since \(\mathrm O(V)=G\times\{I,-I\}\) and the central factor acts by a scalar on each tensor power, \(S_{2a}=r_{2a+2}\).
-In even tensor degree the orthogonal extension of the same special orthogonal summand is \(\det\otimes V\).
-
-For odd \(n\), project the last four sites of \(M_{n+5}\) to the alternating subspace, distinguishing an ordinary site for the composition pairing above. The projector is self-adjoint and \(4!\) is invertible. On the tensor side its image replaces the four strands by \(\bigwedge^4 V\simeq\det\otimes V\). Orthogonal Schur--Weyl duality thus identifies the projected rank with \(S_n\). Index the projected matrix by partial matchings on \(n+1\) sites having four unmatched sites (holes), ordered by their labels. Pairings internal to the alternating sites vanish. In an overlay a closed component contributes zero, and a path between holes of the same side cancels under their transposition. Otherwise the four through paths, including paths of length zero, give a permutation \(\theta\) of the holes. Closing the paths into one cycle allows six four-cycles. The alternating sum gives \(-6\operatorname{sgn}(\theta)\), up to the common projector normalization. We can drop the unit factor and use \(\operatorname{sgn}(\theta)\).
-
-The resulting exact ranks are listed below. Appendix~\ref{app:ranks} describes the elimination.
-\[
-\begin{array}{c|rrrrrrrrr}
-a&0&1&2&3&4&5&6&7&8\\\hline
-S_{2a}&1&3&15&105&945&9890&112125&1325740&16045535\\
-S_{2a+1}&0&1&15&190&2355&29095&359360&4444924&{}
-\end{array}
-\]
-In particular, \(4\,444\,924\) is the four-hole rank on sixteen ordinary sites.
-
-To extract two further inequalities, use the split representation ring. Write \(x=[V]\) and encode a module by \(xP(x)\). Define \(L(x^i)=S_i\) and extend linearly, so \(L(P)\) counts split copies of \(V\) when \(xP(x)\) is an actual module. For encodings \(P,Q\) of actual modules, tensoring gives the encoding \(xPQ\). Removing its \(L(xPQ)\) copies of \(V\) gives another actual module with encoding \(P*Q=xPQ-L(xPQ)\). Start with \(D=1*(1*1)=x^2-3\), set \(W_1=D\), and form \(W_{i+1}=D*W_i\) for \(1\le i\le4\). The successive removals are \(9,315,8863,286395\). Put \(C=1*(1*W_5)\). Substitution from the table gives
-\[
- L(xC)=S_{17}-45\,901\,128,\qquad L(x^2C)=S_{18}-165\,614\,753.
-\]
-Both sides count copies in actual tensor products, and the coefficient of the unknown \(S_{17}\) in the second calculation is zero. This gives the stated bound for \(r_{20}=S_{18}\).
-
-Make a directed graph on indecomposable types, with one edge \(U\to W\) for each copy of \(W\) in \(U\otimes V\). By Krull--Schmidt, \(S_n\) counts walks of length \(n\) from \(V\) back to \(V\). If \(f_i\) counts walks making their first return at time \(i\), then
-\(S_0=1\) and \(S_n=\sum_{i=1}^n f_i S_{n-i}\).
-Through time sixteen the table determines the \(f_i\) exactly. In particular \(f_1=0\), \(f_{15}=1\,836\,998\) and \(f_{16}=6\,412\,752\). At times seventeen and eighteen the contributions from earlier returns are respectively \(33\,240\,873\) and \(120\,763\,598\). The unknown time-seventeen terms at time eighteen have factors \(f_1=S_1=0\). Hence \(f_{17}\ge12\,660\,255\) and \(f_{18}\ge44\,851\,155\).
-
-For \(v=3.165456\) these counts give \(\sum_{i=1}^{18} f_i v^{-i}>1\) by rational arithmetic. Concatenating just these excursions yields the generating series \(1/(1-\sum_{i=1}^{18}f_i z^i)\), with a positive pole below \(1/v\). Thus \(\limsup S_n^{1/n}>v\). This limsup equals \(\rho_{\mathbb F_5}\) by the even subsequence and \(S_{2n}\ge S_n^2\).
-
-For the other primes use the orthogonal group and tensor by \(V^{\otimes2}\) at each step. The returns are now \(R_n=r_{2n+2}\), of rate \(\rho_{\mathbb F_\ell}^2\). Let \(U_n\) be the lower bound in \eqref{eq:unit-rank} at \(2n+2\). It is exact for \(n\le\ell-1\) by Proposition~\ref{prop:rank-primes}. At seven, elimination also gives \(R_7=1383436\). For the three primes use respectively \((h,K)=(7,13),(10,21),(12,25)\), with \(R_n\) exact through \(h\). Compute the first returns \(f_i\) through \(h\) by the same recurrence and set
-\[
- A(z)=\Big(1-\sum_{i=1}^h f_i z^i\Big)^{-1},\quad
- a_j=[z^j]A,\quad b_j=[z^j]A^2.
-\]
-Since \(K\le2h+1\), a return by time \(K\) uses at most one excursion longer than \(h\).
-Thus \(R_n=a_n+\sum_{i=h+1}^n b_{n-i}f_i\) for \(h<n\le K\).
-For each stated decimal \(v\), put \(x=v^{-2}\) and compute backwards
-\(y_i=x^i-\sum_{n=i+1}^K b_{n-i}y_n\) for \(K\ge i>h\).
-Direct rational substitution gives \(y_i\ge0\) and
-\[
- \sum_{i=1}^h f_i x^i+\sum_{n=h+1}^K y_n(U_n-a_n)>1 .
-\]
-The left side lower-bounds the first-return mass through \(K\), by the preceding identity. Concatenation gives the result.
-\end{proof}
-Each strict rate \(v<\rho_\F\) above yields \(r_j\ge c_v v^j\) for every positive even \(j\), by the limit in Proposition~\ref{prop:rank-rate}. Thus the additive-error transfer applies at the displayed numerical lower bases.
 
 \section{From boundary rank to circuit size}\label{sec:transfer}
 
@@ -362,7 +573,7 @@ In particular, outside characteristic two \(\rank H_a\ge 4^a/a^{O(1)}\) for larg
 \begin{proof}
 On \(2a\) sites the chain matchings of Cygan, Kratsch and Nederlof~\cite[Proposition~3.3]{ckn} give a permutation submatrix of order \(2^{a-1}\). A chain word pairs only with its bitwise complement. Their successive groups have sizes \(1,2,\ldots,2,1\). Coloring alternate groups puts every chain matching in the same bipartite graph, so this submatrix belongs to \(H_a\) too. In characteristic two it attains the full rank of the unrestricted matching matrix~\cite[Theorem~3.4]{ckn}.
 
-For the equality we may extend scalars to \(\olF\). The exterior-power modules are the irreducible hooks of Peel's theorem in odd characteristic when the characteristic does not divide the permutation order~\cite[Theorem~2]{peel-hooks}. We give a direct exterior-algebra proof of the rank formula. On the subspace \(W=\{x\in\olF^a:\sum_i x_i=0\}\) the dot product is nondegenerate, since \(a\ne0\) in the field. A permutation \(\pi\) with cycle lengths \(d_1,\ldots,d_s\) has characteristic polynomial \(\prod_i(t^{d_i}-1)\). Removing the one trivial coordinate divides by \(t-1\). Evaluation at \(t=1\) therefore gives
+For the equality we may extend scalars to \(\olF\). The exterior-power modules are the irreducible hooks of Peel's theorem in odd characteristic when the characteristic does not divide the permutation degree \(a\)~\cite[Theorem~2]{peel-hooks}. We give a direct exterior-algebra proof of the rank formula. On the subspace \(W=\{x\in\olF^a:\sum_i x_i=0\}\) the dot product is nondegenerate, since \(a\ne0\) in the field. A permutation \(\pi\) with cycle lengths \(d_1,\ldots,d_s\) has characteristic polynomial \(\prod_i(t^{d_i}-1)\). Removing the one trivial coordinate divides by \(t-1\). Evaluation at \(t=1\) therefore gives
 \begin{equation}\label{eq:trace}
  \one_{\pi\ {\rm an}\ a\text{-cycle}}
    =a^{-1}\det(I-\pi|_W)
@@ -452,11 +663,11 @@ If \(b\) endpoints are mixed, the number of stored tests is at most \((\sqrt2)^b
 
 \section{Pathwidth for undirected tours}\label{sec:quant-transfer}
 
-For even \(j>0\) let \(M_j\) index perfect matchings of \(j\) labelled sites, with entry one when their union is one cycle (count the doubled edge at \(j=2\)). On \(\mu\) shared vertices a fragment specifies the left degrees \(0,1,2\) and pairs the degree-one sites by paths. The right degrees must be complementary. By the fingerprint decomposition of Curticapean, Lindzey and Nederlof~\cite[Fact~2.2]{cln}, permuting the columns gives \(\binom \mu j2^{\mu-j}\) independent copies of \(M_j\) for each even \(j>0\). If \(\rank M_j\ge \rho^j/j^{O(1)}\), summing the even terms of the binomial expansion gives rank at least \((2+\rho)^\mu/\mu^{O(1)}\). Curticapean, Lindzey and Nederlof prove this with \(\rho=4\) in characteristic zero~\cite{cln}. In characteristic two the rank is \(2^{j/2-1}\)~\cite{ckn}. Every odd characteristic has at least the bipartite submatrix \(H_{j/2}\) from Lemma~\ref{lem:rank}, giving the lower estimate \(r_j\ge 2^j/j^{O(1)}\). Section~\ref{sec:modular} gives the exact growth in characteristic three.
+For even \(j>0\) let \(M_j\) index perfect matchings of \(j\) labelled sites, with entry one when their union is one cycle (count the doubled edge at \(j=2\)). On \(\mu\) shared vertices a fragment specifies the left degrees \(0,1,2\) and pairs the degree-one sites by paths. The right degrees must be complementary. By the fingerprint decomposition of Curticapean, Lindzey and Nederlof~\cite[Fact~2.2]{cln}, permuting the columns gives \(\binom \mu j2^{\mu-j}\) independent copies of \(M_j\) for each even \(j>0\). If \(\rank M_j\ge \rho^j/j^{O(1)}\), summing the even terms of the binomial expansion gives rank at least \((2+\rho)^\mu/\mu^{O(1)}\). Curticapean, Lindzey and Nederlof prove this with \(\rho=4\) in characteristic zero~\cite{cln}. In characteristic two the rank is \(2^{j/2-1}\)~\cite{ckn}. Section~\ref{sec:modular} gives the exact growth in characteristic three.
 
 Curticapean, Lindzey and Nederlof realize and propagate prescribed fingerprints in their counting reduction~\cite[Lemmas~5.2 and~5.5]{cln}. Our graph realizes the selected compatibility minor directly, using one shared vertex per site. For each side prescribe the paths of its matching and insert all degree-two sites on the first path. Break one connection of the first left path at two private ends as in the directed construction. Give each site two private ports on each side. A selected incident path edge uses its own port. Join all unused ports on that side in fixed order into a private path with its own two ends. Retain the possible edge from each port to its shared site. An unused port has both incidences filled by the private path, and a used one must take its edge to the shared site.
 
-For each possible private connection choose a fixed direction for its three-vertex guard, and compute its control bit in the verifier from Section~\ref{sec:tours}. Replace each verifier or guard vertex \(v\) by the undirected path \(v_{\rm in},v_{\rm mid},v_{\rm out}\). Attach every former directed incidence to its indicated port. Leave route vertices and route ends unsplit. The middle vertex forces traversal between the two ports of each split vertex. The selected incidences there give one former incoming and one former outgoing arc, and a directed two-cycle confined to split vertices would form a separate component. Thus the same clause and guard rules apply to the selected incidences. An active guard supplies one undirected connection to its route and an inactive guard occupies its prescribed gap in the verifier. Either traversal direction of a route gives the same selected edge set. Join the broken main paths, verifier paths and private unused-port paths in fixed cyclic order by their ends. A consistent choice yields exactly one spanning cycle edge set if the two matchings on each block close one cycle, and zero otherwise. Private vertices on the candidate connections also distinguish two sides prescribing the same pair. Index the rows and columns of a nonsingular minor as in the directed block. At fixed \(\mu\) the same layout satisfies Lemma~\ref{lem:transfer}, giving the pathwidth base \(2+\rho_\F\). The known path sweeps give the matching upper bases in characteristics zero and two~\cite{bckn,ckn}. Combining the same construction with Proposition~\ref{prop:mod3} gives the characteristic-three lower bound. This proves the undirected rows of Theorem~\ref{thm:path-bases}.
+For each possible private connection choose a fixed direction for its three-vertex guard, and compute its control bit in the verifier from Section~\ref{sec:tours}. Replace each verifier or guard vertex \(v\) by the undirected path \(v_{\rm in},v_{\rm mid},v_{\rm out}\). Attach every former directed incidence to its indicated port. Leave route vertices and route ends unsplit. The middle vertex forces traversal between the two ports of each split vertex. The selected incidences there give one former incoming and one former outgoing arc, and a directed two-cycle confined to split vertices would form a separate component. Thus the same clause and guard rules apply to the selected incidences. An active guard supplies one undirected connection to its route and an inactive guard occupies its prescribed gap in the verifier. Either traversal direction of a route gives the same selected edge set. Join the broken main paths, verifier paths and private unused-port paths in fixed cyclic order by their ends. A consistent choice yields exactly one spanning cycle edge set if the two matchings on each block close one cycle, and zero otherwise. Private vertices on the candidate connections also distinguish two sides prescribing the same pair. Index the rows and columns of a nonsingular minor as in the directed block. At fixed \(\mu\) the same layout satisfies Lemma~\ref{lem:transfer}, giving the pathwidth base \(2+\rho_\F\). The known path sweeps give the matching upper bases in characteristics zero and two~\cite{bckn,ckn}. Combining the same construction with Proposition~\ref{prop:mod3} and Theorem~\ref{thm:wall-rate} gives the remaining prime-characteristic lower bounds. The signed strand sweep in Section~\ref{sec:modular} has the matching upper base at every prime \(\ell\ge5\). This proves the undirected rows of Theorem~\ref{thm:path-bases}.
 
 \section{Hamiltonian cycles across an edge cut}\label{sec:layouts}
 
@@ -490,7 +701,7 @@ For the smaller modular bases, an edge cut stores one inactive state per unused 
 
 In characteristic two, the chain tests and adjacent swaps of Section~\ref{sec:tours} perform each such change with polynomial work per entry. On \(j\) open ends they use \(O((\sqrt2)^j)\) entries including the external ends. Summing over their positions gives the upper base \(1+\sqrt2\) for undirected or fixed-direction crossings, and \(1+2\sqrt2\) when each used edge can have either orientation. Bojikian, Chekan and Kratsch obtain the same undirected edge base for randomized Hamiltonicity decision and a conditional lower bound for that decision problem~\cite{bck-cutwidth}. Here the updates compute the full edge-weight polynomial over a field of characteristic two.
 
-In characteristic three, use the form, three retained types and tensor-tree update of Proposition~\ref{prop:mod3}. On \(j\) open strands and a bounded number of external ends the retained space has dimension \(O(\rho_\F^j)\). Unused edges fix the unit type. The two affected leaves can be placed at the end of the common order using adjacent swaps, each an equivariant map on two leaves. Only their ancestors in the balanced tree change labels, at polynomial cost per coordinate as in that proposition. Joining, transferring or creating the selected pair has the same cost. Summing over subsets now gives \(\|G\|^{O(1)}(1+\rho_\F)^k\). The signed even and odd strand calculation of Section~\ref{sec:modular} works on the same edge cuts for every fixed prime \(\ell\ge5\). A used edge carries two even trivial types and the odd natural module. Its retained dimension grows at most as \(u_\ell^j\) on \(j\) sites, with \(u_\ell=2+2\cos(\pi/\ell)\). Thus \(1+u_\ell\) is an upper cutwidth base and \(2+u_\ell\) is an upper pathwidth base. Pinning the distinguished strand to an even color gives a factorization of \(M_j\) through the same retained space, so \(\rho_{\mathbb F_\ell}\le u_\ell<4\). A dimension bound for a new field also needs a way to implement its local updates in few scalar gates. This completes the upper bounds of Theorem~\ref{thm:layouts}.
+In characteristic three, use the form, three retained types and tensor-tree update of Proposition~\ref{prop:mod3}. On \(j\) open strands and a bounded number of external ends the retained space has dimension \(O(\rho_\F^j)\). Unused edges fix the unit type. The two affected leaves can be placed at the end of the common order using adjacent swaps, each an equivariant map on two leaves. Only their ancestors in the balanced tree change labels, at polynomial cost per coordinate as in that proposition. Joining, transferring or creating the selected pair has the same cost. Summing over subsets now gives \(\|G\|^{O(1)}(1+\rho_\F)^k\). The signed even and odd strand calculation of Section~\ref{sec:modular} works on the same edge cuts for every fixed prime \(\ell\ge5\). A used edge carries two even trivial types and the odd natural module. Its retained dimension grows at most as \(u_\ell^j\) on \(j\) sites, with \(u_\ell=2+2\cos(\pi/\ell)\). Thus \(1+u_\ell\) is an upper cutwidth base and \(2+u_\ell\) is an upper pathwidth base. Pinning the distinguished strand to an even color gives a factorization of \(M_j\) through the same retained space, so \(\rho_{\mathbb F_\ell}\le u_\ell<4\). Theorem~\ref{thm:wall-rate} gives equality. The finite fusion trees in Section~\ref{sec:modular} implement the local maps in polynomially many scalar gates per retained coordinate. This completes the upper bounds of Theorem~\ref{thm:layouts}.
 
 \section{Transporting fingerprints at bounded bandwidth}\label{sec:bandwidth}
 
@@ -538,7 +749,13 @@ Again \(b=\Omega(D)\), and \(t=O(E(b))\). At each sharp base the pathwidth upper
 
 \section{Linear sweeps and scalar updates}\label{sec:frontiers}
 
-A coefficient matrix at a cut has rows indexed by monomials in the past input variables and columns by monomials in the future variables. If all dependence across the cut passes through \(d\) scalar entries and the output is linear in them, the matrix is a sum of \(d\) rank-one matrices. This gives a direct lower bound for the number of stored entries.
+A sweep processes the edge variables in order. At a cut it has seen a set \(X\) of variables, and the remaining variables form a set \(Y\). For a tour, the processed edges can already form several paths. Suppose their four endpoints on the boundary are \(a,b,c,d\), paired as \(ab,cd\). Future paths pairing \(ac,bd\) close a single cycle, while paths pairing \(ab,cd\) close two. Even when the degrees agree at all four vertices, the algorithm needs information about how the endpoints are paired. The sweeps in Sections~\ref{sec:tours}--\ref{sec:cut-upper} keep weighted sums of partial configurations and update them linearly as edges are processed. Counting the scalar operations of these updates gives upper bounds for unrestricted circuits.
+
+For a lower bound on the memory of a linear sweep, write \(P_1(X),\ldots,P_w(X)\) for the entries carried across the cut. For each fixed continuation, the remaining updates act linearly on those entries, so the final polynomial has the form
+\[
+        f(X,Y)=\sum_{i=1}^w P_i(X)Q_i(Y).
+\]
+The matrix of its coefficients, with rows indexed by past monomials and columns by future monomials, therefore has rank at most \(w\). On graphs realizing the boundary pairings, the compatibility matrix gives a lower bound on the number of entries required at this cut.
 
 Join every vertex of a \(k\)-clique to every vertex of a disjoint \(k\)-vertex path. Keeping the clique live permits its edges to be processed first. The resulting bags and the clique of size \(k+2\) give \(p=k+1\). For directed tours use both arc orientations. Every prescribed fingerprint with an open path is realizable on the clique, by inserting all degree-two sites in the first path. On the other side subdivide each connection except the last with one private path vertex, and subdivide the last with the entire remaining consecutive suffix. There are at most \(k-1\) connections. Selected monomials determine their fingerprints, so the coefficient matrix contains the compatibility blocks of Section~\ref{sec:quant-transfer}.
 
@@ -555,67 +772,54 @@ Keep the odd tensor in a balanced binary coupling tree on the slots~\cite{singh-
                   O\bigl(\|G\|6^p\log(p+2)/(p+1)^2\bigr).
 \]
 
-A bipartite past or future gives an additional saving for either tour sweep. The selected degrees \(d_v=0,1,2\) obey a prescribed signed sum \(\sum_B s_v d_v\), since private vertices have selected degree two. Use \(2-d_v\) on the future side. Open sites have \(d_v=1\), and on the neutral set \(U\) each \(d_v-1\) is a sign. For fixed \(U\), one balance retains at most a central-binomial fraction \(O(1/\sqrt{|U|+1})\) of its choices. With two bicolorings agreeing on \(A\) the fraction is \(O(1/\sqrt{(|U\cap A|+1)(|U\setminus A|+1)})\). Relative to the weights above, each site is neutral independently with probability \(1/3\). Binomial concentration gives an additional factor \(O(1/\sqrt{p+1})\) in the one-side gate bounds, or \(O_\delta(1/(p+1))\) if the agreement and disagreement groups have size at least \(\delta k\) at every large cut. Conditioning on the root states costs only a constant. The projections are valid on each contributing degree pattern, including configurations that cancel at the end. The undirected basis rotations preserve each ordinary slot's degree. Thus on every bipartite host the directed bound is \(O(\|G\|6^p/(p+1)^{3/2})\) and the undirected bound is \(O(\|G\|6^p\log(p+2)/(p+1)^{5/2})\) in characteristic zero.
+For a fixed prime \(\ell\ge5\), the same charge constraint and the finite
+strand types from Section~\ref{sec:modular} give the undirected scalar bound
+\[
+ O_\ell\!\left(\|G\|\log(p+2)
+       (4+2\cos(\pi/\ell))^p/\sqrt{p+1}\right).
+\]
+To see this, project the strand at a fixed root onto the positive-charge
+even line at its first selected incidence, its transition from degree zero
+to degree one. The root cycle now has supertrace one in either traversal
+direction, and every other cycle has superdimension zero. This projection
+preserves the torus and \(\mathrm{SL}_2\) actions. With \(A\) the path
+adjacency on \(0,\ldots,\ell-2\), the number of coordinates at \(k\)
+slots with trivial total type and total charge zero is
+\[
+ [z^0]\left(\big((2+z+z^{-1})I+A\big)^k\right)_{00}
+ =\sum_{j=0}^k\binom{k}{j}2^{k-j}U_j .
+\]
+Here \(U_j\) is the strip return count of Proposition~\ref{prop:tour-strip};
+it vanishes for odd \(j\). The walk formula and Theorem~\ref{thm:wall-rate}
+give \(U_j=O_\ell(u_\ell^j/\sqrt{j+1})\). Binomial concentration gives
+the stated storage bound. An internal tree label consists of the charge,
+determined by its children, and a type and copy index from the fixed
+fusion rules. A single rotation or branch exchange therefore costs
+\(O_\ell(1)\) per coordinate, including the sign of any exchange of odd
+types. Expose the two leaves at their lowest common ancestor, make them
+siblings, apply the local map and restore the tree in \(O(\log(p+2))\)
+rotations and exchanges. Fixing register positions for the vertex intervals
+gives \(O(\|G\|)\) edge and vertex events. The finite spin matrices descend
+to the base field at bounded cost as in Section~\ref{sec:modular}.
+
+In characteristic zero, a bipartite past or future gives an additional saving for either tour sweep. The selected degrees \(d_v=0,1,2\) obey a prescribed signed sum \(\sum_B s_v d_v\), since private vertices have selected degree two. Use \(2-d_v\) on the future side. Open sites have \(d_v=1\), and on the neutral set \(U\) each \(d_v-1\) is a sign. For fixed \(U\), one balance retains at most a central-binomial fraction \(O(1/\sqrt{|U|+1})\) of its choices. With two bicolorings agreeing on \(A\) the fraction is \(O(1/\sqrt{(|U\cap A|+1)(|U\setminus A|+1)})\). With the six-state binomial weights, each site is neutral independently with probability \(1/3\). Binomial concentration gives an additional factor \(O(1/\sqrt{p+1})\) in the one-side gate bounds, or \(O_\delta(1/(p+1))\) if the agreement and disagreement groups have size at least \(\delta k\) at every large cut. Conditioning on the root states costs only a constant. The projections are valid on each contributing degree pattern, including configurations that cancel at the end. The undirected basis rotations preserve each ordinary slot's degree. Thus on every bipartite host the directed bound is \(O(\|G\|6^p/(p+1)^{3/2})\) and the undirected bound is \(O(\|G\|6^p\log(p+2)/(p+1)^{5/2})\) in characteristic zero.
 
 \paragraph{Savings on small hosts.} Let \(g\ge0\). For either tour polynomial, subset dynamic programming for paths from a fixed root costs \(2^n\operatorname{poly}(n)\) gates. For undirected cycles, prescribe the smaller of the two root neighbors as the first and the larger as the last and sum over neighbor pairs. This counts each cycle once in every characteristic. Hence \(n\le p\log_2 b-g\) suffices at any of the stated tour bases \(b\).
-
-\subsection{Sums of independently ordered sweeps and binary contractions}\label{sec:orders}
-
-The preceding fixed-cut examples allow a program to choose a better variable order. The following construction permits each summand to choose its own order, or even its own binary tree on the input variables. A tensor on one such tree has \emph{width} \(w\) if its coefficient matrix at every tree-edge cut has rank at most \(w\). Binary contractions with bond dimensions at most \(w\) have this property. A read-once linear sweep of width \(w\) gives the property on the caterpillar for its order, taking the coefficient of degree zero or one at a variable leaf. The linear case is a sum of read-once oblivious algebraic branching programs with independently chosen orders. Ramya and Rao~\cite[Theorem~1]{ramya-rao-roabps} give lower bounds for sums of such programs. Chatterjee, Kush, Saraf and Shpilka~\cite[Theorems~1.6 and~1.6$'$ and Section~1.4]{ckss-roabps} prove exponential total-width lower bounds in the set-multilinear setting and describe their encoding as read-once oblivious programs. Here the bounds are functions of graph pathwidth and also cover binary variable trees.
-
-\begin{theorem}\label{thm:orders}
-For each row of Theorem~\ref{thm:path-bases}, each sufficiently large even \(k\), and \(h\ge1\), there is a graph of pathwidth \(p=k+O(1)\) and size \(\operatorname{poly}(k,h)\) such that any sum of \(h\) tensors with independently chosen binary variable trees must have
-\[
-                       \sum_{i=1}^h w_i\ge 2^L/k^{O(1)} .
-\]
-For each fixed \(C\) and \(h=2^{o(\sqrt k)}\), this excludes total width \(\|G\|^C2^{L-\sqrt p}\) on all such graphs.
-\end{theorem}
-
-\paragraph{The graphs used in the rank test.}
-On \(k\) shared sites make \(M\) copies of a graph fragment, each with \(O(k^2)\) private vertices and its own marked variables. We require two simultaneous operations. Two active fragments give a matrix of rank \(R\ge 2^L/k^{O(1)}\) on their respective sets of marks. Every other fragment can independently give a factor of rank two on any two of its marked variables. It can also be set to a nonzero scalar. The following construction realizes both operations for tours.
-
-For tours split one distinguished site into \(s,t\). A fixed chain from \(t\) to \(s\) passes through all fragment verifiers. In an active fragment there is a selectable route for every pair of ordinary sites and the two new ends, in both ordered directions in the directed case. A selected route is tagged once. We give its physical implementation so that the same tags also work when the fragment is neutral. For candidate \(u,v\) use bidirected private triples \(d,w,x\), \(y,h',e\), and \(a,b,c\), marking \(w\to d\). In active mode use the links
-\[
-             x\to c,\quad a\to y,\quad y\to x,\quad u\to a,\quad c\to v .
-\]
-A traversal \(d\) to \(e\) uses the middle triple from \(c\) to \(a\). A traversal \(e\) to \(d\) takes \(y\to x\), uses the marked arc and forces the route \(u,a,b,c,v\). The middle vertices of the triples require distinct neighbors in a spanning tour. Private connectors between consecutive candidates give each bit either traversal direction. In neutral mode remove the exterior arcs and \(y\to x\), and retain both directions on \(x,c\) and \(a,y\). Connect the resulting bidirected nine-vertex paths end to end through the same connectors. The fragment's entrance can enter either outer end and either end can lead to its exit. It now has just two spanning traversals, of total weight \(1+\prod z_i\). Start with the union of these two possible edge sets, so selecting a mode deletes only unmarked arcs.
-
-For undirected tours split each private vertex into its forced in--middle--out path as in Section~\ref{sec:quant-transfer}. A selected route can then be traversed in either direction. The two neutral traversals have different selected marked edges. Use two active fragments and keep all other fragments neutral. Choosing the tags on each active fragment prescribes all the selected paths. Realize any fingerprint with the distinguished site mixed by inserting degree-two sites in its first path. Replace its distinguished occurrence on one side by \(s\) and on the other by \(t\), with \(s\) the path start in the directed case. Contracting the fixed verifier chain restores that site. The two selected monomials give one spanning cycle precisely for compatible fingerprints, and distinct fingerprints have different monomials. Requiring one distinguished open site retains at least a \(1/k\) fraction of every nonempty compatible-degree family (at least \(a/k\) with \(a\) mixed sites of prescribed direction). Thus \(R\ge 2^L/k^{O(1)}\) by the ranks already proved. Neutral fragments supply independent factors at the same time. There are only constantly many extra live ends, and one active fragment contains a clique minor on the ordinary sites. This proves \(p=k+O(1)\) for the tour hosts as well.
-
-These fragments have the two properties used in the independent-fragments lemma of \href{sharp-pathwidth-bases.pdf}{\emph{Sharp Width Bounds for Counting Polynomials}}, in the appendix on independently ordered sweeps. That argument selects one cut per tree, keeps two active fragments unsplit on opposite sides, and uses the neutral fragments to obtain \(\sum_i w_i\ge2^{\lfloor\log_2 R\rfloor}\). Applying it here proves Theorem~\ref{thm:orders}.
-
-\section{Four matching indices in Euclidean space}
-At two sites \(x,y\) the Euclidean tensor price~\cite{euclid} of \(M_j\) is \(\|x-y\|\log_2 r_j\), since local linear maps convert the matrix to an equality wire of dimension \(r_j\) and back. The substitution in Section~\ref{sec:rank-rate} also lets us retain the row and column of each block as separate indices. Two blocks of size \(b\) then give two independent \(q\)-dimensional wires, \(q=r_b\), inside the restricted matrix on \(2b-2\) vertices.
-
-Place these two wires on the diagonals of a unit square. To express \(t\) copies, let each summand start from \(a\) copies of the two horizontal wires and \(t-a\) copies of the two vertical wires, all of dimension \(q\), with its own choice of \(a\) and arbitrary local linear maps. The target costs \(2\sqrt2\,t\log_2 q\), each supply costs \(2t\log_2 q\), and the square has normalized mean width two. The sum inequality gives \(L\ge q^{(\sqrt2-1)t}\) summands even with cancellation. This bounds the cost of this four-site implementation. A stronger rank bound would require converting an arbitrary two-site rank factorization into a sufficiently cheap four-site implementation.
 
 \appendix
 \section{Reproducing the modular ranks}\label{app:ranks}
 
-Fix \(s\) disjoint pairs of ordinary sites. Their flips commute with the compatibility matrix. In odd characteristic the simultaneous eigenspaces with signs \(+1,-1\) form a direct sum. Characters with the same number \(w\) of negative signs give equivalent blocks. Among the negative and positive pairs separately, group successive pairs in twos and exchange the pairs within each group. These commuting exchanges preserve the chosen flip eigenspace. Write \(a=\lfloor w/2\rfloor\), \(b=\lfloor(s-w)/2\rfloor\). For \(i\) negative exchange signs among the first \(a\) and \(j\) among the other \(b\), the representative block has multiplicity
-\(\binom{s}{w}\binom ai\binom bj\). The two stages account for the entire space.
+The integer walk formula in Proposition~\ref{prop:tour-strip} can be checked against elimination on the matching matrix itself. In characteristic five, elimination gives \(r_{12}=9{,}890\), also reported by Curticapean, Lindzey and Nederlof~\cite[Lemma~3.1]{cln}, and \(r_{18}=16{,}045{,}535\). Both agree with the formula. The supplied elimination code uses the commuting flips of disjoint pairs to split the matrix into smaller blocks.
 
-On the group generated by these flips and exchanges, their assigned signs define a character because exchanged pairs have equal flip signs. On four-hole labels a permutation also acts by the sign of reordering the holes. Enumerate the orbits. An orbit supplies one character vector (the signed orbit sum) precisely when its stabilizer action agrees with the prescribed character. For two such orbits evaluate the compatibility of a fixed row representative against every input-orbit element, multiplying by its transport sign, and sum. Multiplication by the row-orbit size gives the symmetric pairing in the orbit-sum basis. Each orbit size is a power of two, invertible in the fields used here. Reduce modulo the prime, eliminate, and sum the ranks with their multiplicities. Weighted block dimensions must sum to the full number of labels.
+An independent check uses \href{https://github.com/joelgibson/lievis/blob/83cbcf865c6d1a7b8f090850ed7cf1a1c8b47737/site/src/affine_weyl/pcans/out-type.C~2.I.12.char.5.json}{Joel Gibson's characteristic-five antispherical data for affine type \(C_2\)}. Triangular decomposition of the tensor characters using those data agrees with the wall formula in all seventy tensor degrees covered by the table. Save the linked data as \texttt{c2-five-data.json} for the last command below.
 
-For the four-hole target there are \(\binom{16}{4}11!!=18\,918\,900\) labels and 55 representative blocks. For \(M_{18}\) there are \(17!!=34\,459\,425\) labels and 70 blocks. Their total rank contributions modulo five, grouped by \(w\), are
-\[
-\begin{array}{r|r|r}
-w&\text{four holes on 16 sites}& M_{18}\\\hline
-0&24388&79349\\1&199136&522333\\2&632408&1671084\\
-3&1102416&3226692\\4&1193710&4095882\\5&827848&3496500\\
-6&362572&2015496\\7&91960&753804\\8&10486&167454\\9&{}&16941\\\hline
-\text{sum}&4444924&16045535
-\end{array}
-\]
-The last ordinary contribution is recovered by subtraction from the completed rank total. Reference runs give \(r_{12}=9890\) in characteristic five, in agreement with Curticapean, Lindzey and Nederlof~\cite[Lemma~3.1]{cln}, and four-hole rank \(2355\) on ten sites.
-
-The following commands run the two large eliminations and check the rate inequalities from the accompanying source directory. The elimination uses Linux, a C++17 compiler and OpenMP.
+From the accompanying source directory, run the strip, wall and independent character checks with
 \begin{verbatim}
-python3 hamiltonian-ranks.pyz
-python3 check_workstation_returns.py
-python3 check_first_returns_matching_rank.py
+python3 check_matching_strip_walks.py
+python3 check_singular_wall_matching_ranks.py
+python3 check_five_antispherical_characters.py c2-five-data.json
 \end{verbatim}
-For the smaller orders compile \texttt{matching\_rank\_pair\_swaps.cpp} with C++17. With argument \(s\) it computes the ordinary rank on \(2s\) sites. Adding the argument \texttt{holes} selects the four-hole calculation on that many ordinary sites.
+For direct elimination at twelve sites, compile \texttt{matching\_rank\_pair\_swaps.cpp} with C++17 and run it with argument \texttt{6}. The larger archived elimination is available as \texttt{hamiltonian-ranks.pyz}.
 
 \bibliographystyle{../linkedtitles}
 {\small
