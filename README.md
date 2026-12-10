@@ -61,6 +61,6 @@ In this follow-up to Brand, Curticapean, Li and Pratt, the arithmetic base of a 
 
 ## Holant classifications
 
-### Arithmetic circuit dichotomies for Holant* with formal unaries
+### A dichotomy for complex Holant* with arbitrary domain size
 
-In the Holant* tradition of Cai, Lu and Xia, unary signatures are freely available. Giving each unary occurrence its own variables turns the value of a wiring into a polynomial. For every fixed finite set of ordered complex signatures on two or three states, either all wirings admit linear-size arithmetic circuits or the independent-entry permanent reduces to their evaluation with polynomial arithmetic overhead. On four states the same dichotomy holds for complex signatures of arity at most three and for real signatures of arbitrary arity. The general complex four-state case at higher arity remains open. [Paper](holant/holant-returned-spaces.pdf)
+For every fixed finite domain and finite family of ordered complex signatures with independent formal unaries, either every wiring has a linear-size arithmetic circuit or the independent-entry permanent reduces to the language with polynomial arithmetic overhead. The criterion uses a reusable two-state interface. The proof covers composite domains and private unary inputs, and the appendix develops the representation theory used to find the interface. Effective recognition remains open. [Paper](holant/holant-returned-spaces.pdf)

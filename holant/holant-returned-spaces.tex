@@ -1,59 +1,240 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor,hyperref,tikz}
-\usetikzlibrary{arrows.meta}
-\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
-\newtheorem{theorem}{Theorem}[section]
+\usepackage[top=1.35in,bottom=1in,hmargin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{inklink}{RGB}{27,72,108}
+\usepackage[colorlinks=true,allcolors=inklink,bookmarksnumbered=true]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={A dichotomy for complex Holant* with arbitrary domain size},
+ pdfsubject={Arithmetic circuit classification for formal-unary Holant}}
+\newtheoremstyle{result}{8pt plus 2pt minus 1pt}{5pt plus 1pt}{\normalfont}{}{\bfseries}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{definition}{Definition}
+\providecommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\title{A dichotomy for complex \(\mathrm{Holant}^*\) with arbitrary domain size}
+\author{}
+\date{}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\C}{\mathbb C}
 \newcommand{\im}{\operatorname{im}}
 \newcommand{\rk}{\operatorname{rank}}
 \newcommand{\Span}{\operatorname{span}}
-\title{Arithmetic Circuit Dichotomies for $\mathrm{Holant}^*$ with Formal Unaries\\[4pt]
-\large Two and Three States at Arbitrary Arity, and Four-State Ternaries}
-\author{}
-\date{}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
 \input{../page-notice}
 \begin{document}
 \maketitle
-\section{Main results}
-\begin{definition}[Formal-unary Holant]
-Fix a finite set of ordered tensors on $\mathbb C^q$. A wiring contracts pairs of slots using $x^\top y$ and attaches a fresh vector of indeterminates to each formal unary leaf. Its size $N$ counts vertices and ports. We call the language linear if every wiring has an arithmetic circuit of size $O(N)$ over $\mathbb C$, and permanent-hard if the independent-entry permanent admits a polynomial-cost arithmetic oracle reduction to its wirings.
+A wiring contracts paired tensor slots by \(x^\top y\) and supplies a separate coordinate vector at each formal unary occurrence. All entries and specialization constants are complex. The size \(N\) counts sites and ports. A circuit may depend on the wiring. An arithmetic oracle reduction computes the independent-entry permanent with polynomially many sites, arithmetic gates and queries, allowing arithmetic substitutions into the unary inputs of each queried wiring. Both size statements use nonuniform arithmetic circuits over \(\mathbb C\).
+
+\section{Main theorems}\label{theorems}
+
+Write \(P_W\) for the polynomial of a wiring \(W\) with independent formal unaries, and \(L(P_W)\) for its minimum arithmetic circuit size. A language \(\mathcal F\) is \emph{linear} if \(L(P_W)\le C_{\mathcal F}(1+|W|)\) for every \(W\) over \(\mathcal F\). It is \emph{permanent-hard} if the independent-entry permanent admits a polynomial-size arithmetic oracle reduction to these polynomials.
+
+\begin{theorem}[Finite-domain dichotomy]\label{result:1}
+For every \(q\ge1\), every finite family \(\mathcal F\) of ordered complex signatures of fixed arities on \([q]\) is linear or permanent-hard.
+\end{theorem}
+
+\begin{definition}[Typed menu and local bound]
+Joinable types carry an involution \(a\mapsto\bar a\) and perfect pairings \(B_a:V_a\times V_{\bar a}\to\mathbb C\) satisfying \(B_{\bar a}(y,x)=B_a(x,y)\). Each free end admits arbitrary caps. Private slots accept independent vector inputs at their own table. Let \(p(W)\) count unfixed vector inputs, including free ends. A menu has \emph{local bound \(A\)} if every table with all but \(t\) arguments specialized has circuit size at most \(A(1+t)\).
 \end{definition}
-The wire contraction and the use of dual changes of basis come from Valiant's holographic algorithms~\cite{hol-val}; Al-Bashabsheh and Mao give the transformation law for networks with boundary~\cite{hol-am}. In numerical $\mathrm{Holant}^*$ all unary signatures are freely available. Here each unary occurrence carries its own indeterminates, and the object whose arithmetic circuit size we study is the resulting polynomial.
 
-\begin{theorem}[Classification by domain size]\label{thm:opening}
-Each of the following classes has the structural alternative of linear circuits or permanent-hardness.
-\begin{enumerate}
-\item Finite complex two-state and three-state languages of arbitrary arity.
-\item Finite complex four-state languages of arity at most three, including arbitrary mixtures of concise and deficient ternaries.
-\item Finite real four-state languages of arbitrary arity, with circuits over $\mathbb C$.
-\end{enumerate}
+\begin{theorem}[Uniform typed contraction]\label{result:2}
+For \(1\le d\le D\) and \(A\ge0\), there exists \(C=C(d,A,D)\) such that every finite typed menu with joinable dimensions at most \(d\), argument dimensions at most \(D\), and local bound \(A\) is permanent-hard or satisfies
+\[
+             L(P_W)\le C(1+p(W))\qquad\text{for every wiring }W .
+\]
 \end{theorem}
-\paragraph{Relation to Holant dichotomies.}
-Cai, Lu and Xia classified numerical Boolean $\mathrm{Holant}^*$ for complex signatures, including asymmetric signatures~\cite{hol-clx}. They also classified a single complex symmetric ternary signature on domain three~\cite{hol-clx3}. Cai and Ihm obtained the domain-three dichotomy for sets of complex symmetric signatures~\cite{hol-ci}. On domain four, Liu, Fan and Cai identified tractable families and settled the Boolean-valued symmetric ternary case~\cite{hol-lfc}; Li proved the dichotomy for one real algebraic symmetric ternary signature~\cite{hol-li}. These results classify the complexity of exact numerical evaluation. Theorem~\ref{thm:opening} concerns circuits in independent unary coordinates and uses an arithmetic reduction from the independent-entry permanent as its hardness conclusion.
 
-The first assertion follows from Theorem~\ref{thm:holtypedsynthesis} with one self-mated type. Theorem~\ref{thm:holallternary} proves the second and extends it to higher arities under a condition on the full ports. Section~\ref{sec:unifsplit} proves the real case. The alternatives concern circuit size and arithmetic reductions. Some branches quantify over unbounded families of finite menus.
+\begin{definition}[Returned-bit witness] A returned-bit witness consists of a reusable two-dimensional interface, all projective linear maps on it, an invertible form joining two outputs, and one ternary whose three one-slot flattenings have rank two on this interface. These data may occur in a finite menu reached by the reductions below. Each reduction simulates arbitrary wirings of its menu at polynomial arithmetic cost with independent unary arguments.
+\end{definition}
 
-The proof asks whether a space produced at the end of one path can be paired invertibly with another copy of itself. If three arms of a branching tensor survive on the same returned space of dimension two or three, they suffice to encode the permanent. When the path action preserves smaller spaces, contraction passes to sectors or a quotient. At four states the additional possibility is a full port that separates into two bit indices.
-\begin{theorem}[Two classifications in arbitrary fixed dimension]
-A full copied alphabet with arbitrary companion tables is permanent-hard if a chain has a nonsingular two-by-two submatrix with at least three nonzero entries. Otherwise the language is linear. For $q\ge3$, a finite language of tensors with orthogonally invariant lines and arbitrary fixed binaries is linear when each invariant tensor is zero or a scalar product of disjoint pairings. Any exception among the invariant tensors yields a permanent reduction.
-\end{theorem}
-The copied-alphabet proof is in Section~\ref{sec:unifcopy} and the invariant-tensor proof in Section~\ref{sec:uniforth}. Section~\ref{sec:unifalgebra} treats direct sums of matrix algebras with arbitrary companions. Section~\ref{sec:unifhost} gives the corresponding criterion for switchable address paths with fixed endpoints.
+The presence of this witness gives the permanent reduction. In its absence the proof gives the linear bound. The criterion quantifies over finite constructions of unbounded size. A stopping rule for the easy case and an unconditional separation of the two circuit complexities are separate questions.
 
+Theorem~\ref{result:1} follows by taking one self-mated type, absorbing constant unary data into specializations, and using finiteness of the original menu for \(A\). The new steps in Theorem~\ref{result:2} are the factorization on a covering tree and the treatment of a product group by opening one edge. The former gives physical reductions for split wires. The latter forces a strict decrease in their dimensions.
+
+The model draws on Valiant's holographic algorithms, the Holant framework of Cai, Lu and Xia, and the open-boundary formulation of Al-Bashabsheh and Mao. Cai, Lu and Xia proved the numerical Boolean \(\mathrm{Holant}^*\) dichotomy for ordered signatures and the single symmetric ternary theorem on three states. Liu, Meng and Wang give a numerical dichotomy for finite algebraic complex Boolean Holant languages with no promise of freely available unaries~\cite{hol-lmw}. The arithmetic assertion here concerns the polynomial in independent unary coordinates~\cite{hol-val,hol-framework,hol-am,hol-clx,hol-clx3}.
+
+On three states Cai and Ihm classified sets of real symmetric signatures and then complex symmetric signatures, using geometry and group actions. On four states Li studied the groups generated by invertible slices of a real algebraic symmetric ternary, following Liu, Fan and Cai. Cai, Guo and Williams treated symmetric ternaries invariant under permutations of a domain of arbitrary size. Cai and Chen's general-domain counting CSP classification covers the related numerical setting with equality freely available~\cite{hol-ci-real,hol-ci,hol-lfc,hol-li,hol-cgw,hol-cc}.
+
+The use of bit-ternary orbits and inverse gadgets below draws on Backens's application of entanglement theory in Boolean Holant classifications and the interpolation work of Cai, Kowalczyk and Williams~\cite{hol-backens,hol-ckw}.
+
+\section{Full trees and their edge factors}\label{full-trees-and-their-edge-factors}
+
+Use the scalar multilinear polynomial of a tensor, with separate variables for each vector slot. Its nonconstant irreducible factors have disjoint slots, since their multidegrees sum to one in each slot. A \emph{full} edge has flattening rank equal to its dimension at both ends. Joining a full tensor at a free slot substitutes an injective linear map on that slot's coefficient space. Consequently extending a tree across full edges preserves all its other mode ranks and preserves the rank of every partition of its slots when each substituted bundle stays on its own side. In particular an internal edge in a tree of full edges has cut rank exactly its dimension.
+
+Fix a finite connected graph \(X\) of tables with full edges of dimension at least two. Dimension-one contractions can be evaluated at the unit basis. Other arguments are private, including ordinary cap arguments. Label the two incidences of every edge, also on a loop. A tree locally following these roles embeds in the universal covering tree of \(X\) because its simple paths project to nonbacktracking walks and lift without identifications. Fibres at different lifts of the same role always have independent variables. All constructions use finite subtrees. An isolated scalar or a zero table can be evaluated directly. We use graph immersions and their fibre products in Stallings's sense~\cite{hol-stallings}.
+
+\begin{lemma}[Stabilization at a full edge]\label{result:3}
+For each lift of \(e\) there is a finite ball whose crossing factors induce dual decompositions \(V_e\simeq\bigotimes_j V_{e,j}\) and \(V_e^*\simeq\bigotimes_j V_{e,j}^*\). Every finite tree extension induces the same labelled decomposition up to changes of basis within each \(V_{e,j}\).
+\end{lemma}
+
+\begin{proof} Write the scalar tree polynomial in irreducible factors. Cut ranks multiply on disjoint factors. Each crossing irreducible has rank at least two, as cut rank one would separate its two variable sets. Their ranks therefore multiply to \(d_e\), the dimension of \(e\). Extending a boundary slot by a full tree substitutes a multilinear vector on fresh slots. Old factors use disjoint bundles and stay nonzero. A crossing factor retains its cut rank and can only refine into more crossing factors and side-only factors. The crossing count is nondecreasing and at most \(\lfloor\log_2 d_e\rfloor\). Choose a ball attaining its maximum over all finite balls. Every finite extension of this ball lies in a bigger ball. Each old crossing factor then has exactly one crossing successor, of the same cut rank.
+
+For the assertion about spaces, express a crossing factor of rank \(b_j\) in a minimal rank factorization \(\sum_{\nu=1}^{b_j}l_{j,\nu}r_{j,\nu}\). The left and right vectors each span a \(b_j\)-space as their inputs vary. Multiplying these expressions and the side factors gives a rank factorization of size \(\prod_j b_j=d_e\). The original physical contraction is another minimal rank factorization. The two are related by a fixed invertible matrix and its inverse transpose. This identifies the physical space with the tensor product of the \(b_j\)-spaces. Under substitution the original frames remain spanning. Removing side-only content from each successor just divides its coordinate vector by a common scalar polynomial. Uniqueness of a minimal rank factorization now changes bases only within that factor. Any permutation is resolved by descent from the old crossing factor. The same choice works at every lift of \(e\) by covering symmetry.
+\end{proof}
+
+\begin{lemma}[Local tensors and tree paths]\label{result:4} In these frames, split each local table on its individual subindices and its original private slots into disjoint irreducible factors. Their graph \(H\) projects to \(X\). Each factor uses at most one subindex above any given original incidence. Every finite tree following the roles of \(H\) has its selected boundary half-edges in a single irreducible factor of its contraction, whenever it is connected and has at least two such half-edges.\end{lemma}
+
+\begin{proof} Take a finite tree \(D_0\) around a lift of a vertex \(v\) containing stabilizing balls for all incident edges. Divide the tree at \(v\) into outward branches. In the fixed frame the outgoing message of each branch is a scalar times a product of spanning vector polynomials \(b_{e,j}(y_{e,j})\). Their variable lists, including the scalar content, are disjoint. This follows by applying the rank factorizations of Lemma~\ref{result:3} to the cut at \(e\) in this very tree. Choose primitive coordinate vectors after removing the content. All variables of \(y_{e,j}\) then occur in the unique crossing irreducible labelled \(j\). Arbitrary constant changes within its frame preserve this statement. Factors wholly in this branch are precisely its scalar content, since the opposite half has full cut rank.
+
+Remove those branch scalars. The remaining polynomial is the tensor at \(v\) in subindex coordinates, evaluated independently at the \(b_{e,j}\), with its own private slots still free. Each group \(y_{e,j}\) belongs wholly to one remaining irreducible. Two different groups above the same incidence belong to different irreducibles. Substitution of each spanning vector is an injective linear map on its individual coefficient space. The rank-one flattenings separating these factors therefore descend to the original subindex table. Conversely any further disjoint factorization on the subindices would remain a factorization after substitution. Thus the local factors correspond precisely to the remaining irreducibles. In particular the same tree irreducible crosses all the incident subedges of a given local factor. Every subedge has full subindex rank at both ends, by fullness of the original edge. This proves local injectivity of \(H\to X\) on incidences.
+
+Now embed a finite tree of \(H\) into the universal cover of \(X\) using local injectivity. Enlarge its projected tree to include stable stars about all its vertices and to continue across its indicated boundary edges. In the enlarged polynomial a single irreducible crosses every indicated subedge in this connected tree, by the preceding local correspondence at successive vertices. To see the implication for the unextended tensor, insert the independent product messages just proved at all the \emph{exterior} edges of its projected tree. Inside the projection the selected local factors form a component. Each projected internal edge already uses the unique subedge at that incidence of the selected factor. Every other local factor uses disjoint exterior subindices and private slots. A disjoint factorization separating two of the selected boundary slots would survive the independent substitutions. The common irreducible just found crosses both of them, a contradiction. This argument also applies when other boundary roles are treated as private cap variables.
+\end{proof}
+
+The off-diagonal fibre product has vertices \((u,v)\) with \(u\ne v\) above the same vertex of \(X\). Its edges pair distinct subedges with the same projected edge and incidences.
+
+\begin{lemma}[Acyclicity of the off-diagonal fibre product]\label{result:5}
+The off-diagonal part of \(H\times_X H\) is a forest.
+\end{lemma}
+
+\begin{proof} Local injectivity makes the projection of a nonbacktracking walk nonbacktracking. An off-diagonal cycle would thus give two distinct lifted routes over the same bi-infinite reduced walk in \(X\). At its central edge \(e\) choose a stabilizing ball. Follow the common route until it leaves the ball through a boundary slot \(z\). Enlarge the tree along that route and across \(z\), with stable stars at all intermediate vertices. The two irreducibles at \(e\) are distinct successors of distinct factors in the original ball. By the local correspondence of Lemma~\ref{result:4} both successors cross the frontier edge at \(z\). But that entire original vector slot occurred in just one factor of the ball polynomial. Every extended factor that depends on the new branch at \(z\) and on the rest must descend from that one factor. This is impossible for the two different successors.
+\end{proof}
+
+\begin{lemma}[Lifting individual subindices]\label{result:6} Give every subedge of \(H\) its own reciprocal incidence tags. Every wiring over the resulting menu of individual factor tensors can be simulated by a wiring over the original tables, with polynomial arithmetic overhead. Its local evaluation constant is bounded in terms of \(A,D\) alone. The value of \(X\) is the value of its split graph up to the fixed scalar normalizations. Factors using only private arguments are isolated vertices of the split graph.\end{lemma}
+
+\begin{proof} For each requested factor vertex take one copy of its parent table. For each requested edge connect the two whole parent ports. These are distinct ports at each vertex by Lemma~\ref{result:4}. In the split coordinates this realizes the required subedge and connects the remaining subindices to their respective mates. At an open requested port install its vector and independent constant vectors on all the other subindices using their tensor product in the physical frame. All other unused subindices and private slots of spectator factors can be pinned independently. The selected factor occurrences now form exactly the requested diagram. In particular they have independent free and private arguments.
+
+For example, consider a six-dimensional port written as a bit times a three-dimensional index. A requested bit edge uses one whole six-dimensional contraction. Its other index runs through the two parent tensors. If these unused indices formed a closed circuit, its trace could be zero for every choice at the boundary. The following argument identifies all their components and supplies a nonzero normalization for the whole query.
+
+Every spectator vertex occurring above a selected vertex is described by their two distinct factor labels at the same parent vertex. Its internal edges map to the off-diagonal graph of Lemma~\ref{result:5}. This map is locally injective because the selected vertex uses each parent port at most once and so does the spectator. Every spectator component is therefore a tree or an isolated vertex. Successive joins of full subedges are injective on the other slots. Since all vertex factors are nonzero, the spectator tree gives a nonzero polynomial in its available pins. Product pins can make the product of these spectator values a nonzero constant. Divide by it. This simulation uses only native joins, including for self-loops and repeated edges, because the new tags remember the original roles. The fixed constants can depend on the query topology in the nonuniform arithmetic model.
+
+To evaluate one local factor with \(t\) live arguments, pin its disjoint siblings at nonzero readings in its parent. Convert each live product of subindices to a physical vector of dimension at most \(D\). Only ports with a live argument need gates. The original local bound and the product conversions cost \(O_D((A+1)(1+t))\). Finally the mutual dual changes of basis on the two ends of each edge of \(X\) cancel exactly.
+\end{proof}
+
+\section{Protected branching components}\label{protected-branching-components}
+
+Call a connected component \emph{protected} here if its ports are tagged by incidences of a fixed graph and, on every compatible finite tree of its vertex tables, any two selected boundary ports are in the same polynomial factor. Lemma~\ref{result:4} gives exactly the instances used below. On keeping only some edges, leave every omitted role as a separate private cap slot. Protection on the remaining trees persists. A path letter at a vertex retains two different roles and caps the others independently. Its matrix maps an incoming type to an outgoing type. Words use independent caps at every occurrence. Opposite orientations use the transposed pairings.
+
+\begin{lemma}[The returning space]\label{result:7} Consider a protected connected branching core of full \(d\)-edges, of minimum degree two. Suppose one loop word \(S(t)\) at a reference type spreads each nonzero input, meaning that its images as \(t\) varies span the whole reference space. Then there are a returned space \(E\) of dimension \(r\ge2\), a nondegenerate physical pairing between two \(E\) outputs, a returned ternary with three surviving pair minors, and a connected irreducible group of simulable endomorphisms of \(E\).\end{lemma}
+
+\begin{proof} The oriented edge types of such a core communicate by nonbacktracking routes. To reverse a given traversal, go around a cycle on the arrival side and return. After deleting a nonbridge the remaining connected graph has a cycle because the original core had cycle rank at least two. A bridge has a cycle on either side. Each full letter has full collective image and zero common kernel, properties that persist along routes with independent caps.
+
+Take the minimum generic rank \(r\) over all compatible words including empty words. A protected pair has a nonzero two-minor, since rank one over the other cap variables would split its two slots by polynomial factorization. Hence \(r\ge2\). Extending a minimizing word along compatible routes keeps generic rank \(r\). Obtain a minimizing loop \(B(s)=U_sD_s^\top\) at the reference type and a minimizing route to its mate, using full-column-rank frames on a dense parameter chart. For independent generic \(a,b\), both middle matrices \(D_b^\top U_a\) and \(D_a^\top U_b\) are invertible by minimality in the two orders. Positive powers of \(B(a)B(b)\) give in closure the projector \(P=i\pi\) with \(i=U_a,\ \pi=(D_b^\top U_a)^{-1}D_b^\top,\ \pi i=I_E\). Indeed their product is invertible on its image and kills a complementary kernel. Powers of an invertible matrix have the identity and the inverse in closure, by its invertible linear recurrence on every finite tensor power.
+
+The two frames serve different purposes. In coordinates \(i\) emits an observable vector, while \(\pi\) reads it back. They satisfy \(\pi i=I\) even if direct bilinear contraction of two emitted frames is singular. For instance \(u=(1,\mathrm i)^\top\) and \(w=(1,0)^\top\) satisfy \(u^\top u=0\) and \(w^\top u=1\). The matrix \(uw^\top\) is already a projector onto \(\mathbb C u\). This one-dimensional calculation illustrates why the proof also constructs a route to the mate to join two emitted outputs.
+
+For any specified finite list of compatible loops \(W\) at the reference type, \(\pi W i\) is generically invertible in its word parameters by applying minimality to \(B(b)WB(a)\) before fixing \(a,b\). The three arm routes below and the finitely many routes through designated edges in Lemma~\ref{result:10} can all be chosen in the tagged core before choosing the frames. Fix the two frames on the common determinant open. To join two \(E\) outputs use the minimizing transport \(C(s)=L_sR_s^\top\) and the reference loop \(B(t)\) in the order \(C(s)B(t)\). The pairing factors as \((U_a^\top L_s)(R_s^\top U_t)(D_t^\top U_a)\). All determinants are generically nonzero by the three compatible concatenations \(B(a)^\top C(s)\), \(C(s)B(t)\), \(B(t)B(a)\). Dual coordinates at paired types are understood.
+
+Take three full roles of a branching vertex. Extend a minimizing word from each to the reference type, with independent cap lists. Protection on this finite three-arm tree gives a nonzero two-minor for each terminal pair. Intersect the three open conditions using a separate test covector at each third port. The common \(\pi\) is injective on the three generic output frames by the same rank test on concatenation with \(B(b)\). The pair minors therefore survive on \(E\).
+
+Let \(G\) be the group of invertible maps on \(E\) whose lifts \(ig\pi\) belong to the scalar-closed word closure at the reference type. The lift condition is closed in \(\mathrm{GL}(E)\). Products lift and inverses follow from powers. With \(M(t)=\pi S(t)i\), fix \(t_0\) where \(M\) is invertible, and put \(G(t)=M(t_0)^{-1}M(t)\). The invertible parameter open maps into \(G^\circ\), since it is irreducible and passes through the identity. For every nonzero \(x,\ell\) the coefficient \(\ell G(t)x\) is not identically zero by spreading. Thus \(G^\circ\) acts irreducibly.
+
+For interpolation, freeze the wiring except for its \(m\) occurrences of a proposed matrix \(K\). With a separate placeholder at each occurrence, the wiring defines a multilinear functional \(F\) of those matrices, with polynomial coefficients in every external unary. An identity \(K^{\otimes m}=\sum_i c_i W_i^{\otimes m}\) therefore gives the entire target polynomial as \(\sum_i c_i F(W_i,\dots,W_i)\). The same coefficients work for every monomial at the boundary.
+
+To install a fixed word-closure matrix at \(m\) identical occurrences, interpolate in the span of \(W^{\otimes m}\) of dimension at most \(\binom{m+d^2-1}{d^2-1}\) at a fixed interface. A linear functional vanishing on all such powers also vanishes on the target power by polynomiality. Cumulative word spans stabilize after polynomial length since equality in two successive steps is preserved by all letter extensions. With finitely many types take the span in tagged matrix blocks, using their total dimension for the length bound. With finitely many fixed substitutions use successive interpolation. A fixed scalar on a repeated map contributes its \(m\)-th power outside the oracle. Multiplying closure elements stays in the same semigroup closure. These are polynomial bounds for each fixed witnessing menu.
+\end{proof}
+
+\begin{lemma}[A simple projective group gives the permanent]\label{result:8} In Lemma~\ref{result:7}, if the projective Lie algebra of \(G^\circ\) is simple then the permanent reduces.\end{lemma}
+
+\begin{proof} The calculation with tangent matrices and the construction of the two-plane are given in Appendix~\ref{app:group}. The native polynomial family \(G(t)\) spreads on \(E\). Its projective matrix is nonconstant in at least one cap. Varying that cap alone gives a projective line through a generic invertible point, and normalization gives a line through the identity. For a simple projective algebra the line-direction argument implies a fundamental highest weight. Namely the directions of such lines in the projective closure form a closed conjugation-invariant set. A conjugate of a nonzero traceless direction has a highest-root component since its conjugates span the simple Lie algebra. Torus degeneration gives the highest-root line \(I+t e_\theta\). Its logarithmic derivative forces \(e_\theta^2\) into the Lie algebra plus scalars, which has no weight \(2\theta\). Hence the highest weight has pairing at most one with \(\theta^\vee\) and must be fundamental.
+
+For the fundamental weight \(\omega_j\) let \(L\) be the root string through its highest vector \(v\) in direction \(-\alpha_j\). It has dimension two. A torus limit projects onto \(L\), and the root subgroup supplies all projective bit maps there. Any two independent covectors read independently on some translate of \(L\). Otherwise their ratio on \(gv\) is invariant under the highest-line stabilizer and the \(j\)-th root subgroup, which generate the group. Also no nonzero rank-at-most-four quadric vanishes on the highest-line orbit. Write it as a two-by-two determinant of linear forms. Vanishing on every \(gL\) forces the corresponding matrices on each such line to share a column or a row direction. These are two closed conditions covering an irreducible group, so one holds everywhere. Its direction is again invariant on the right under both subgroups and thus constant, contradicting nonzero determinant on the spanning representation. The same facts hold for the dual root line~\cite{hol-lm}.
+
+Use the dual quadric test on the nonzero two-minor at the third cap of a pair of the ternary. Use the independent-covector test on the other two legs successively to keep two independent image and row vectors. All three pair tests hold simultaneously on an intersection of nonempty opens. The same transversality through the physical pairing in Lemma~\ref{result:7} joins the bit invertibly to itself. This is the returned-bit witness. The two concise bit-ternary orbits give copy, directly or by the triangle on the single-mark ternary. Indeed the triangle has the four odd-parity entries equal to one, and a Hadamard change on each leg gives a weighted copy tensor~\cite{holant-dvc}.
+
+Use a copy tree for each cell bit \(b_{ij}\) with unary weight \((1,X_{ij})\). The invertible bit interaction \(1-ab\) between each pair of cells in a common row or column enforces at most one selected cell there. In each row introduce one additional bit with weight \((1,-1)\), joined by this same interaction to all its cells. Summing that bit kills an empty row and gives weight one on every occupied row. The surviving monomials are exactly \(\prod_i X_{i,\sigma(i)}\), each once.
+\end{proof}
+
+\section{Opening one edge in the product-group case}\label{opening-one-edge-in-the-product-group-case}
+
+Appendix~\ref{app:group} derives the tensor decomposition and the plane tests used in these two branches. An irreducible connected matrix group has trivial unipotent radical in its faithful representation because the radical has a nonzero fixed space invariant under the whole group. Its connected center acts by scalars. Thus the simply connected derived cover acts on \(E\) as a tensor product of its simple-factor modules \(E_1,\ldots,E_h\), of dimensions \(e_j\ge2\), ignoring factors acting trivially. There is at least one since \(r\ge2\). If \(h=1\) use Lemma~\ref{result:8}.
+
+\begin{lemma}[Factorized inputs and outputs]\label{result:9} If \(h\ge2\), there is a simulable native polynomial family of column states on \(E\) which, up to scalar content, has the form \(\bigotimes_j u_j(x_j)\). The lists \(x_j\) of cap variables are disjoint and each \(u_j\) spans \(E_j\). There is independently such a row family \(\bigotimes_j v_j(y_j)\) spanning the respective dual spaces. Along any specified compatible physical route \(W\) between reference interfaces with \(\pi W i\) generically invertible, the generic projective matrix of \(\pi W i\) is a product map up to a fixed permutation of the factors.\end{lemma}
+
+\begin{proof} Fix a nonzero product column \(x\) and use \(G(t)x\) from Lemma~\ref{result:7}. The generic values lie in the Segre variety, and they span \(E\) by spreading. Polynomial rank-one factorization over the fraction field, followed by Gauss's lemma, expresses the column as a scalar times a product of primitive polynomial columns. Multilinearity puts every whole cap slot into a single factor or the scalar. To see the polynomial step directly, divide a nonzero column of a rank-one flattening by its coordinate gcd. Its rational multipliers producing the other columns are polynomial, since the column is primitive. Iterate the flattenings. Each factor spans because the whole column spans. Apply the same proof to a fixed product row multiplied by \(G(t)\). The lift \(iG(t)x\) is native up to the one fixed closure map \(iM(t_0)^{-1}\pi\) after \(S(t)i x\). Reversing the operations gives the row lift.
+
+Every component of \(G\) normalizes \(G^\circ\) and permutes its simple Lie ideals. The unital associative algebra generated by an ideal acting on its one factor is \(\operatorname{End}(E_j)\) tensored with spectator identities, by irreducibility and Burnside's theorem. After the induced permutation, all these matrix algebras are preserved individually. Each matrix-algebra automorphism is inner, and their joint centralizer consists of scalars. This proves the product-map assertion for every component. The generic image of the irreducible route-parameter space lies in a single component.
+\end{proof}
+
+\begin{lemma}[Splitting after opening a cycle edge]\label{result:10}
+Assume \(h\ge2\). For any cycle edge of \(Y\), there are full-mode row and column probes of local bound \(O_D(A+1)\), each with one joinable leg and private controls, such that every edge of the probed graph has at least two stable crossing factors. The original contraction is a linear combination of at most \(d^2\) specializations of the probed contraction.
+\end{lemma}
+
+\begin{proof} From the reference type, take a compatible route \(L\) ending at the required column type, with an extra spreading loop at its input. Use \(L i\,G(t)x\) as the emitted column with all route caps independent. From the other marked type take a route \(R\) back to the reference with a spreading loop at its output and use the physical row \(\ell G(t')\pi R\), with a fixed nonzero product \(\ell\). Each probe spans its entire marked space. This uses full collective image and zero common kernel on a route, together with spreading by the extra \(S\) and its dual. Thus the old edge pairing tensor is a fixed linear combination of at most \(d^2\) outer products of actual values of these two probes. The choices specialize their controls to constants only after evaluating the opened wiring. With its controls free, each probe is a path with fixed binary insertions and one fixed seed. Suppressing constant subpaths gives \(O_D((A+1)(1+t))\) gates for \(t\) live arguments.
+
+Opening the cycle serves two purposes. Spanning of the probes recovers the original edge by a sum of products. Keeping their variables independent until after factorization reveals distinctions that an unrestricted cap on a whole wire can hide. For example, on a bit times a trit a pair of whole caps contracts to the irreducible polynomial \(\sum_{ij}x_{ij}y_{ij}\), while two product caps contract to \((\sum_i u_i s_i)(\sum_j v_j t_j)\). Both cut ranks remain visible even after the controls along the intervening path have been fixed.
+
+Every edge \(f\) of the opened connected graph belongs to a nonbacktracking route from the column leaf to the row leaf, including the two new leaf edges. Indeed these are its only leaves. In a tree it is a path. Otherwise the pruned 2-core is a cycle or its directed nonbacktracking edges communicate. The access paths from the leaves include every off-core edge, possibly with a common stem. Make a turn around a cycle before returning along such a stem. On a cycle make an extra circuit if necessary. In a branching 2-core route through any designated core edge before exiting to the second leaf. Lift the chosen route to a finite simple path in the universal cover. Choosing one route per \(f\) leaves only finitely many determinant tests on the returning frames in Lemma~\ref{result:7}.
+
+First leave all untraversed roles of this path as independent caps. Between its two seed families the middle matrix is \(K=\pi R W L i\), generically invertible by the minimal-word test of Lemma~\ref{result:7} for this route \(W\). Read \(K\) on independent formal product rows and columns. Lemma~\ref{result:9} and polynomial rank-one factorization write the resulting scalar as
+
+\[
+ c(z)\prod_{j=1}^h \eta_{\sigma(j)}\, A_j(z_j)\,\xi_j ,
+\]
+
+where \(z\) denotes the native route caps, the groups are disjoint, and the factor matrices are generically invertible of size \(e_j\). This polynomial identity follows by flattening on the paired end variables over the cap fraction field and extracting primitive factors as in Lemma~\ref{result:9}. Substitute the actual independent state families \(v_{\sigma(j)}(y_{\sigma(j)})\), \(u_j(x_j)\) for these formal rows and columns, including their scalar contents. For each \(j\) the resulting factor has rank at least \(e_j\) across the cut \(f\). After the intervening route controls are fixed to generic constants, the independent end families on opposite sides still span the two \(e_j\)-spaces. Since \(e_j\ge2\), each of the \(h\) disjoint variable groups contributes a crossing irreducible. This reasoning also applies at a probe's single edge, with all its private controls on the leaf side.
+
+At any other appearance of a marked port off the route, its full-mode probe supplies a spanning substitution on that boundary slot. Extending the path to a ball preserves the rank of each of the disjoint factors across \(f\) and only refines their factorization. Lemma~\ref{result:3} now splits every edge into proper smaller dimensions.
+\end{proof}
+
+The two probes may contain closure matrices. They are used as \emph{fixed templates} with independent native cap variables, and only the fixed matrices are interpolated. Thus every finite menu obtained by the forest lift from the probed graph still has a polynomial arithmetic simulation in the protected menu. No reduced wiring ever joins a private probe argument.
+
+\section{Contraction and induction}\label{contraction-and-induction}
+
+We recall three dimension-independent reductions. Their strength is the dependence on the number of live inputs even when a temporary table is a large graph. The original small-port proof gives the same reductions for mated types.
+
+\begin{lemma}[Trees, deficient edges, and reconnection]\label{result:11} Trees and single cycles of local tables with the stated scalar bound admit \(O_D((A+1)(1+t))\) gates with \(t\) live arguments. At maximum joinable dimension \(d\), retain edges having mode rank \(d\) at both ends. Every other edge can be reconnected through a tagged interface of dimension at most \(d-1\). If the resulting full components, with all cut ends temporarily private, have a uniform scalar bound, dimension-\((d-1)\) induction applies to their reconnection.\end{lemma}
+
+\begin{proof} Compute constant branches once and suppress fixed bivalent runs as single matrices. At each remaining tree vertex compute the outgoing coordinates with the same child circuits. The sum of the remaining valences, charging live arguments as leaves, is \(O(1+t)\). Open one edge and sum at most \(D\) basis pins for a single cycle. Only components with live inputs require multiplication gates.
+
+At a deficient edge choose an owner with output frame \(U\) of column rank less than \(d\). Use its coordinates at the owner and insert \(U\) through the pairing at the mate. Give the two ends reciprocal tags identifying that incidence and the original frame. Any compatible rewiring restores a legal edge. A free owner cap lifts by a linear section of the restriction map, and a free mate cap by frame insertion. Rank zero gives a zero value. Split disjoint polynomial factors by pinning siblings at nonzero readings when isolating a factor for a lift. The finite menu of full components in a particular query can now be reused physically, with independent boundary caps. A single application of the lower-dimensional uniform theorem to that menu evaluates the reconnected diagram.
+\end{proof}
+
+\begin{lemma}[Cores with an invariant family or spanning bad seeds]\label{result:12} Assume the structural alternative in dimension \(d-1\) and that no returned-bit witness occurs in the menu or its smaller menus reached by the reductions. In a connected full component one may prune attached trees. Its branching core then has a uniform scalar bound, or its full arrow class admits a single spreading loop at a reference type.\end{lemma}
+
+\begin{proof} Attached trees become private vector messages. The nonconstant ones use disjoint nonempty sets of live inputs. Keep each unused role independently cappable in the core menu for lifts. In a branching core the nonbacktracking classes communicate, as in Lemma~\ref{result:7}. A proper nonzero invariant family \(W_a\) under all the pair arrows has positive dimension and positive codimension at all types, by the zero common kernels and full collective images. The annihilators of the mated spaces form another invariant family. If the paired restrictions are nondegenerate, the two sectors \(W_a,W_{\bar a}^{\perp}\) split each edge orthogonally in paired coordinates. Every connected core sums two smaller sector diagrams. For the hardness lift of a restricted connected diagram mask the sector by opening one edge and summing dual basis pins there. A free masked boundary suffices as well.
+
+Otherwise the common radicals \(R_a=W_a\cap W_{\bar a}^{\perp}\) are nonzero everywhere. Use paired low, neutral and high spaces, with low \(R_a\) and neutral the quotient \(R_{\bar a}^\perp/R_a\). A high index at one retained port forces low at all its other retained ports by the pair invariance and independent private caps. Wires pair high to low and neutral to neutral. In a minimum-degree-two core each high vertex consumes at least one low end, strictly more at a branching vertex. Equality of total low and high counts permits a high only on a whole isolated cycle. A connected branching core is exactly its smaller neutral contraction. For a query over neutral tables first evaluate trees and isolated cycles in the quotient and lift their messages as private caps. The same count on the remaining native cores realizes the quotient answer. Thus hardness would lift in both invariant cases, and lower-dimensional induction bounds the two menus uniformly.
+
+In the absence of an invariant family let \(X_a\) be the vectors whose images under each single word from \(a\), as its caps vary, have span smaller than \(d\). The spans of the \(X_a\) form an invariant family. If they fill, open one cycle edge and sum over a basis of such seeds and the dual basis at the other end. In each summand choose a spanning tree after opening the cycle edge. Cut its remaining chords. For each cut end the unique tree path from the fixed seed gives a proper mode space by the seed property, with all off-route branches supplying cap vectors. This inclusion holds on the whole boundary tensor since product caps span the tests. Rejoin using smaller tagged frames as in Lemma~\ref{result:11}. The tree tables retain their uniform bound and every compatible rewiring expands to physical pieces, so the \(d\) summands are covered by induction. Otherwise every \(X_a\) is zero. Starting with any loop, take a remaining bad seed, choose a nonzero output of that loop, append a word spreading that output and route back. Previously full spans stay full. The closed bad locus strictly shrinks, and Noetherianity gives a single spreading loop.
+\end{proof}
+
+\begin{lemma}[Cost of a protected full component]\label{result:13} Under the same inductive hypotheses a protected full component has a uniform scalar bound.\end{lemma}
+
+\begin{proof} Prune and apply Lemmas 11--12. In the remaining branching case choose a reference loop and generic minimum-rank frames by Lemma~\ref{result:7}. The simple case of Lemma~\ref{result:8} would give the permanent. In the product case use Lemma~\ref{result:10}. For each of its at most \(d^2\) summands, apply Lemmas 3--6 to the opened graph with the two probe tables, treating their controls initially as private inputs. Every resulting subedge has dimension strictly below \(d\). The individual factor menu physically lifts, first to the probed diagram and then to the original protected menu, so the induction hypothesis gives \(C_{d-1}(A',D)(1+t)\) gates. Here \(A'\) is bounded solely in terms of \(A,D\) by the tree and frame estimates. The bound is valid with the probe controls fixed to the required constants and \(t\) counting only the remaining live native arguments. Sum the \(d^2\) contributions and substitute the pruned tree messages. All constants in the scalar bound are uniform.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{result:2}] Induct on \(d\) with the stronger alternative asserting a reachable returned-bit witness or the uniform linear bound. At \(d=1\) evaluate each table with unit coordinates on joined ends and multiply the live factors. Assume there is no such witness. Its absence passes to each finite menu obtained by the simulations in the proof, by composition. Given any wiring, make the first full-component reduction of Lemma~\ref{result:11}. For a particular full component \(X\) keep its incidence labels, with every other argument temporarily private. This finer menu physically lifts to the original one.
+
+Apply Lemmas 3--6 to \(X\). The resulting individual factor menu has a uniform local bound, all its finite tree paths have the protection of Lemma~\ref{result:4}, and its arbitrary legal wirings lift. Its diagram can have both dimension-\(d\) and smaller edges. Apply Lemma~\ref{result:11} to it. Each of its full components is now protected because its finite compatible trees immerse in the original factor graph, with independent private caps at unused roles. Lemma~\ref{result:13} gives a uniform bound for each such component, including after any subset of its arguments is fixed. Reconnect these components by the dimension-\((d-1)\) theorem. This bounds \(X\) with all its external arguments independently cappable. Finally reconnect the components of the original wiring by the same dimension-\((d-1)\) theorem.
+
+Only a bounded number of lower-dimensional bounds are composed at this level. The roles, stabilizing radii, lengths of return paths and sizes of finite menus may depend on the component. The easy-side local estimate depends only on the argument dimensions and the preceding local bound. Disconnected components having no live inputs are hardwired, and the number of remaining components is at most the number of live inputs. This gives \(C_d(A,D)(1+p)\), closing the induction.
+\end{proof}
+
+\section{Scope of the classification}\label{scope-of-the-classification}
+
+Equivalently, one can take the hard certificate to be a returned bit in a finite menu reached by the reductions in this proof. The admissible steps isolate factors, restrict mated frames or invariant sectors, open seed edges, take tree or full components with tagged boundaries, and split stabilized factors with the forest lift. Each accepted certificate yields the independent-entry permanent by the specified physical simulations. In the absence of such a certificate the induction produces the linear bound. This description quantifies over arbitrary finite wirings and their finite submenus. A finite search bound for the easy case remains open.
+
+At \(q=1\) every wiring is a product of scalar factors. At every \(q\ge2\) the permanent alternative is attained already by ternary bit equality and the bit matrix \(1-ab\), both extended by zero to the other states, by the construction in Lemma~\ref{result:8}. For any fixed finite menu every polynomial-size sequence of wirings defines a family in VNP. Encode each summed edge label by bits, evaluate each fixed-arity table by multilinear indicators for its valid labels, and sum the product over all Boolean encodings. Each summand has a polynomial-size circuit and polynomial degree. Hence the permanent reduction gives VNP-hardness under arithmetic oracle reductions over \(\mathbb C\)~\cite{valiant-completeness}.
+
+At \(q=5\) this supplies the previously missing uniform theorem for four-dimensional interfaces with private variables. For \(q=mn\) the four-port tensor \(\operatorname{tr}(X_1X_2^\top X_3X_4^\top)\) on \(m\)-by-\(n\) matrices has spreading full paths and linear circuits. For \(m=2,n=3\) the opposite-pair map \(X\mapsto B X^\top A\) has generic rank four, while the physical cut has rank six. A product probe at either end can emit any \(u\otimes v\) by applying this map to \(E_{11}\). An open wire tested at independent entire caps gives the irreducible bilinear polynomial \(x^\top y\). With the two product probes it gives \((u^\top s)(v^\top t)\), displaying the ranks two and three on the very same wire.
+
+For the trace example, expand each matrix label into its row and column index. At a trace vertex, each occurrence of an index is identified with precisely one other occurrence in the cyclic product. A physical edge also identifies indices in pairs. Following these identifications therefore gives strands; a formal unary is a matrix with a strand at each end. The value is obtained by multiplying these matrices along their components and tracing cycles, with a factor equal to the index dimension for a closed strand without a unary. This costs linear size at fixed \(m,n\). Conversely, for any nonzero \(X\) choose a nonzero entry \(X_{ij}\). Taking \(B\) and \(A\) to be suitable matrix units makes \(BX^\top A\) equal to \(X_{ij}\) times any desired matrix unit. This proves spreading in the same example.
+
+The forest condition also has a direct check. On a closed bivalent wire carrying \(A\otimes B\) with \(\operatorname{tr}(A)\ne0=\operatorname{tr}(B)\), keeping only the \(A\) factor would lose its value in a zero spectator. The two parallel cyclic layers give a cycle in the off-diagonal graph. Lemma~\ref{result:6} requires its forest conclusion before allowing arbitrary subindex rewiring.
+
+The exact checks cover delayed splitting in an oblique frame, crossing factors at branching vertices, the singular six-state return, a rewired two-sheet cover with private spectator inputs, and the two marked probes. The nonbacktracking route test also passed for every eligible opening in all labelled connected multigraphs with at most four vertices and six edges, allowing loops and parallel edges (5,318 openings).
+
+\clearpage
+\section*{Explicit criteria for particular signatures}
+The structural theorem ranges over finite auxiliary wirings. For several classes one can identify the hard gadget or the circuit directly from a port, a multiplication table, an invariant tensor, or a collection of address paths. The following sections give those tests and their proofs.
 \section{What can be returned through a full port?}\label{sec:holfullpaths}
 
 Work over $V=\mathbb C^q$. A tensor is its scalar multilinear polynomial in one vector per ordered slot. An internal edge contracts by $x^\top y$ in physical coordinates. Independent formal unaries are the only inputs. A constant cap specializes one such unary. A disjoint factor is an irreducible polynomial factor. Its slots are disjoint from its siblings by multihomogeneity of degree one at each slot. Capping the siblings at a nonzero reading isolates the factor up to a fixed scalar. Conversely, splitting a vertex into its factors preserves every contraction. Zero tensors and scalar factors are dealt with directly. A full-pair letter keeps two ports of mode rank $q$ of one irreducible factor and caps the others independently; its two orientations transpose the matrix. A native full-pair path is a word in these letters. Its generic rank is its maximum rank as its own caps vary, hence is attained on a nonempty Zariski open set. All group closures below are Zariski closures. The identity component of the group of native invertible full-pair paths means the component of the identity in the closed group generated by their invertible specializations.
 
-Here is the four-state conclusion. Its singular-path argument below works in any dimension. We prove the small typed-port bound by induction and the full-rank branch by plane geometry.
-\begin{theorem}[Four states, all ternaries in the same language]\label{thm:holallternary}
-For every finite language of ordered complex four-state signatures of arity at most three, either every wiring on $N$ vertices and ports has an $O_{\mathcal F}(N)$ arithmetic circuit, or the independent-entry permanent has a polynomial-cost arithmetic oracle reduction to the language.
-
-The same structural conclusion holds at arbitrary fixed arities under the following condition. At every full port of a disjoint irreducible factor having a second full port, the product-cap outputs are dense in $\mathbb P^3$, or their quadric is moved by the identity component of the group generated by invertible native full-pair paths. In particular the condition holds if all those ports are dominant. Here full means one-slot rank four. The structural conclusion allows an unbounded search over finite menus on the small-port branch.
+Theorem~\ref{result:1} covers the entire four-state domain. The following more specific tests identify witnesses from the input tensors and often avoid the search over auxiliary wirings. Its singular-path argument below works in any dimension. We prove the small typed-port bound by induction and the full-rank branch by plane geometry.
+\begin{theorem}[Four-state full-port criterion]\label{thm:holallternary}
+A finite ordered complex four-state language is linear or permanent-hard if its signatures have arity at most three, or if it satisfies the full-port condition below.
 \end{theorem}
+
+The full-port condition ranges over the full ports of each disjoint irreducible factor having at least two such ports. At each one, the projective product-cap outputs are dense in \(\mathbb P^3\), or their quadric is moved by the identity component of the group generated by invertible native full-pair paths. Fullness means one-slot rank four.
 
 \begin{lemma}[Full joins and dual quadrics]\label{lem:holsplitjoinfour}
 Join two disjointly irreducible tensors with independent boundary slots at full $q$-dimensional ports, $q\ge2$. Every remaining mode rank survives. The crossing ranks of the disjoint irreducible factors of the result are at least two and multiply to $q$. A prime-dimensional join therefore preserves irreducibility.
@@ -147,15 +328,13 @@ Turn the rank-two binary into an endomorphism $D$ by using the fixed wire $J$. W
 Apply $Qh_i$ independently to the three slots of $T$. Any one of the three pair minors can be kept nonzero. The possible test covectors at the third slot range over all translates of the plane $\im Q^\top$. Their union is dense in $E^*$: it contains infinitely many distinct hyperplanes by irreducibility, whereas a proper closed subset can contain only finitely many hyperplane components. Choose a cap there preserving rank at least two. In the remaining pair the exterior-square test at one slot keeps two independent directions in the intermediate matrix, and the same test at the other slot keeps them in the final bit matrix. The required nonvanishing is open in $(h_1,h_2,h_3)$, allowing a different third-slot test for each pair. The three opens intersect because $G^3$ is irreducible. This gives a concise bit ternary, so the two-dimensional argument applies.
 \end{proof}
 
-\begin{theorem}[A branching tensor on a minimum-rank path, in any dimension]\label{thm:holprotectedany}
-Let a finite collection of oriented native full-pair letter types be closed under reversal, with independent caps at each occurrence. One may insert between letters and at their ends independent elements of a connected transpose-stable group $H$ in the closure of native invertible words (the trivial group suffices for unmodified paths). Treat these insertions as parameters of the word. Assume the following conditions.
-\begin{enumerate}
-\item A fixed word $S$ spreads each nonzero $v$, meaning $\operatorname{span}_t S(t)v=V$.
-\item An irreducible factor has three chosen full ports. At every full port used to attach a new letter, a generic insertion from $H$ preserves irreducibility whenever the tensor grown so far is irreducible and full at the join.
-\item Some word has generic rank at most three, and $q\ge2$.
-\end{enumerate}
-Then the independent permanent reduces to the language. At prime $q$ every full join satisfies the second condition's requirement on joins. At four states it suffices that each attaching port is dominant or its quadric has more than one $H$-translate.
+Use a finite reversal-closed alphabet of oriented native full-pair letters. Give each occurrence independent caps and allow independent insertions at the ends and joins from a connected transpose-stable group \(H\) in the closure of native invertible words. Word parameters include these insertions. The trivial group gives ordinary paths.
+
+\begin{theorem}[Branching on a minimum-rank path]\label{thm:holprotectedany}
+Let \(q\ge2\). Suppose a word spreads every nonzero vector, some word has generic rank at most three, and an irreducible factor has three full ports. If generic insertions preserve irreducibility at each full join used to extend the arms, the language is permanent-hard.
 \end{theorem}
+
+The join hypothesis concerns each extension of an irreducible tensor full at the attaching port. It holds at prime \(q\). At \(q=4\) it suffices that each attaching port be dominant or that its quadric have more than one \(H\)-translate.
 \begin{proof}
 For a pair of boundary slots in an irreducible tensor, regard the scalar table as a bilinear form over the fraction field of the other cap variables. It has rank at least two. Rank one would factor it over that field and then over the polynomial ring by Gauss's lemma, since a common nonconstant content would already split the original. This also proves that the pair admits a cap with a nonzero two-minor.
 
@@ -191,8 +370,8 @@ The closure of the union of $gL$ in projective space is irreducible and spanning
 In coordinates of a preserved smooth quadric the lines on it are precisely the two rulings of the Segre surface. Indeed two independent rank-one matrices have a rank-one sum only if they share one factor. The connected group preserves each ruling. The action on each family is projective linear by restricting to a line of the opposite ruling. The two induced actions determine the action on the quadric and hence projectively on $V$ (a linear map fixing each rank-one line is scalar, by testing sums within each ruling). Thus the projective action lies in $\mathrm{PGL}_2\times\mathrm{PGL}_2$. Both projections are full by the bit Lie algebra argument: an invariant line in either two-space would give an invariant plane in $V$. A Lie subalgebra projecting onto both simple copies of $\mathfrak{sl}_2$ is the whole product or the graph of an automorphism. Indeed the kernel of one projection maps onto an ideal in the other, and $\mathfrak{sl}_2$ is simple by the usual three matrix-unit brackets. Every such automorphism is inner: the image of $\operatorname{diag}(1,-1)$ has adjoint eigenvalues $0,2,-2$ and is conjugate to that diagonal, after which the two root matrices can only be scaled reciprocally. In the graph case the connected group is conjugate projectively to the diagonal action (the diagonal intersection has full Lie dimension). It preserves the alternating line in the tensor square, contrary to irreducibility. This proves the product assertion.
 \end{proof}
 
-\begin{theorem}[Four states with a connected irreducible path action]\label{thm:holconnectedgeometry}
-Suppose a connected, transpose-stable, irreducible algebraic group of invertible paths is simulable on the physical four-space, with path simulations as above. Then every finite ordered language supplying it has the structural circuit classification, at arbitrary arity. In the absence of an invariant smooth quadric every disjoint irreducible branching factor gives the permanent.
+\begin{theorem}[Irreducible four-state path actions]\label{thm:holconnectedgeometry}
+Let a finite ordered four-state language simulate a connected transpose-stable algebraic group of invertible paths acting irreducibly on \(\mathbb C^4\). The language is linear or permanent-hard. If the group preserves no smooth projective quadric, each disjoint irreducible branching factor yields permanent-hardness.
 \end{theorem}
 \begin{proof}
 Take such a group $G$. If all factors have arity at most two, multiply matrices on paths and cycles. Otherwise cap a branching factor to three sites with all three pair tests of rank at least two, using the common-open argument. Lemma~\ref{lem:holintermediateslice} gives an actual capped pair of rank two or three.
@@ -213,8 +392,8 @@ For this last physical reduction a cap at the full end supplies any mixed binary
 \subsection{The same argument on small typed ports}
 A type $a$ has an output space $V_a$ and a mate $\bar a$ with $\bar{\bar a}=a$. Only mated ends can be joined, by a specified perfect pairing, transposed on reversing the join. Choose dual coordinates, orthonormal coordinates at a self-mated type with symmetric pairing. Distinct types may have the same dimension. All caps on an exposed space are available. Private arguments enter the polynomial at their own vertices and can never be joined. We prove the structural small-port result here to make the assembly independent of a prior Holant classification.
 
-\begin{theorem}[Uniform contraction on ports of dimension at most three]\label{thm:holtypedsynthesis}
-Consider any finite menu of typed tensors, with joinable dimensions at most $d\le3$ and all argument dimensions at most $D$. Suppose the scalar evaluation of each table after all but $t$ vector arguments are fixed costs at most $A(1+t)$ arithmetic gates. Either the independent permanent reduces to this menu or every diagram with $p$ live private vector arguments costs at most $C_d(A,D)(1+p)$. The upper constant is independent of the number of types, tables, ports at a table and vertices in the diagram. A free boundary argument can be counted as a private unary.
+\begin{theorem}[Typed contraction in dimensions at most three]\label{thm:holtypedsynthesis}
+For \(1\le d\le3\), every finite typed menu with joinable dimensions at most \(d\), argument dimensions at most \(D\), and local bound \(A\) is permanent-hard or satisfies \(L(P_W)\le C_d(A,D)(1+p(W))\) for every wiring \(W\).
 \end{theorem}
 We use induction on $d$. It is convenient to assume the permanent does not reduce to the menu and prove the bound. Any finite menu that expands into it with polynomial arithmetic cost inherits this assumption. For an unbounded collection of pieces, apply induction to the finite menu actually used in a given wiring. The uniform constant in the induction statement makes this legitimate. We only take a fixed number of induction steps as a function of $d$.
 \begin{lemma}[Reduction to recurrent full components]
@@ -315,8 +494,10 @@ The output quadric has equation $x_{00}x_{11}=x_{01}x_{10}$. Its $g_t$-translate
 \section{A full copied alphabet and arbitrary companion tables}\label{sec:unifcopy}
 Consider a fixed alphabet $[q]$ whose labels can be copied to any degree with one independent activity vector per variable. An ordered constraint may have any fixed complex table. This is the formal counting CSP. In a Holant reduction to this model, all tables in copy coordinates, including the native wire, must be included. Conversely using the CSP classification for hardness requires a physical realization of the copied variables, masks and incidences with those tables.
 
-\begin{theorem}
-Take chains of constraints with two retained ends per constraint, arbitrary unary caps on all other ends, and arbitrary diagonal weights at the joins. A chain with a $2$-by-$2$ submatrix of nonzero determinant and at least three nonzero entries yields the independent permanent. If none exists, every instance has linear-size circuits. It suffices to examine chains of length at most $2^{q^2}+1$.
+A chain retains two ends per constraint, caps all other ends independently, and admits arbitrary diagonal weights at its joins.
+
+\begin{theorem}[Copied-alphabet criterion]\label{thm:copychain}
+On \(q\) copied labels, a chain of length at most \(2^{q^2}+1\) containing a nonsingular \(2\times2\) submatrix with at least three nonzero entries implies permanent-hardness. In the absence of such a chain the language is linear.
 \end{theorem}
 \begin{proof}
 A binary avoiding the witness is a disjoint union of rank-one rectangular blocks on its bipartite support. Indeed any connected support component which is not complete contains a length-three subpath with a missing fourth corner (use a shortest path). On a full rectangular block all two-minors vanish. Consequently two good matrices of the same support differ only by invertible row and column scalings on the used labels. In a shortest witnessing chain all proper prefixes are good. If two prefix supports agree one can omit their intervening segment, absorb the right scalings in the next diagonal join, and ignore the invertible left scalings in the witness. This gives the length bound.
@@ -336,8 +517,15 @@ Write $\tau(X)=\sum_s\operatorname{tr}X_s$ and $J$ for the Gram matrix of $\beta
 
 Let $\epsilon=\sum_s E^s_{11}$. Multiplication by $\epsilon$ on both sides projects to the span of the $E^s_{11}$, a copied alphabet with orthonormal trace pairing. Multiplication by a sum of block units masks any subset of labels. At each incidence of a copied label, left and right multiplication by fixed block matrices can emit an independently prescribed outer product $u_s v_s^\top$. With the label fixed to $s$, expose two separate indices by $E^s_{ab}\mapsto E^s_{a1}\otimes E^s_{1b}$, killing the other blocks. Against $Y,Z$ the evaluation is exactly $\tau(XZ E^s_{11}Y)$, so this is a physical splitter. The two index types, denoted $s+$ and $s-$, pair across types by the coordinate dot product, and crossed gluing reconstructs the original trace wire. Constant matrices act freely on either exposed index. Ignore one-dimensional indices.
 
-\begin{theorem}[Sector and index tests]
-Take local variants by masking each whole port, splitting each singleton mask, and factoring on disjoint remaining slots, including the private arguments. First test the copied-label chains of the preceding section, allowing each incidence to emit its own fixed rank-one matrix conditional on the label. Second, form components by joining whole undetermined ports of matching masks. On their exterior single indices write $a\to b$ if two sites of types $\bar a,b$ in a component belong to one irreducible factor, with $\bar a$ the mate of $a$. Look for three sites in one factor whose types belong to one strongly connected class closed under taking mates. Each positive test yields the permanent. When both tests fail there are linear circuits.
+\begin{definition}[Label and index witnesses]
+Form local variants by masking whole ports, splitting singleton masks, and factoring on disjoint slots, including private arguments.
+A \emph{label witness} is a copied-label chain satisfying the minor condition of Theorem~\ref{thm:copychain}, allowing each incidence a fixed rank-one emission conditional on its label.
+
+Join undetermined whole ports of matching masks to form components. On exterior single-index types put \(a\to b\) if sites of types \(\bar a,b\) occur in one irreducible factor of a component. An \emph{index witness} consists of three distinct sites of one factor whose types lie in one mate-closed strongly connected class of this graph.
+\end{definition}
+
+\begin{theorem}[Sector and index criteria]
+The language is permanent-hard if a label witness or an index witness exists. In the absence of both witnesses it is linear.
 \end{theorem}
 
 \begin{proof}
@@ -354,8 +542,10 @@ At the induction step cut the already split index wires. On the undetermined edg
 This proves the structural statement also for a finite group multiplication tensor after the usual complex group-algebra decomposition. An effective version also requires a finite test for the existence of the index witness among components of unbounded size.
 
 \section{Orthogonally invariant signatures in dimension three and above}\label{sec:uniforth}
-\begin{theorem}
-Allow arbitrary fixed binaries and a finite set of ordered complex tensors whose lines are invariant under the simultaneous orthogonal action on their slots. If each such tensor is zero or a scalar times a single product of disjoint equality pairings, all wirings have linear circuits. Any one exception suffices for a permanent reduction, with arbitrary further companions. For invariant tensors a mixed four-ended witness uses at most two copies of the exception.
+A \emph{scalar matching} is zero or a scalar multiple of a product of equality pairings on disjoint pairs covering all slots.
+
+\begin{theorem}[Orthogonally invariant lines]
+Let \(q\ge3\), and let \(\mathcal F\) consist of fixed binaries and finitely many ordered tensors with orthogonally invariant lines. If each of the latter tensors is a scalar matching, \(\mathcal F\) is linear. Any exception yields permanent-hardness with arbitrary companions. For an invariant exception, at most two copies yield a mixed four-ended witness.
 \end{theorem}
 \begin{lemma}[Mixed invariant tensors on four ends]
 For $q\ge3$, an invariant four-ended tensor with at least two nonzero pairing coefficients is permanent-hard.
@@ -374,7 +564,7 @@ The mixed four-ended tensor is irreducible on its slots. A one-slot cut has rank
 A nonzero orthogonally invariant tensor is a scalar matching or yields a mixed four-ended witness using at most two copies.
 \end{lemma}
 \begin{proof}
-In arbitrary arity, write $D_P$ for the tensor of a port matching $P$. The real $D_P$ span the orthogonal invariants. To see this, average a basis tensor over an orthonormal frame chosen uniformly in the real orthogonal group. Conditional on the previous columns the next column is uniform on the sphere of their perpendicular space, with projector $K=I-\sum_j u_j u_j^\top$. Its odd moments vanish. Its even moments are sums over pairings of copies of $K$, up to constants: a Gaussian in that space has moment generating function $\exp(t^\top Kt/2)$ and its radius is independent of its uniform direction. Eliminate columns in reverse order, expanding each $K$. Only scalar multiples of pairing tensors remain. Averaging fixes any invariant, including a complex one by linearity. Odd arity gives zero by $-I$. This is the tensor form of the orthogonal first fundamental theorem. See Lehrer and Zhang~\cite{holant-lz}.
+In arbitrary arity, write $D_P$ for the tensor of a port matching $P$. The real $D_P$ span the orthogonal invariants, the tensor form of the first fundamental theorem for the orthogonal group~\cite{holant-lz}. To see this, average a basis tensor over an orthonormal frame chosen uniformly in the real orthogonal group. Conditional on the previous columns the next column is uniform on the sphere of their perpendicular space, with projector $K=I-\sum_j u_j u_j^\top$. Its odd moments vanish. Its even moments are sums over pairings of copies of $K$, up to constants: a Gaussian in that space has moment generating function $\exp(t^\top Kt/2)$ and its radius is independent of its uniform direction. Eliminate columns in reverse order, expanding each $K$. Only scalar multiples of pairing tensors remain. Averaging fixes any invariant, including a complex one by linearity. Odd arity gives zero by $-I$. This is the tensor form of the orthogonal first fundamental theorem. See Lehrer and Zhang~\cite{holant-lz}.
 
 Close a nonzero $F$ against each $D_P$, obtaining $s_P$. At least one is nonzero, since pairing with all the real spanning tensors would annihilate both its real and imaginary parts. Matchings are connected by switching two pairs. The three possible completions of any switch read one four-ended diagram. Unless it is already mixed, the three readings are zero or a permutation of $(q^2c,qc,qc)$. Starting with a nonzero reading and propagating switches, all $s_P$ are nonzero real multiples of a common scalar. After scaling $F$, its imaginary part is orthogonal to every $D_P$, so $F$ is real.
 
@@ -395,8 +585,10 @@ A different way to place the entries $X_{ij}$ is to carry one address along a ro
 \]
 on two reusable, compatibly paired strands. All indicated choices of letters on the two shores must be allowed to meet. Expanding in crossing activities gives a sum over selected edges, with one ordered subsequence weight at each vertex. The next criterion holds for this host model itself; it transfers hardness to ordinary Holant whenever its paths and switches are realized there.
 
-\begin{theorem}
-Discard identically zero path types (any instance using one evaluates to zero). Normalize each type of nonzero empty weight to $f(\varnothing)=1$, restoring one fixed scalar per occurrence. Call a remaining type active if its empty weight is zero or its normalized weight is not a product of one-letter weights. If one shore has no active type, there are linear circuits. If both have an active type, there is a polynomial arithmetic reduction from the independent permanent, including for zero empty weights.
+Discard identically zero types, whose occurrences give zero. When \(f(\varnothing)\ne0\), divide the word weights by \(f(\varnothing)\) and restore that scalar per occurrence. A remaining type is \emph{active} if \(f(\varnothing)=0\) or if some word \(a_1\cdots a_k\) has \(f(a_1\cdots a_k)\ne\prod_i f(a_i)\) after normalization.
+
+\begin{theorem}[Address-path criterion]
+In the bipartite path model, an active type on each shore implies permanent-hardness. If either shore has no active type, the model is linear.
 \end{theorem}
 \begin{lemma}[Preparation of active paths]
 For an active type on each shore, polynomially many queries implement prefixes with zero empty continuation and nonzero single-mark reading on any common multiple of the two batch lengths.
@@ -419,8 +611,73 @@ Pad the permanent by an identity block to size $M$ divisible by the two fixed ba
 \paragraph{Why an abstract host needs a realization.}
 On four physical labels the indicator that five boundary positions have distinct labels is identically zero. Expanding it by inclusion--exclusion on set partitions gives 52 equality patterns. The discrete partition has coefficient $+1$ and remains present even when arbitrary unaries test the five positions. Contracting this zero tensor into a larger network preserves the cancellation. A visibly branching term in a signed expansion alone therefore gives no hard certificate. The switch construction above identifies where an independent host entry actually enters the physical diagram.
 
-\section{Future work}
-For a four-state splitter left by Corollary~\ref{cor:holsplitfrontier}, test its quadric against the connected invertible full-pair paths first. If it is fixed there, test actual like and mixed returns of its two small supports. The remaining obstruction is a fixed quadric with one failed like return and a failed mixed return (both like returns may fail). A rule that reconstructs that wire or evaluates every such returning component linearly would extend the present proof. In higher dimension Theorem~\ref{thm:holprotectedany} still gives a hard certificate for returning rank two or three; a minimum rank above three calls for a classification on the returned space.  The unrestricted finite-language problem remains open in this investigation.
+\section{Future work}\label{future-work}
+
+For signatures with algebraic entries, can the two-dimensional witness be recognized by a terminating coefficient test? Lemma~\ref{result:3} bounds the number of strict refinements of a cut. A bivalent chain already allows many unchanged layers before the first split. A recognition proof needs control over the necessary neighbourhoods and intermediate tagged diagrams, or a finite algebraic substitute for those searches.
+
+\appendix
+\section{A primer on the group acting on a returned space}\label{app:group}
+
+The vector space in this appendix is the image \(E\) of a repeatable path. A matrix on \(E\) can be installed repeatedly by the interpolation in Lemma~\ref{result:7}. This accounts for a useful feature of the argument: taking the closure of a set of matrices is physically meaningful. The goal is to find either an accessible plane on which we can change basis freely, or several smaller indices that travel together. We give the classical structure facts in the form needed here and derive the tests used in the paper.
+
+\subsection{Groups, their tangent matrices, and closures}
+A representation assigns invertible matrices to group elements, respecting products. It is irreducible when the only subspaces preserved by every matrix are zero and the whole space. An algebraic matrix group is cut out inside the invertible matrices by polynomial equations. Its identity component \(G^\circ\) is the connected piece containing \(I\) in the Zariski topology. It is irreducible as an algebraic variety. Thus finitely many nonempty open conditions on its elements can be imposed simultaneously. Conjugation by any element of \(G\) preserves \(G^\circ\). Projectivizing a matrix forgets its nonzero scalar multiple.
+
+The Lie algebra \(\mathfrak g\) consists of tangent matrices at \(I\). It is a vector space closed under the commutator \([A,B]=AB-BA\), as one sees from the coefficient of \(st\) in the group commutator of curves with tangents \(A,B\). For any differentiable group curve \(g(t)\), the matrix \(g(t)^{-1}g'(t)\) is tangent at the identity by translation. A subspace invariant under a connected complex matrix group is equivalently invariant under its Lie algebra: exponentiating tangent matrices preserves the subspace, and the exponentials contain an analytic neighbourhood generating the connected group. An ideal is a subspace of a Lie algebra closed under brackets with the entire algebra. A nonabelian Lie algebra with no proper nonzero ideal is simple.
+
+Here is a first example of a closure operation. On the standard plane with basis \(u,v\) the diagonal matrix \(\operatorname{diag}(t,t^{-1})\) separates two directions. After scalar normalization and passage to the limit \(t\to\infty\), it projects onto \(\mathbb C u\). Every polynomial identity on the normalized matrices persists in the limit. The same calculation with a repeated largest exponent selects an entire weight space. All such limits used in the main proof are taken in the scalar-closed matrix closure.
+
+\subsection{Why tensor factors occur}
+We record the structure inputs for complex linear algebraic groups. A connected unipotent group (all eigenvalues of each element equal one) has, in a common triangular basis, a nonzero fixed vector. A connected linear algebraic group with trivial unipotent radical is reductive. Its Lie algebra is the direct sum of its center and simple ideals, and representations of its semisimple part are completely reducible, meaning they are direct sums of irreducibles. These are the triangularization, reductive structure, and complete reducibility theorems. They apply in characteristic zero. We use the usual root and weight conventions of Humphreys~\cite{hol-humphreys}. The unipotent radical is the largest connected normal unipotent subgroup. Its fixed space is invariant under the entire group by normality, so in our irreducible faithful action it fixes all vectors. The center acts by scalars: an eigenspace for any central operator is invariant and hence is the whole space.
+
+To see the product decomposition explicitly, restrict \(E\) to one simple ideal. Pick an irreducible summand \(U\). All the other ideals commute with the first and preserve the sum of the copies of \(U\). Irreducibility for the entire algebra makes this sum all of \(E\). If \(M\) is the space of maps \(U\to E\) commuting with the first ideal, evaluation
+\[
+             U\otimes M\longrightarrow E,\qquad u\otimes f\longmapsto f(u)
+\]
+is an isomorphism: on a direct sum of copies of \(U\) there is one independent inclusion per copy by the eigenspace argument (Schur's lemma). The remaining ideals act on \(M\), irreducibly, since otherwise \(U\) times a proper invariant subspace of \(M\) would be invariant. Iteration gives the spaces \(E_j\) of Lemma~\ref{result:9}.
+
+In these coordinates a column \(u\otimes v\) can vary without becoming a general matrix of coefficients. This is the restriction on the probes when two simple ideals act. Even a disconnected group element must permute the simple ideals, since they are the minimal nonzero ideals of the semisimple part. After accounting for the permutation it preserves the full matrix algebra on each factor. Here one uses the elementary density argument: if a unital algebra acts irreducibly on \(U\), the tuples \((Au_1,\ldots,Au_k)\) fill \(U^k\) for independent \(u_i\). Induct on \(k\). The projection onto the first \(k-1\) copies is onto. Its kernel in the last copy is invariant, hence zero or the whole copy. In the zero case the last coordinate is an intertwining map from \(U^{k-1}\) to \(U\), a scalar combination of the coordinates by Schur's lemma. Taking \(A=I\) contradicts independence. Taking a basis for the tuple now gives every matrix. An automorphism of a full matrix algebra is conjugation: the images of its diagonal units give complementary lines, and the images of \(E_{i1}\) transport a basis vector on the first line to compatible basis vectors on all the others. Removing these individual changes of basis leaves a map commuting with every matrix unit on every factor, hence a scalar.
+
+For a concrete product, let \((A,B)\in\mathrm{SL}_2\times\mathrm{SL}_3\) act on two-by-three matrices by \(X\mapsto AXB^\top\). Applied to \(E_{11}\), its outputs are \((Ae_1)(Be_1)^\top\). Each has rank one, yet these outputs span the entire six-dimensional space, since they include every matrix unit. Reading one such output on a row of the same product form gives two independent scalar factors. This is precisely the phenomenon that the two marked probes in Lemma~\ref{result:10} detect.
+
+\subsection{Weights and the two-dimensional root string}
+We state explicitly the root-space structure theorem for a complex simple Lie algebra that we use. Relative to a maximal diagonal torus, the algebra is the direct sum of its toral algebra and one-dimensional root spaces. A torus acts diagonally, and a weight is the character by which it scales a common eigenvector. The weights on the algebra itself under conjugation are called roots when nonzero. A choice of positive roots gives simple roots \(\alpha_1,\ldots,\alpha_k\). Every positive root is a nonnegative integral combination of these. There is a highest root \(\theta\) dominating all positive roots in this order. For a diagonal torus, a one-parameter subgroup is a map \(t\mapsto\operatorname{diag}(t^{a_1},\ldots,t^{a_n})\) with integral exponents. A character is a monomial in the torus coordinates. Its pairing with the subgroup is the resulting exponent of \(t\). We write weights additively, so applying a matrix of root \(\alpha\) carries weight \(\mu\) to weight \(\mu+\alpha\). The root system is reduced, so \(2\theta\) is absent. The coroot \(\theta^\vee\) is a positive integral combination of \emph{all} the simple coroots. For each root \(\alpha\) there are matrices \(e,f,h=\alpha^\vee\) with
+\[
+         [h,e]=2e,\qquad [h,f]=-2f,\qquad [e,f]=h.
+\]
+The positive and negative simple-root matrices generate the algebra. Integral one-parameter subgroups of the torus span its rational cocharacter space, dual to the rational span of the simple roots. These structural facts are the root-system input. No list of simple Lie types is required.
+
+For example, for traceless two-by-two matrices take \(e=E_{12}, f=E_{21}\), and \(h=\operatorname{diag}(1,-1)\). A vector killed by \(e\) of \(h\)-weight \(m\) satisfies
+\[
+      e f^s v=s(m-s+1)f^{s-1}v .
+\]
+This follows by commuting \(e\) past one \(f\) at a time and using \(hf^s v=(m-2s)f^sv\). Since the distinct weights cannot continue indefinitely, the last nonzero power is \(f^m v\). In particular \(m\) is a nonnegative integer. When \(m=1\), \(v,fv\) are the standard plane, and the two exponential subgroups \(I+te,I+tf\) on this plane generate \(\mathrm{SL}_2\) by elementary elimination. Over \(\mathbb C\) their projective maps exhaust \(\mathrm{PGL}_2\).
+
+In an irreducible module choose a vector \(v\) of maximal weight for a functional positive on the simple roots. All positive-root matrices kill it. Its weight is denoted by \(\lambda\). Applying negative-root matrices generates the whole module: in any product, commute positive-root matrices to the right and diagonal matrices to the middle. Each commutator shortens the product, so induction gives the asserted ordering. The subspace generated by all products is invariant and contains \(v\). In particular the top weight space is the line of \(v\). The integers \(m_i=\lambda(\alpha_i^\vee)\) follow from the preceding string calculation. Fundamental weights are the coordinate functionals \(\omega_j(\alpha_i^\vee)=\delta_{ij}\), so \(\lambda=\sum m_i\omega_i\).
+
+Here is why a line of available matrices is restrictive. Its traceless tangent \(X\ne0\) lies in the projective Lie algebra. The directions admitting the entire line \([I+tX]\) satisfy closed equations, obtained by taking coefficients in \(t\), and are invariant under conjugation. The span of the conjugates of \(X\) is an ideal. Simplicity implies that some conjugate has nonzero highest-root coordinate. Conjugate it by a one-parameter torus positive on the simple roots and normalize by its largest power. Only its highest-root component remains. Thus the whole line \(I+t e_\theta\) is available in the closure. The root matrix is nilpotent since it raises weights. Each point of the line is invertible, so its logarithmic derivative belongs to the algebra plus scalars:
+\[
+      (I+t e_\theta)^{-1}e_\theta=e_\theta-t e_\theta^2+\cdots .
+\]
+The coefficient \(e_\theta^2\) has weight \(2\theta\), absent there, and must vanish. The string calculation for \(\theta\) now gives \(\lambda(\theta^\vee)\le1\). Positivity of every simple-coroot coefficient forces exactly one \(m_j=1\), since the representation is nontrivial. Thus \(\lambda=\omega_j\).
+
+Choose a cocharacter zero on \(\alpha_j\) and positive on all other simple roots, clearing denominators to make it integral. Its largest exponent on \(E\) occurs on \(L=\langle v,f_jv\rangle\). Indeed every lowering word staying at that exponent uses only the negative simple root \(-\alpha_j\), and this string has length two. Scalar normalization therefore gives a projector \(Q\) onto \(L\). In rank one take \(Q=I\). For the dual module with the opposite ordering of the roots, the same plane of coordinate functionals is the image of \(Q^\top\). This explains why projections and tests by covectors can be chosen independently.
+
+One can see the projector in dimension three without calculating any roots. In the defining representation of \(\mathrm{SL}_3\), take \(v=e_1\) and lower it to \(e_2\) by \(E_{21}\). The torus element \(\operatorname{diag}(t,t,t^{-2})\), divided by \(t\), converges to \(\operatorname{diag}(1,1,0)\). The upper left \(\mathrm{SL}_2\) acts on its image. The cocharacter argument gives the same construction when the matrices of the representation are much larger.
+
+\subsection{Why the plane detects the three arms}
+Write \(P\) for the stabilizer of the line of \(v\), and \(H_j\) for the subgroup generated by the \(j\)-th root pair. The first contains the torus, all positive root groups, and every negative simple root group except possibly the \(j\)-th, because \(m_i=0\) for \(i\ne j\). Together \(P,H_j\) generate the connected group up to scalars by the simple generators above. The orbit \(H_j[v]\) fills the projective line of \(L\).
+
+Suppose independent covectors \(a,b\) read dependently on every translate \(gL\). Wherever defined, the ratio \(a(gv)/b(gv)\) is invariant under right multiplication by \(P\). It is also invariant under \(H_j\), since the two restrictions to \(gL\) are proportional. Invariance as rational functions extends from this dense open set. Generation makes the ratio constant, contradicting independence because the orbit of \(v\) spans \(E\).
+
+A nonzero quadric of rank at most four over \(\mathbb C\) can be written as \(\det A(x)\) for a two-by-two matrix of linear forms: pair squares in its diagonal form using \(s^2+t^2=(s+it)(s-it)\), padding by zeros. If it vanished on the orbit, every matrix in \(A(gL)\) would have rank at most one. A linear space of such matrices has a common column line or a common row line, by adding two outer products. The two alternatives are closed conditions on \(g\) (test all two-minors of the concatenated column or row arrays). Irreducibility forces one to hold everywhere. In the column case the generic column line of \(A(gv)\) is right invariant under \(P\) and \(H_j\), hence constant. Since the orbit spans, \emph{every} matrix \(A(x)\) then has this column line and the determinant is identically zero. Transposition proves the row case.
+
+Finally a chosen two-minor of the ternary, as a function of its third covector, is precisely such a determinant. Apply the dual quadric test to retain it using a covector on a translate of the dual plane. Once that cap is fixed, two independent image vectors survive projection on the first leg by the dual independent-covector test. Apply the test again to two independent rows on the second leg. This proves nonemptiness of the open condition for this pair of legs. The three pairs impose three nonempty opens on the same irreducible product of groups, so one choice of leg maps works for all three. For the joining form \(J\), two basis vectors of \(L\) give two independent functionals through \(J\). They remain independent on some translate of \(L\). Thus the plane carries an invertible physical join as well as a concise ternary.
+
+\begingroup
+% Print conventional bibliographic entries with the shared repository style.
+\renewcommand{\href}[2]{#2}
 \bibliographystyle{../linkedtitles}
 \bibliography{../references}
+\endgroup
 \end{document}
