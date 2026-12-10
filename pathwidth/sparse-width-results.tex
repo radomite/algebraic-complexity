@@ -1,0 +1,31 @@
+The rational coefficients in Theorem~\ref{main} are \(30109/300000\) and \(5043/40000\). For comparison, the preceding choices of price tables and mesh gave \(2509/25000\) and \(394/3125\). On the lower side a single choice of singleton and child prices failed near one end of the balanced mark interval. Allowing a different price on a cutoff cell is legitimate because every accepted inequality holds over the whole cell. The implementation tries a finite list of tilts of the reference density, the singleton multiplier and the three shore parameters. Table~\ref{rates} gives conservative upper roundings. All logarithms are natural.
+\begin{table}[ht]\centering
+\begin{tabular}{lrr}\toprule
+Shore regime & Accepted cells & Upper log rate per vertex\\\midrule
+Balanced & 1522 & \(-10^{-7}\)\\
+Seven targets &424&\(-.00000648\)\\
+Six targets &318&\(-.0000952\)\\
+Four targets &53&\(-.000234\)\\
+Two targets &2&\(-.0000714\)\\
+One target &4&\(-.00151\)\\\bottomrule
+\end{tabular}
+\caption{Upper bounds on the expected number of minimizing two-shore configurations, on the logarithmic scale divided by \(n\).}\label{rates}
+\end{table}
+
+For \(s\in[.300910,.30109]\) the three-group computation accepts 114 ordinary and 200 two-generation leaves. The highest upper Bernstein numerator is \(-313\) at denominator \(10^{10}\), over 17,382 subboxes. The ordinary leaves are each checked against \(-6\cdot10^{-9}\).
+For the two smaller guard intervals the corresponding highest numerators are \(-60\) and \(-1668\). The raw padded guard calculation is strict by more than \(10^{-3}\).
+
+For the upper bound the real threshold is the integer mesh coordinate divided by \(32768\). The covers below span \([-2,2]\). A centered normal tail bound on either side finishes the real line. All 190 accepted bins have ceiling at most \(.126075\), including the regular-order comparison and the reduction cost \(1/8\). At the lower integration resolution the interval from \(-7168\) to \(-7040\) had ceiling \(.12607726\). Doubling its branch integration resolution from 512 to 1024 steps per unit sufficed. At widths above \(1/128\) the verifier uses at most 128 steps per unit in the branch correction.
+\begin{center}\small
+\begin{tabular}{rrr@{\qquad}rrr}\toprule
+Left & Right & Bins & Left & Right & Bins\\\midrule
+-65536 & -12288 & 15 & -6656 & -6528 & 9\\
+-12288 & -9216 & 10 & -6528 & -6400 & 8\\
+-9216 & -8192 & 9 & -6400 & -6272 & 7\\
+-8192 & -7168 & 26 & -6272 & -6144 & 4\\
+-7168 & -7040 & 5 & -6144 & -5120 & 19\\
+-7040 & -6912 & 16 & -5120 & -4096 & 7\\
+-6912 & -6784 & 17 & -4096 & 0 & 8\\
+-6784 & -6656 & 13 & 0 & 65536 & 17\\
+\bottomrule\end{tabular}
+\end{center}

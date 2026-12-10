@@ -25,6 +25,12 @@ For the bipartite permanent in characteristic $\neq 2$ and for generating bipart
 
 For undirected Hamiltonian cycles, let $\rho$ be the exponential rank growth per path end of the matrix that tests whether two perfect matchings join into one cycle. A pathwidth lower base $2+\rho$ for counting was known under SETH. Over every field, circuit size $n^{O(1)}B^p$ for every fixed pathwidth base $B<2+\rho$ is ruled out unconditionally, and likewise every cutwidth base below $1+\rho$. Algorithms attain both bases in characteristics zero, two and three, where $\rho$ equals $4$, $\sqrt{2}$ and $1+2\cos(2\pi/9)$, respectively. The bandwidth lower base is also $2+\rho$, and all five sharp pathwidth bases for directed and undirected tours are sharp for bandwidth. In characteristic five, the 18-site matching connectivity matrix has rank $16{,}045{,}535$, and $3.165456<\rho\le 2+2\cos(\pi/5)$. The exact rate and equality of the optimal pathwidth and bandwidth bases for undirected tours in this characteristic remain open. [Paper](pathwidth/matching-connectivity-width.pdf)
 
+### Treewidth and pathwidth per edge
+
+Among simple graphs with $k$ edges, some have treewidth at least $(30109/300000)k-O(1)$, and every such graph has pathwidth at most $(5043/40000)k+o(k)$. The lower bound uses a bramble in a random six-regular graph. The upper bound uses a Gaussian vertex ordering. For algebraic complexity, a path decomposition gives arithmetic circuits for fixed-$q$ spin partition polynomials by storing one entry per assignment of $q$ states to the current bag. The pathwidth bound makes these circuits of size $q^{(5043/40000)k+o(k)}$ on graphs without isolated vertices. [Paper](pathwidth/sparse-graph-width.pdf) · [Verification code and certificates](pathwidth/sparse-width-certificates.zip)
+
+For fixed $k$, the $k$-matching polynomial on $K_n$ has symmetric circuit size $\Theta_k(n^{1+T(k)})$ over $\mathbb C$, where $T(k)$ is the maximum treewidth of a simple graph with $k$ edges. Thus for every sufficiently large fixed $k$, circuits invariant under vertex relabeling require $\Omega_k(n^{(30109/300000)k-C})$ gates and wires as $n$ tends to infinity, for an absolute constant $C$. The same lower bound applies to symmetric skew circuits via pathwidth. [Symmetric circuit widths](patterns/symmetric-circuit-widths.pdf)
+
 ## Small patterns
 
 ### Fixed-pattern catalogue

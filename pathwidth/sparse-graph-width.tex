@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,enumitem,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{bookmark,embedfile}
+\hypersetup{pdftitle={Treewidth and Pathwidth per Edge},pdfsubject={Computer-assisted bounds for finite simple undirected graphs}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\pw}{\operatorname{pw}}
+\providecommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\newcommand{\guardheight}{.30109}
+\newcommand{\upperwidth}{.126075}
+\title{Treewidth and Pathwidth per Edge}
+\author{}\date{}
+\input{../page-notice.tex}
+\begin{document}
+\embedfile[mimetype=application/zip,desc={Standalone Python verifier, price tables, and computation records}]{sparse-width-certificates.zip}
+\maketitle
+\begin{abstract}
+How much width can a graph sustain per edge? We give a lower bound of
+$\guardheight/3$ for the treewidth per edge of some graphs at every sufficiently large edge budget,
+and an upper bound of $\upperwidth+o(1)$ for the pathwidth per edge of every graph.
+For the lower bound we construct a bramble of large connected sets in a random six-regular graph.
+We exclude two large regions that fail to touch and three regions separated by a small hitting set. For the upper bound we pass to degrees four through seven
+and minimize a submodular function along a Gaussian ordering. The two numerical estimates use finite interval certificates.
+\end{abstract}
+
+\section{Widths with an edge budget}
+In a tree decomposition each vertex occurs in a nonempty connected subtree of bags,
+and some bag contains both ends of each edge. The width is the largest bag size minus one.
+Treewidth minimizes this quantity over all tree decompositions. Pathwidth requires the tree of bags to be a path.
+Let $T(k)$ and $P(k)$ be the largest treewidth and pathwidth, respectively, among finite simple undirected graphs with exactly $k$ edges.
+Adding disjoint edges makes the definitions with at most $k$ edges equivalent for $k\ge1$.
+\begin{theorem}\label{main}
+For every sufficiently large $k$,
+\[
+   (\guardheight/3)k-O(1)\ \le\ T(k)\ \le\ P(k)\ \le\ \upperwidth\,k+o(k).
+\]
+The lower bound holds with probability tending to one for a uniform simple six-regular graph on $\lfloor k/3\rfloor$ vertices padded with at most two edges.
+\end{theorem}
+Scott and Sorkin proved the treewidth bound $(13/75+o(1))k$~\cite{sparse-scott}. For pathwidth, Gaspers obtains $7k/48+o(k)$ by sweeping correlated Gaussian labels~\cite{sparse-gaspers}.
+Here a prefix can keep some of its vertices available for future edges. An optimizer makes these decisions
+consistently as the prefix grows. On the lower side, counting cuts of given sizes is a starting point shared
+with the first-moment method of Kolesnik and Wormald~\cite{sparse-kw}. We count cuts selected by a minimization rule.
+Many partitions with the right sizes cannot minimize: a local exchange removes one separator vertex and preserves feasibility.
+Section~\ref{lower} identifies the two counting problems and Section~\ref{upper} derives the ordering criterion.
+The appendices give the local probability bounds used in the certificates.
+The theorem bounds both extremal functions without assuming they have the same leading coefficient or that either ratio has a limit.
+
+\section{Touching sets and their hitting sets}\label{lower}
+Write $H=\guardheight$, $t=(1-H)/2$ and let $n$ denote the number of vertices. Two vertex sets touch if they intersect or an edge joins them.
+A bramble is a family of pairwise touching nonempty connected sets.
+We use the elementary direction of Seymour and Thomas’s treewidth duality~\cite{sparse-bramble}. If every hitting set of a bramble has size at least $b$, every tree decomposition has a bag of size at least $b$.
+Indeed, the union of the bag subtrees for vertices of a connected set is connected.
+Touching sets give intersecting such subtrees. Root the decomposition tree and choose the deepest of the highest nodes of the subtrees.
+Pairwise intersection places this node in all of them.
+
+For disjoint anticomplete sets $A,B$ put $S=V\setminus(A\cup B)$.
+Use lower-case letters for fractions of $n$ and set $g=|a-b|$. Let $f(0)=0$ and interpolate linearly with slopes
+$.0666,.0768,.111,.199,.3333$ on successive intervals separated by $.007,.029,.052,.075$.
+The two numerical assertions used below concern the uniform configuration model:
+each of $n$ vertices has six labelled half-edges, and all pairings are equally likely.
+Its probability of simplicity is bounded below by a positive constant, and conditioning on simplicity gives the uniform simple graph~\cite{sparse-janson}.
+
+\begin{lemma}[Two shores]\label{shores}
+With probability tending to one in the simple model, every disjoint anticomplete pair satisfies $s+f(g)>H$.
+\end{lemma}
+\begin{proof}
+Minimize $s+f(g)$, breaking ties by independent continuous marks for the assignment of each vertex to each shore.
+A counterexample supplies a minimizer for every marking. When $h+1$ guards see at most $h$ distinct vertices on shore $A$,
+one may put the targets into $S$ and release the guards into $B$. For a minimal deficiency take exactly one more guard than targets.
+This reduces $s$ by $1/n$ and changes the signed imbalance by at most $(2h+1)/n$.
+Thus deficiencies with $h\le7,6,4,2,1$ are impossible in the interiors of the successive slope intervals.
+At balance a bounded number of reverse transfers compensates for the imbalance, giving a test for up to 25 targets.
+The mark tiebreaker adds inequalities on exchanges preserving the primary cost.
+
+For the restriction to a compact range, Friedman's theorem gives $\lambda_2\le4.5$ with high probability~\cite{sparse-friedman}.
+The centered vector $1_A-1_B$ has squared norm $n(1-s-g^2)$ and Laplacian energy at most $6sn$.
+Hence $s\ge(1-g^2)/5$. Above $g=.502$ this floor exceeds $H-f(g)$, as follows by convexity of their difference in the opposite order and evaluation at both endpoints.
+Below $.502$ use the chord joining the two endpoint values of the floor. Appendix~\ref{shoreapp} derives the upper log rate for a minimizing partition
+throughout this enlarged domain. The balanced and oriented tests in Section~\ref{replay} give strictly negative upper rates on their respective closed cells.
+There are polynomially many types. A union bound in the pairing model excludes simple minimizers of those types with probability tending to one.
+Conditioning on simplicity and intersecting with the spectral event proves the assertion.
+\end{proof}
+
+All connected sets with more than $tn$ vertices form a bramble on this event.
+Indeed, two anticomplete such sets could be trimmed to the same size $\lfloor tn\rfloor+1$ and would violate Lemma~\ref{shores} at $g=0$.
+Suppose a smallest hitting set has size $sn\le Hn-C$, with $C$ a fixed large integer.
+Each component outside it has at most $tn$ vertices. With total mass $M=1-s$,
+merge groups of components while there are at least four groups: the two smallest have total mass at most $M/2$.
+All final groups have mass $p\le M/2$. Against the union of the others such a group gives
+\[
+  g=M-2p,\qquad f(g)>H-s,\qquad
+  t-p=(g+s-H)/2> H-s ,
+\]
+using $f(g)\le g/3$. In particular two groups alone are impossible and all three groups have more than $C$ vertices of spare capacity.
+Among partitions at minimum hitting-set size choose one maximizing the first, then the second group size.
+We denote the ordered groups by $A,B,C'$ and use $C'$ for the third group to distinguish it from the additive constant.
+
+The following identity explains why looking at several guards together strengthens the count. It applies to any graph.
+\begin{proposition}[Simultaneous exchanges]
+Let $\tau_h$ be the fewest vertices whose deletion leaves all components of order at most $h$. If $S$ is any such deletion set, then
+\[
+ |S|-\tau_h=\max_{U:\ \text{components of }G[U]\text{ have order }\le h}
+             \bigl(|S\cap U|-|N(U)\setminus S|\bigr),
+\]
+where $N(U)$ is the exterior neighborhood.
+\end{proposition}
+\begin{proof}
+Replace $S$ by $(S\setminus U)\cup(N(U)\setminus S)$. A surviving component inside $U$ is small by hypothesis.
+Every other surviving component is contained in an old one since the new guards separate $U$ from the rest.
+This proves the upper bound on the displayed maximum. Taking $U$ to be the complement of an optimal deletion set gives the reverse inequality.
+\end{proof}
+In particular, at a smallest blocker every admissible region has at least as many free exterior neighbors as guards inside it.
+The colored targets below are a way of enforcing several of these restrictions in a single pairing count.
+
+\begin{lemma}[Three groups]\label{blocks}
+With probability tending to one there is no such minimum hitting set of size at most $Hn-C$, for a sufficiently large absolute $C$.
+\end{lemma}
+\begin{proof}
+A guard with all its free neighbors in one group could be released. A guard with exactly one free neighbor outside $A$
+could be released into $A$ after guarding that neighbor, increasing $|A|$. The analogous move into $B$ is forbidden when it preserves $A$.
+Mark a vertex of $A$ red when it is the sole $A$-neighbor of a guard missing $C'$.
+Two such guards sharing their target could both enter $B$ for the price of one vertex.
+Moreover the red vertex must have an internal neighbor, since otherwise both it and its guard could enter $B$.
+For a guard missing $C'$ and seeing just one additional target beyond the red vertices, mark that target green.
+Including the supporting singleton guards gives the same distinctness test at the second generation.
+Section~\ref{branchapp} enumerates these events and treats components that could be moved to a larger group.
+
+Here are all ranges of $s$ needed for the computation. When $s\le .2968$, enlarge $S$ by trimming the three groups proportionally to reach $.2968n+O(1)$.
+Each group still occupies at most half the free mass up to rounding. Lemma~\ref{shores} forces the imbalance against each group
+to exceed $.04698-o(1)$ since $.2968+f(.04698)<H$.
+The raw four-color count in Appendix~\ref{branchapp} has rate below $-.001$ for these sizes.
+On $[.2968,.300909]$ and $[.300909,.300910]$ use the two-generation count, then on $[.300910,H]$ also impose the internal-neighbor tests.
+The check covers the entire sorted shape triangle, including a zero third mass. Strict negativity absorbs integrality errors.
+Every component of $B$ or $C'$ has more than $C$ vertices, since moving a smaller component to $A$ improves the first group size.
+Thus the internal-edge lower bound from connectedness loses at most $n/C$ edges. Only finitely many price vectors occur.
+Choosing $C$ large enough absorbs their resulting $O(1/C)$ error in the verified margin. Summing the polynomially many types concludes the proof.
+\end{proof}
+The two lemmas give $\tw(G)\ge Hn-O(1)$. Since $|E(G)|=3n$, this proves the lower half of Theorem~\ref{main}.
+
+\section{One ordering for all the cuts}\label{upper}
+For a prefix $S$ of a vertex order write $k_u=|N(u)\cap S|$ and $g(S)=|N(S)\setminus S|$.
+A vertex of $S$ may be kept available when some of its future neighbors would otherwise have to be kept separately.
+The set $Z$ below consists of processed vertices that have already been forgotten. Put
+\[
+ q(S)=\min_{Z\subseteq S}\left\{\frac23|S\setminus Z|+
+ \sum_{u\notin S}\min\bigl(1,(k_u+2|N(u)\cap Z|)/3\bigr)\right\}.
+\]
+\begin{lemma}\label{order}
+For every vertex order, $\pw(G)\le\max_S q(S)+4$, with the maximum over its prefixes.
+\end{lemma}
+Appendix~\ref{sweepapp} proves the lemma by choosing inclusion-minimal optimizers. The factor $2/3$ permits one future
+vertex to wait for two processed neighbors to appear together. This gives a saving at stars having several private neighbors,
+and another saving when two retained vertices can share a future one.
+
+For a core with degrees four through seven, use standard normal labels obtained from radius-$R$ nonbacktracking walks.
+Add the shift $(-224,0,165,544)/4096$ at degrees four through seven, respectively. All cuts use this same score order.
+The equal-degree specialization has the regular-tree Gaussian wave covariance~\cite{sparse-elon}. The covariance comparison in Appendix~\ref{sweepapp} bounds the expected cut price on any such graph by a tree calculation.
+For fixed $R$, changing one independent input changes only boundedly many labels. A change of one threshold bit changes $q$ by a bounded amount:
+modify the forgotten set only at the changed vertex, and charge its own term and its neighbors. Bounded differences therefore give concentration
+to $o(n)$ at each of a fixed finite grid of thresholds. Control the number of scores between grid points by the same argument,
+using the bounded normal marginal densities. Truncate both tails, then refine the grid and let $R$ tend to infinity.
+An arbitrarily small independent Gaussian perturbation handles ties before taking the limits.
+This gives a single order realizing the uniform expected-price estimate up to $o(n)$.
+
+For degree $i$ and neighbor-degree multiplicities $\mathbf m$, let $b(i,\mathbf m)$ be the upper expected local cost supplied by the star and branch integrals.
+Charges for exceptional grandchildren can be counted at the intervening vertex.
+An antisymmetric transfer $a_{ij}=-a_{ji}$ contributes $\sum_j m_j a_{ij}$ at this star and zero over the graph.
+The certificate checks a price at most $\upperwidth\,i/2$ after these transfers and the allowable local discounts.
+There are also five complete orderings obtained by splitting vertices and completing to a prescribed regular degree.
+If any costs at most $\upperwidth k+o(k)$ we use it. Otherwise its excess over the interval's trial coefficient times $k$ is nonnegative to leading order,
+so that adding any nonnegative multiple of this excess still upper-bounds the original price.
+The checked row bounds sum to $\upperwidth k$ by the degree-sum identity.
+The tail bounds and the full interval cover in Section~\ref{replay} finish the core calculation.
+Appendix~\ref{coreapp} reduces arbitrary graphs to this case at marginal cost $c>1/8$ per edge removed. Taking $c=\upperwidth$
+gives the claimed pathwidth bound, since isolated vertices can first be discarded and $n\le2k$.
+
+\paragraph{Matching counts.} The treewidth bound also measures how many dimensions of Weisfeiler--Leman refinement are needed to determine the number of ordinary \(k\)-edge matchings. Arvind et al.\ proved sufficiency of the hereditary treewidth bound~\cite{sparse-arvind}. Neuen proved necessity, and his Theorem~3 identifies the dimension of a subgraph count with the maximum treewidth of an edge- and vertex-surjective homomorphic image of its pattern, with dimension at least one~\cite{sparse-neuen}. An image of \(kK_2\) has at most \(k\) edges. Conversely, for a graph with \(k\) edges and no isolates, map the endpoints of the \(j\)-th copy of \(K_2\) to the ends of its \(j\)-th edge. This realizes every such graph. Consequently the required dimension is exactly \(T(k)\) for \(k\ge1\). This consequence uses only the treewidth endpoint of the bramble proof.
+
+\section{Verification}\label{replay}
+\input{sparse-width-results.tex}
+The archive \texttt{sparse-width-certificates.zip} is attached to this PDF and is also distributed separately. It contains Python sources, rational price tables, and an entry point \texttt{verify.py}.
+Its three shore and blocker jobs use the same height $H$. Its upper jobs use the same four shifts on the core.
+The subdivision and charge proposals can use floating point. Acceptance uses upper enclosures for costs, lower enclosures for savings,
+and integer inequalities after rounding transfers and checking their budgets. The strictly negative exponent and the complete threshold cover supply the two numerical implications.
+The supplement also includes the checks for the smaller blocker sizes and the regular-completion constants.
+\appendix
+\input{sparse-width-proofs.tex}
+\bibliographystyle{../linkedtitles}
+{\small\bibliography{../references}}
+\end{document}

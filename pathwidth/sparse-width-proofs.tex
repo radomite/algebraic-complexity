@@ -1,0 +1,521 @@
+\section{The marked two-shore count}\label{shoreapp}
+
+Give each vertex two independent uniform marks on \([0,1]\), one for each possible shore. A guard earns neither mark. Maximize the sum of the assigned marks at minimum \(s+f(g)\). In the five successive intervals of positive imbalance the budgets \((K,b_0)\) are \((7,2),(6,2),(4,1),(2,0),(1,0)\), where \(K\) counts targets in a forbidden Hall deficiency and \(b_0\) bounds the number of red neighbors of a tested child. We first derive the inequalities common to these intervals. A row is the list of the six opposite ends of the stubs at a guard. A tag on a slot records the color of its endpoint.
+
+All subsequent conditions on adjacency are used first on simple graphs. A row is a vertex of \(S\). Each row has a neighbor on each shore, since otherwise the primary objective could be improved. Fix a shore \(A\). A set of \(h+1\) rows with altogether \(h\) or fewer neighbors on \(A\), \(h\le K\), is impossible, since they could move to \(B\) while their neighbors leave \(A\). The penalty is less than one unit of size because \((2K+1)f'<1\). This applies on sequences whose limiting \(g\) is interior to the piece. At a positive kink its larger slope still bounds every such bounded change in a neighborhood of the kink. The part of the proof using the smaller slope needs only interior points.
+
+The neighbors in \(A\) of rows of size one on \(A\) are all distinct. Call these neighbors base targets. Color their remaining stubs with a first tag. In a row of size \(i\ge2\), let \(h\) be the number of these first tags and \(m=i-h\).
+
+\begin{itemize}
+\tightlist
+\item
+  A row with \(m=0\) is forbidden whenever \(i\le K\). Use that row and the \(i\) singleton rows at its targets.
+\item
+  When \(b_0>0\), a row with \(m=1\) and \(1\le h\le b_0\) is a child. Its one nonbase target must be distinct from those of every other child. Two colliding children and the singleton rows at their bases supply one more row than the number of targets. At most \(1+2b_0\le K\) targets occur.
+\item
+  Tag the stubs still available at the free targets of these children a second time. Consider any remaining row with \(m>0\) and \(i+b_0m\le K\), when \(b_0>0\). Its \(m\) nonbase positions cannot all have second tags. In a simple graph they hit \(m\) distinct child targets. Use their \(m\) children, the remaining row, and one singleton row for each different base involved. There are exactly \(m\) nonbase targets, at most \(i-m+b_0m\) bases, and one more row than targets.
+\end{itemize}
+
+At limiting \(g>0\) orient \(A\) as the larger shore. Any bounded transfer from \(A\) to \(B\) preserving the total shore size decreases the imbalance. Thus \(A\) has no singleton rows, internally isolated vertices or internal two-vertex components. For the other shore one can omit all constraints that only compare mark gains. Write these deterministic cutoffs as \(-1,1\).
+
+A size-one row allows a neutral transfer of one unit from \(A\) to \(B\). Its mark gain is \(w_{\mathrm{row},B}-w_{\mathrm{target},A}\). A base together with one child allows a neutral transfer of two units. The gain is the base gain plus \(w_{\mathrm{child},B}-w_{\mathrm{free\ target},A}\). An internally isolated vertex of \(A\) can instead change directly from \(A\) to \(B\), with gain \(w_{v,B}-w_{v,A}\). We will use the last test only on vertices that are neither base targets nor free targets of children. Use the corresponding objects in the other direction as well. Give each object a score equal to its gain divided by its number of transferred units.
+
+\subsection{Mark inequalities at a shared base}
+
+At a base, an ordinary child has exactly one base neighbor. Together with its singleton row, \textbf{every subset} of ordinary children allows a neutral transfer. Its size in units is one plus the number chosen, at most six. For each base and ordinary child the individual gain is an independent difference of two uniform marks. The children with two base neighbors supply structural constraints above, and need no mark test. On fresh vertices, those that are neither bases nor child targets, use the direct transfer of any internally isolated vertex and the joint transfer of the two ends of a fresh internal component of order two.
+
+There is a common cutoff \(t\) for the gain per transferred unit from \(A\), and \(-t\) for that from \(B\), with at most a constant number of exceptional objects. Each vertex occurs in a bounded number of objects and their supports have bounded size. Two objects whose moved vertex sets are disjoint and nonadjacent are compatible. Let \(D\) bound the conflict degree. Take the \(M\)-th highest score from \(A\), for \(M>100(D+1)\), or discard the bounded list and use \(-1\) if it is shorter. If \(M\) objects from \(B\) beat \(-t\), one size class among the selected objects on each side has at least \(M/6\) members. For respective sizes \(u,v\le6\), greedily select \(v/\gcd(u,v)\) and \(u/\gcd(u,v)\) compatible objects. This improves the mark objective at fixed sizes. At limiting zero imbalance, simultaneously swapping the two shores and the two mark coordinates at every vertex preserves the joint law and negates the cutoff. Thus, at a factor of at most two in the probability bound, it suffices to cover \(t\in[-1,0]\). In a cutoff bin \([l,u]\), relax the two cutoffs to \(u,-l\). These have positive single-object probabilities. Designating a bounded number of exceptional bases, vertices or pairs costs a polynomial in \(n\).
+
+Let \(Q\) be the CDF of a difference of independent uniforms, with density \(1-|x|\) on \([-1,1]\). Write \(q=Q(t)\). For base gain \(X\) and child gains \(Y_j\), all the subset tests hold exactly when \[
+           X+\sum_j(Y_j-t)_+\le t.
+\] The function \(S(z)=Q(t-z)/q\) on \(z\ge0\) is log-concave with \(S(0)=1\) when \(q>0\). The elementary formulas \(Q(x)=(1+x)^2/2\) on \([-1,0]\) and \(Q(x)=1-(1-x)^2/2\) on \([0,1]\) give this directly. Concavity of \(\log S\) gives \(S(z+w)\le S(z)S(w)\), including the zero range. Integration over the independent children now bounds the joint probability for \(h\) children by \(qr^h\), with \[
+ r=\mathbb E\,S((Y-t)_+)
+   =\frac{\Pr(X\le t,\ X+Y\le2t)}q
+   =\frac1q\int_{-1}^t(1-|x|)Q(2t-x)\,dx .
+\] In particular \(q=1/2,\ r=3/4\) at zero. At \(-1\) put \(q=r=0\). Distinct bases use disjoint marks by the two injections. Opposite shores use different side marks of a common row. The integrand is piecewise cubic and the checker integrates it exactly with Simpson's identity on the pieces.
+
+\subsection{Fresh vertices and internally paired leaves}
+
+On shore \(A\) write \(\ell n\) for the number of bases, \(un\) for the number of children and \(6Xn\) for all stubs going to the separator. First condition on the two tag masks and the touched targets. The \(N=(a-\ell-u)n\) fresh vertices have a uniform subset of stubs going to the separator, at a density \(p\) with \(Np\ge (X-\ell-u)n\). Realize the configuration by giving the unused shore stubs labeled internal positions, then pairing those positions independently and uniformly after both tag masks have been exposed. This has the uniform configuration law. Conditional on the masks and the subset, all internal stubs of the shore are therefore paired uniformly. Their number is \(T=6(a-X)n\).
+
+A fresh vertex with internal degree zero must satisfy its individual mark cutoff. For a fixed internal pairing, the \(J\) components formed by pairs of fresh internal leaves have disjoint mark variables. Apart from designated exceptional vertices, their joint acceptance probability is exactly \(Q_2(2t)^J\), where \(Q_2\) is the CDF of the sum of two independent mark gains. This sum is distributed as the sum of four independent uniforms minus two. Thus \[
+  Q_2(2t)=\frac{1}{24}\sum_{h=0}^4(-1)^h\binom{4}{h}(2+2t-h)_+^4 .
+\] This truncated-power formula also follows by inclusion--exclusion for the volume cut out of the unit four-cube. Mark each fresh leaf instead with an independent bad flag of probability \(d=\sqrt{1-Q_2(2t)}\). For any fixed pairing the probability of avoiding a doubly flagged pair is \((1-d^2)^J\), exactly the required factor. This integration is permissible because no other retained mark test uses a fresh internal leaf. For boundedly many exceptions, first designate both endpoints of any exceptional components and omit those leaves from the flag test.
+
+If there are \(L\) bad leaves, expose their internal partners sequentially. The success probability for avoiding every bad pair is at most \(\exp[-L(L-1)/(2T)]\). Indeed, after \(j\) successful exposures the chance of hitting another bad leaf is \((L-j-1)/(T-2j-1)\ge(L-j-1)/T\). If the pairing is impossible the probability is zero. For any \(\lambda\ge0\) completing a square bounds the successful fraction by \[
+                 \exp(1/2-\lambda L+\lambda^2T/2).
+\] For \(T=0\) take the same upper bound with \(L=0\). Thus in the expectation over marks the weights for \(j=0,\ldots,6\) stubs going to \(S\) are \(w_0=\cdots=w_4=1,\ w_5=1-d+de^{-\lambda},\ w_6=q\). Choose \(0\le\zeta<1\), \(\lambda=d\zeta^5\). The checker verifies \(w_5^2\ge q\), giving a log-concave sequence on its support, for every price used. At positive \(q\) omitted tests at boundedly many vertices cost a constant at fixed prices. At \(q=0\) the larger-shore restrictions have no exceptions.
+
+Here is a uniform price for the constrained stub subset. Put \[
+ D=\sum_{j=0}^6 \binom{6}{j}\zeta^j(1-\zeta)^{6-j}w_j,\quad
+ p_*=\frac{1}{6D}\sum_{j=0}^6 j\binom{6}{j}\zeta^j(1-\zeta)^{6-j}w_j ,
+\] \[
+ \beta=-\log\frac{p_*(1-\zeta)}{\zeta(1-p_*)},\qquad
+ c_*=\log D+6\log\frac{1-p_*}{1-\zeta}.
+\] The conditional log acceptance has upper bound \(N(c_*-6\beta p)+O(\log n)\). To prove this let \(T_w(z)=\sum_j\binom{6}{j}w_jz^j\). Coefficient domination and the binomial lower bound for the uniform denominator give an upper rate per vertex \[
+ J(p)=\inf_{z>0}[\log T_w(z)-6p\log z]-6H(p),
+\] where \(H\) is binary entropy. This function is concave. Under the six-coordinate tilt of mean \(6p\), every pair of coordinates has nonpositive covariance. Indeed, summing over the other four coordinates gives successive Bernoulli convolutions of the log-concave sequence \(w_j\), preserving log-concavity. For one step \(u_j=w_j+zw_{j+1}\) this follows by expanding \(u_{j+1}^2-u_ju_{j+2}\) and using decreasing successive ratios. The \(2\times2\) pair table then has its off-diagonal product at least its diagonal product. Consequently the variance of the count is at most \(6p(1-p)\). Differentiation at the optimizing tilt gives \(J''=6/[p(1-p)]-36/\operatorname{Var}(j)\le0\), with endpoints by limits and infeasible counts assigned rate \(-\infty\). Its tangent at \(z=\zeta/(1-\zeta)\) is precisely the claimed line. When \(\zeta=0\) or \(q=1\) use the trivial upper bound of one.
+
+Combining this line, \(\beta\ge0\), the lower bound on \(Np\), and the pairing factor gives the following log rate per graph vertex \[
+ a c_0+(\ell+u)c_1-6\gamma X,\qquad
+ c_0=c_*+3\lambda^2,\quad c_1=6\beta-c_*,\quad
+ \gamma=\beta+\lambda^2/2.
+\]
+
+\subsection{Contracting the row tensor}
+
+For an injective list of marked targets at density \(z\), let \[
+ F(z)=-(1-z)\log(1-z)+(6-z)\log(1-z/6),\qquad p_2(z)=5z/(6-z).
+\] After the first tag mask, the \(un\) free targets of children are injective in \((a-\ell)n\) vertices. The conditional log cost is \(n(a-\ell)F(u/(a-\ell))+O(\log n)\). The second tags are a uniform subset of the remaining nontagged positions. Condition independent Bernoulli tags of density \(p_2(u/(a-\ell))\) on their total, costing only a polynomial. A tested residual row with \(m\) such positions then contributes \(1-p_2^m\).
+
+Choose \(0<w\le1\) and \(c=\max_z[F(z)-z\log w]\). For each tested \(m\) take \(0<v_m\le1\) with \[
+ c+\log v_m\ \ge\ \sup_{0\le z\le1}[F(z)-z\log w+\log(1-p_2(z)^m)].
+\] Concavity permits certified tangent upper bounds. In regimes using children both shores have size at least \(s\), since \(g\le .052\) and \(1-.052>3H\). At most \((s-\ell)n\le(a-\ell)n\) residual rows are tested. With \(n_m\) their counts, a convex combination of the preceding inequalities bounds the two log costs by \(n(a-\ell)c+nu\log w+\sum_m n_m\log v_m+O(\log n)\). When \(b_0=0\) omit the second injection and all second tags, setting \(c=0\).
+
+For the first tags use \(x=\ell/a,\ p_1=5x/(6-x)\) and a tilt \(\kappa>0\), giving independent tag probability \(p'=\kappa p_1/(1+(\kappa-1)p_1)\) after the change-of-measure charge. The singleton multiplier \(U>0\) is arbitrary. Set \[
+ \phi(x)=F(x)+(6-x)\log(1+(\kappa-1)p_1)-5x\log\kappa
+              +(1-x)c+c_0+c_1x-x\log U .
+\] A singleton row has weight \(W_1=e^{-\gamma}qU\). For \(2\le i\le5\) set \[
+ W_i=e^{-\gamma i}\sum_{h=0}^i \binom{i}{h}(p')^h(1-p')^{i-h}B_{ih}.
+\] With \(m=i-h\), use the first applicable rule in this list.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For \(m=0\), \(B_{ih}=\mathbf1_{i>K}\).
+\item
+  For a child use \(B_{ih}=we^{c_1}r\) when \(i=2\), and \(we^{c_1}\) otherwise. The additional factor \(r\) charges the ordinary-child mark test.
+\item
+  For any further tested row \(B_{ih}=v_m\).
+\item
+  All other coefficients are one.
+\end{enumerate}
+
+Fix one shore. Each separator vertex is a row. A singleton row has exactly one neighbor on that shore, called its base. Bases are distinct. A child row sees one new target beyond its bases. In the first two slope intervals its other neighbors may consist of either one base or two. Call a child with one base ordinary. All child targets are distinct by the Hall inequality.
+
+Consider another row with \(i\) neighbors on the shore, of which \(m\) are nonbase. If all \(m\) nonbase targets are child targets and \(j\) of their children have two bases, the union of the row and these children touches at most \(i+m+j\) shore vertices. Include the singleton row at each distinct base in the union. There is now exactly one more row than distinct targets. Hence \[
+                         i+m+j\le K
+\] rules out this configuration. For example, when \(K=7\), a row on three nonbase child targets is forbidden whenever at most one of their children has two bases. Treating every child as having two bases misses this obstruction.
+
+Write \(O\) for the number of ordinary children, \(U\) for all children and \(\alpha=3/4\). First suppose \(O\ge\alpha U\). Conditional on the first tag mask and the child targets, the loose stubs of ordinary and two-base child targets are two colors of the second tags. Each target has five such stubs, so the ordinary fraction among second tags is \(O/U\). As in the previous injection count, generate independent ternary colors and condition on their respective totals at their means. This costs a polynomial factor, uniformly over feasible totals, by the multinomial type bound. If a nonbase position has second-tag probability \(p\), the pass probability on this row is at most \[
+            1-c_{im}p^m,\qquad
+       c_{im}=\Pr\{\mathrm{Bin}(m,1-\alpha)\le K-i-m\}.
+\] When \(U=0\) take \(p=0\). For \(i+2m\le K\) this reproduces the first test with \(c_{im}=1\). When \(O\le\alpha U\) keep the unmodified row tests and multiply by \(\exp[(\alpha U-O)/20]\ge1\). This is a separate price for each kind of child. The verifier takes both cases on the smaller shore and, at limiting balance, on each shore independently. In the former, oriented case the larger shore has no singleton rows, so it has no children.
+
+To combine the new probabilities with the second injection, keep its original fee \(c\) and child price \(w\). For each additional row use \(v\) satisfying \[
+ c+\log v\ge\sup_{0\le z\le1}
+       \big[F(z)-z\log w+\log(1-c_{im}(5z/(6-z))^m)\big].
+\] Here \(z\) is the fraction of previously untagged targets selected by the child injection, and \(F\) is its log rate. The function on the right is concave. The checker verifies a tangent with interval arithmetic. The same convex combination as in the injection calculation applies because the number of tested rows is at most the number of available targets.
+
+\subsection{Two children at the same base}
+
+A second constraint accounts for the simultaneous moves at one base. Use \(X,Y_1,\ldots,Y_h\) for independent differences of uniform marks, \(Q\) for their common CDF and \(t\) for the shore cutoff. All subset tests at this base pass exactly when \(X+\sum_j(Y_j-t)_+\le t\). Put \(q=Q(t)\) and \(S(z)=Q(t-z)/q\) for positive \(q\). Define \[
+ r=\mathbb E S((Y_1-t)_+),\qquad
+ P_2=\mathbb E Q(t-(Y_1-t)_+-(Y_2-t)_+),\qquad
+ \theta=\frac{P_2}{q r^2}.
+\] Log-concavity gives \(S(z+u)\le S(z)S(u)\) on nonnegative arguments. Pair the ordinary children at this base arbitrarily and apply that inequality to the pair sums. Independence between these sums bounds the base probability by \[
+                  q r^h\,\theta^{\lfloor h/2\rfloor}.
+\] In particular \(0<\theta\le1\) on the cutoff interval used here. At zero \(P_2=199/720\) while \(q r^2=9/32\), giving \(\theta=398/405\). The verifier integrates the two positive excesses exactly. On each interval of the inner variable its integrand is cubic. After splitting the outer integral where these interval boundaries switch, its integrand has degree at most five. Outside \(|t|\le2/5\) retain the old bound \(q r^h\).
+
+If there are \(b\) bases, their \(5b\) remaining stubs are exchangeable after the first-tag positions and the child types have been fixed. The \(O\) ordinary-child positions use a uniformly random \(O\)-subset of these stubs. The second tags and the fresh-vertex tests only concern nonbase targets, so they do not condition on this assignment of stubs to individual bases. The argument bounds simple witnesses by a uniform-configuration calculation after applying their necessary conditions. It does not impose simplicity on this conditional random subset. A bounded number of exceptional bases costs a constant on the interior cutoff range.
+
+Set \(y=O/(5b)\), treating \(b=0\) separately. Independent Bernoulli sampling at this parameter followed by conditioning on the total costs at most \(5b+1\). For \(H\sim\mathrm{Bin}(5,y)\) and \(\delta=1-\theta\), the per-base factor in this independent sample is exactly \[
+ \mathbb E\theta^{\lfloor H/2\rfloor}=1-\delta B(y),\qquad
+ B(y)=\Pr(H\ge2)+\theta\Pr(H\ge4).
+\] Its log is at most \(-\delta B(y)\). At \(\eta=3/25\) use the global lower tangent to \(B\). Indeed \[
+ B'(y)=20y(1-y)[(1-y)^2+\theta y^2].
+\] It first increases and then decreases. On \((1/4,3/4)\) the sign change of its derivative occurs when \(\theta=(1-y)^2(4y-1)/(y^2(3-4y))\). The right side increases from zero to infinity, as differentiating its logarithm gives a nonnegative derivative with the sign of \((1-2y)^2\). Outside that interval the signs follow directly. Since \(\eta<1/4\), it suffices to check the tangent at \(y=1\), which the verifier does for every cutoff used. The resulting factor per base is \(\exp[\delta(\eta B'(\eta)-B(\eta))]\), and the factor per ordinary child is \(\exp[-\delta B'(\eta)/5]\). Both are incorporated in the existing row polynomial. These two prices account for an entire random allocation of children to bases.
+
+A neutral move from a shore is one of the following. Swap a guard with its sole neighbor on the shore, releasing that guard into the other shore. Alternatively, move an entire internal component of order one or two directly to the other shore. These moves preserve \(|S|\). They change the signed difference of the shore sizes by two or four. Bounded maximum degree bounds both the number of such moves using any vertex and the number conflicting with any one move. Two moves with disjoint nonadjacent moved sets can be carried out simultaneously.
+
+\textbf{Compensated Hall lemma.} Fix an integer \(K\). If the opposite shore has sufficiently many neutral moves, no set of guards can have at most \(K\) distinct targets on the given shore and more guards than targets. The required number of neutral moves depends only on \(K\) and the maximum degree.
+
+Indeed, from a deficient group with at most \(K\) targets retain at most \(K+1\) guards still constituting a deficiency. Guard all their targets and release the group across the cut. This saves at least one guard and changes the signed size difference by at most \(2K+1\). Choose enough mutually compatible neutral moves of the same size in the reverse direction, avoiding the first exchange. There are enough by bounded conflict degree and the pigeonhole principle. The remaining change in signed difference has absolute value at most two, by rounding to the nearest multiple of two or four. The penalty therefore increases by at most \(2/(3n)\), strictly less than the saved \(1/n\). This contradicts minimality.
+
+At limiting balance apply the lemma with \(K=25\) when both shores supply sufficiently many neutral moves. Otherwise one shore has only boundedly many singleton guards and internal components of orders one and two. Its limiting enumeration is the oriented enumeration with these features forbidden on that shore. Designating all exceptional rows, vertices and their bounded dependent tag positions costs a polynomial. Equivalently their limiting type densities are zero, with the usual continuous entropy convention. The other shore retains the ordinary local Hall test for seven targets. The oriented box at \(g=0\) includes this case. At positive limiting imbalance the larger shore permits no neutral move towards the smaller one. The former Hall tests for \(K=7,6,4,2,1\) apply with the new breakpoints. At a positive kink use the weaker adjacent test.
+
+With 25 targets the two generations of Hall tests at balance have a simpler description. Mark the distinct targets of singleton guards red. A row meeting just one nonred target is a child if it has at least one red neighbor. Its nonred target is green. Every possible child is included since a row has at most five targets on a shore. Two children sharing a green target would give a deficiency on at most nine targets after adding their singleton rows. Every remaining row must see a target that is neither red nor green. Otherwise take that row, one child for each of its nonred targets, and all their supporting singleton rows. On a simple base these rows outnumber their distinct targets. If the original row has \(i\) positions, of which \(m\) are nonred, at most \(i+4m\le25\) targets participate. The ordinary-child mark tests from the mark calculation apply simultaneously. The large Hall limit comes from feasible \emph{opposite-shore} compensation.
+
+\subsection{Two refinements of the configuration count}
+
+The conditional child-target density \(z\) is the same for every guard row on one shore. In the previous notation a shore of size \(a n\) has \(\ell n\) red targets, and the log probability per remaining vertex that child targets are distinct is \[
+ F(z)=-(1-z)\log(1-z)+(6-z)\log(1-z/6).
+\] After their designated positions are exposed the second tags have density \(p(z)=5z/(6-z)\) among the other positions. Work on one interval \(I\) containing \(z\). For a positive child price \(w\le1\), put \(c_I=\max_{z\in I}(F(z)-z\log w)\). At most \((s-\ell)n\le\sigma(a-\ell)n\) remaining rows can be tested, for \(\sigma\ge s/a\) and \(s\le a\). For a test with failure probability \(d p(z)^m\), the admissible row price is any \(v\le1\) with \[
+ \log v\ge\sup_{z\in I}\left[\frac{F(z)-z\log w-c_I}{\sigma}+\log(1-dp(z)^m)\right].
+\] Summing over the tested rows gives an upper bound because the numerator divided by \(\sigma\) is nonpositive. This keeps the same target density at every row of a shore. The verifier takes a certified global tangent to the concave function displayed above. The first term is concave, and the second is concave since \(p^m\) is convex and \(\log(1-x)\) is decreasing and concave. The seven-target oriented regime splits the ordinary-child share at \(.82\).
+
+The fresh-vertex calculation also knows precisely which guard positions hit red vertices. Let \(6Xn\) count all exterior stubs of the shore, \(un\) the green vertices, and \(H\) the first tags on nonsingleton guard positions. Exactly \(\ell n+H\) of those exterior stubs hit red vertices, and at most \(6un\) hit green vertices. The number hitting fresh vertices is at least \(6Xn-\ell n-H-6un\). In the earlier internal-mask tangent with price \(\beta\ge0\), the coefficient per red target consequently drops by \(5\beta\) and each first tag on a guard row incurs \(\beta\). This uses the first mask already present in the calculation. The checker multiplies each Bernstein row coefficient for \(h\) first tags by \(e^{h\beta}\) before evaluating the scalar price.
+
+On \([0,.502]\) the linear cutoff used by the verifier is \(s\ge(1-.502g)/5\), the lower chord of the spectral floor. Together with \(s\le H-f(g)\) it defines the geometry tested on each linear piece of \(f\).
+
+\subsection{A singleton target must have an internal neighbor}
+
+For the two-shore count choose a minimizer of \(s+f(g)\) with the earlier marks breaking ties. Here \(s\) is the separator fraction and \(g\) the absolute shore imbalance. Each slope of \(f\) is at most .3333. A singleton guard on shore \(A\) sees just one vertex \(v\) of \(A\). If \(v\) has no neighbor in \(A\), move both the guard and \(v\) to \(B\). The decrease in \(s\) is \(1/n\) and the change in \(g\) is at most \(3/n\). The objective strictly decreases. This argument also applies with the shores reversed.
+
+\subsection{Counting the extra requirement}
+
+Each red vertex has five stubs left after its designated singleton incidence. Condition on the numbers of exterior slots bearing first tags and on the tag positions, before allocating those positions among particular red vertices. If there are \(m\) red vertices and \(E\) exterior slots among their \(5m\) remaining stubs, put \(e=E/(5m)\). Independent sampling of the slot categories at their empirical proportions, followed by conditioning on the exact totals, costs at most a polynomial factor. The case \(m=0\) contributes one.
+
+The existing mark calculation charges \(w(J)=\theta^{\lfloor J/2\rfloor}\) to a red vertex with \(J\) ordinary-child positions among its five. Any such position is exterior. Under the joint independent categorical model with ordinary, other exterior and internal slots, \(w(J)\ge\theta^2\) and \(w(J)\le1\). The old marginal of \(J\) is preserved. Consequently
+
+\[
+ \mathbb E[w(J)\mathbf1_{\{\text{some internal slot}\}}]
+ \le \mathbb E w(J)-\theta^2 e^5
+ \le \mathbb E w(J)\,e^{-\theta^2e^5}.
+\]
+
+The two tests can be dependent. This inequality accounts for that dependence. Outside the earlier paired-mark regime use \(\theta=1\). A bounded number of exceptional marks changes only a constant factor in the paired-mark regime.
+
+At any \(v\in[0,1]\), use \(e^5\ge 5v^4 e-4v^5\). Writing \(\alpha=\theta^2\) gives an additional factor \(\exp(4\alpha v^5)\) per red vertex and \(\exp(-\alpha v^4)\) per exterior first tag on a nonsingleton guard row. The first is a linear term in the injection charge. Multiplying the Bernstein row weight for \(h\) first tags by the second factor to the power \(h\) implements the other. The weak regime keeps its old unweighted test. Fresh-vertex pairings and green identities are outside the residual assignment to individual red vertices.
+
+\subsection{Eliminating the guard-row distribution}
+
+Let \(\rho_{ij}\) be the probability within \(S\) of \(i\) stubs into \(A\) and \(j\) into \(B\), where \(i,j\ge1,\ h=6-i-j\ge0\). Set \[
+ X=s\sum i\rho_{ij}/6,\quad Y=s\sum j\rho_{ij}/6,\quad V=s-X-Y,\quad L(u)=u\log u .
+\] Ignoring the conditional tests, the expected number of pairs of this type has log rate \[
+ 5[L(a)+L(b)]-L(s)-3[L(a-X)+L(b-Y)]+3L(V)
+ +s\left[H(\rho)+\sum\rho_{ij}\log \binom{6}{i,j,h}\right].
+\] Indeed, choose the vertex partition, assign row types and stub colors, and choose the \(6Xn,6Yn\) stubs of the two shores matched to \(S\). The residual pairing probability contributes \(3\sum P\log P\), with symmetric directed stub table \(P_{AA}=a-X,\ P_{BB}=b-Y,\ P_{AS}=X,\ P_{BS}=Y,\ P_{SS}=V,\ P_{AB}=0\). The shore binomials cancel the \(L(X),L(Y)\) terms. The error by Stirling's formula is \(O(\log n/n)\), uniformly over types. Add \(a\phi_A+b\phi_B+s\sum\rho_{ij}\log(W_i^A W_j^B)\) from the conditional test.
+
+Tangent bounds for \(-L(a-X),-L(b-Y)\) at \(P_A,P_B>0\), followed by the entropy log-sum inequality on rows, give the upper rate \[
+ \begin{split}
+ E={}&5[L(a)+L(b)]-L(s)+3(P_A+P_B-a-b+s-V)
+                   -3(a\log P_A+b\log P_B)\\
+      &+a\phi_A(x_A)+b\phi_B(x_B)+s\log Z(x_A,x_B,V),\\
+ Z={}&\sum_{i,j}\binom{6}{i,j,h}
+          P_A^{i/2}P_B^{j/2}V^{h/2}W_i^A(x_A)W_j^B(x_B).
+ \end{split}
+\] Here \(3L(V)=(s/2)\sum h\rho_{ij}\log V\). The sum \(Z\) contracts the degree-six multinomial tensor against three vectors of local weights. We may relax its three scalar arguments to their full unit intervals, respecting \(x=0\) when a shore has no singletons.
+
+For fixed numerical parameters and \(x_A,x_B,V\), the upper rate is convex in \((a,b)\) when \(s=1-a-b\ge1/6\). Its only nonlinear part is \(5[L(a)+L(b)]-L(s)\), whose Hessian is \(\operatorname{diag}(5/a,5/b)-\mathbf1\mathbf1^\top/s\succeq0\). In polygons extending to smaller \(s\), first upper bound \(-L(s)\) with one common tangent, recovering convexity on the whole polygon. Thus common prices can be verified at the vertices. Endpoints of the geometric regimes represent limits. In particular a sequence tending to the kink from either side satisfies the weaker necessary conditions there. A sequence tending to zero imbalance from either side satisfies the marked test there. Strict negative margins and compactness justify these endpoint reductions with finite-size rounding.
+
+To check the scalar variables, normalize the positive summands of \(Z\) at reference values \(x_A^0,x_B^0\in[0,1)\) and \(V_0\in(0,1]\) to a probability distribution \(\pi\). The marginal indices are \(i,j,h\). Structurally forbidden summands have zero weight throughout the relevant interval. For \(1/p_A+1/p_B+1/2=1\), Hölder's inequality bounds the increment in \(E\) by three one-dimensional calculations. For example, the first is the supremum of \[
+ a[\phi_A(x)-\phi_A(x_A^0)]
+  +\frac{s}{p_A}\log\sum_i\pi_i^A\big[W_i^A(x)/W_i^A(x_A^0)\big]^{p_A}.
+\] The second uses \(B\). The last is the supremum of \(-3(V-V_0)+(s/2)\log\sum_h\pi_h^S(V/V_0)^h\). Only positive marginal terms enter ratios. The checker uses the concavity of \(\phi\) and interval derivatives of the row factors to majorize the functions on closed rational intervals. Concavity of the tilt term follows from the perspective of the logarithm. The marks integral for \(M_5\) is polynomial of degree at most eleven on each piece and is integrated with exact rational weights. Decimal witnesses select prices and tangent points. The signs are checked with 100-bit outward-rounded Arb arithmetic.
+
+Here each shore factor and row weight includes all of the applicable changes derived above. At balance the 25-target test applies when both shores supply sufficiently many neutral moves. Otherwise the orientation with boundedly many neutral moves on one shore applies even in the limit \(g=0\). A bounded number of exceptional rows or slots contributes a polynomial factor after their identities are specified. The continuous cutoff can be bounded on a closed interval with the more permissive endpoint on each side. The verifier checks the full intervals, both possibilities for the ordinary-child share, and every geometric corner. The cutoff grid partitions probabilities in an upper bound on the expectation; it does not prescribe marks on a particular graph.
+
+\section{Counting three anticomplete groups}\label{branchapp}
+
+First consider the guard mass \(s=.2968\), reached by proportional trimming when the minimum blocker is smaller. Put \(g_0=.04698\), so every group has mass at most \(A_0=(1-s-g_0)/2\) by the two-shore lemma. Every group therefore has mass at least \(g_0\). For a half-edge frequency matrix \(P\) with marginals \(p\), counting the colorings, assigning the slots and pairing the slots gives log rate \(3H(P)-5H(p)\). Indeed the three factors have log rates \(H(p)\), \(6(H(P)-H(p))\) and \(-3H(P)\). Diagonal pairing counts are double factorials; Stirling's \(O(\log n)\) error is uniform up to zero counts.
+
+For fixed \(p\), the entropy maximum \(P^*\) on allowed entries has \(P^*_{ij}=x_ix_j\). Write \(z=x_S\). The positive solution is determined by \[
+ p_i=x_i(x_i+z),\quad i=1,2,3,\qquad s=z(z+x_1+x_2+x_3).
+\] The equation in \(z\) obtained by substitution is continuous and strictly increasing from zero to infinity, since each \(z x_i=p_i-x_i^2\) increases with \(z\). These equations give precisely the required marginals. Moreover \(H(P)=H(P^*)-D_{\rm KL}(P\Vert P^*)\) since the cross entropy is constant at those marginals. Denote the maximal rate by \(L(p)\).
+
+For fixed \(s\), transferring mass from a smaller to a larger branch increases \(L\) whenever all branch fractions exceed \(5s^2/16\). Indeed, normalization implies \(z+x_1+x_2+x_3\ge1\), so \(z\le s\). The derivative for exchanging mass between branch coordinates \(i,j\) is the difference of the logarithms of \[
+        p_i^5/x_i^6=(x_i+z)^5/x_i .
+\] This follows from the entropy multipliers \(-2\log x_i\) for variations of \(H(P^*)\). The expression increases in \(x_i\) when \(4x_i>z\), which follows from \(p_i>5s^2/16\). The chosen gap satisfies this bound. Thus under the cap \(A=(1-s-g)/2\) the largest rate occurs at \((A,A,g,s)\).
+
+For rigorous upper evaluations, arbitrary rational positive weights \(y_i\) give \[
+ L(p)\le 3\log Z -6\sum_i p_i\log y_i+5\sum_i p_i\log p_i,
+ \qquad Z= y_S^2+\sum_{i=1}^3(y_i^2+2y_S y_i).
+\]
+
+Here \(H(v)=-\sum_jv_j\log v_j\), with \(0\log0=0\). Use the four trial weights \((.4698,.4698,.1308,.2285)\) in the order \(A,B,C,S\). The raw check evaluates this inequality at \((A_0,A_0,g_0,s)\). For the larger values of \(s\) we use the minimum hitting set without padding. In this appendix \(C\) in a group index denotes the third group \(C'\) of the main text.
+
+Among all minimum hitting sets and all ordered anticomplete partitions of their complements into three groups of size at most \(tn\), maximize \((|A|,|B|)\) lexicographically. Write the group fractions \(a\ge b\ge c\). Every such partition has the same spare-capacity guarantee. Conversely a guard set whose complement has such a partition hits the whole family. This permits exchanges among arbitrary partitions. Record the counts of the six neighbors of each guard as \((i,j,l,r)\) in \((A,B,C,S)\). For all sufficiently large \(n\), \[
+ j+l\ge2,\qquad i+l\ge1,\qquad i+j\ge1,\qquad(i,l)\ne(0,1).
+\] If every free neighbor is in just one group, release the guard into it. If there is precisely one neighbor outside \(A\) among the free vertices, guard that neighbor and release the guard into \(A\), increasing \(|A|\). If there is no neighbor in \(A\) and exactly one in \(C\), release the guard into \(B\) and guard that neighbor in \(C\), increasing \(|B|\) at fixed \(|A|\). All allowed rows have at least three free neighbors.
+
+Two further restrictions will enter the count.
+
+\begin{itemize}
+\tightlist
+\item
+  Every component in \(B\) or \(C\) has more than \(C_0\) vertices, since moving a smaller whole component into \(A\) increases \(|A|\). Each such branch has minimum internal degree at least one and at most \(n/C_0\) components. Its internal edge count is at least its order minus \(n/C_0\).
+\item
+  Mark each guard with \(i=1,l=0\). Their unique neighbors in \(A\) are all distinct. Two meeting the same vertex could both be released into \(B\) by guarding that one vertex in \(A\). This contradicts the minimum number of pebbles.
+\end{itemize}
+
+\subsection{Counting the remaining guard placements}
+
+Use the configuration model and natural logarithms. Write \(p=(p_A,p_B,p_C)=(a,b,c)\). Let \(P\) be the joint law of endpoint colors of a directed random edge, normalized to sum to one. Write \(t_i=P_{iS}\), \(l_i=P_{ii}=p_i-t_i\), \(z=P_{SS}=su\), and \(d=\sum l_i=1-2s+z\). No cross-branch entry is allowed and \(0\le u\le1/2\) by the guard-row restrictions. Let \(R\) be the distribution of the six ordered destination colors of a guard. Before the distinctness and internal constraints, the log expected number of partitions of these types, divided by \(n\), is at most \[
+ H(a,b,c,s)+sH(R)+6\sum_i p_i H_2(t_i/p_i)-3H(P)+O(\log n/n).
+\] The terms count vertex labels, destination choices on the guard and branch stubs, and pairings of compatible stubs, respectively. All type counts are polynomial in \(n\) at this fixed degree. Expanding entropy yields \(5\sum p_i\log p_i-s\log s-3\sum l_i\log l_i+3z\log z+sH(R)\), up to the same error.
+
+If \(mn\) rows are marked, their named target stubs are uniformly sampled without replacement out of all \(6an\) stubs in \(A\), after averaging the choice of the \(A\)-to-\(S\) mask. This exposure is independent of the masks in \(B,C\). The probability of hitting distinct vertices is at most \[
+ \prod_{j=0}^{mn-1}\frac{6an-6j}{6an-j}
+ \le \exp[-5m^2 n/(12a)+O(1)] .
+\] The probability is zero when \(mn>an\). For a nonnegative price \(\tau\), the resulting additive exponent is at most \(-\tau m+3a\tau^2/5\).
+
+In each branch \(i=B,C\), a uniform internal-stub mask of density \(v'=l_i/p_i\) has the independent Bernoulli law conditioned on its total at the mean. This conditioning costs at most a polynomial factor. The requirement of an internal neighbor therefore contributes at most \(p_i g(v')\), where \(g(v)=\log(1-(1-v)^6)\) is concave. Use its tangent at any \(0<v_i<1\), with slope \(b_i=g'(v_i)\). The internal edge count also gives \(l_i\ge p_i/3-O(1/C_0)\). For prices \(\lambda_i\ge0\), add \(\lambda_i(l_i-p_i/3)+O(1/C_0)\) to the upper bound.
+
+For real \(x_A,x_B,x_C\), let \(W\) be the sum over allowed guard rows of their six-slot multinomial multiplicity times \(\exp(i x_A+j x_B+l x_C-\tau\mathbf1_{i=1,l=0})\). The entropy bound for the weighted row gives \(sH(R)-\tau m\le s\log W-6\sum t_i x_i\). Put \(\beta_A=0\) and \(\beta_i=b_i+\lambda_i\) for the other branches. Maximizing over the \(l_i\) subject to their sum \(d\) now gives the following upper exponent, up to \(O(\log n/n)\): \[
+\begin{split}
+ 5\sum_i p_i\log p_i -s\log s-3d\log d+3z\log z
+ &+s\log W-6\sum_i p_i x_i
+ +3d\log\sum_i\exp(2x_i+\beta_i/3)\\
+ &+3a\tau^2/5+\sum_{i=B,C}p_i[g(v_i)-v_i b_i-\lambda_i/3].
+\end{split} \tag{B1}
+\] The checker uses this one-generation estimate wherever its prices suffice. The two-generation estimate below covers the remaining boxes. To check coverage put \(w_i=p_i/(1-s)\). The sorted triples lie in the triangle with vertices \(U=(1/3,1/3,1/3)\), \(V=(K,K,1-2K)\) and \(W'=(K,(1-K)/2,(1-K)/2)\), where \(K=1/2\). Parametrize by \(w=(1-A)U+A[(1-B)V+BW']\), \(A,B\in[0,1]\). At fixed prices (B1) is separately convex in \(A,B\), since \(\sum p_i\log p_i\) is convex and everything else is affine in the branch sizes. It is also convex in \(u\) since \(d>z\). At \(u=0\) use continuity. Its second derivative in \(s\) is \[
+ 5/(1-s)+(3u-1)/s-3(2-u)^2/d>-34 .
+\]
+
+Here \(C_0\) denotes the additive slack in the hitting-set budget. The curvature estimate applies throughout \([.2968,H]\), and on a guard interval \([l,h]\) it costs \(34(h-l)^2/8\) in the corner test.
+
+Consider guard rows with no neighbor in \(C\). If a bounded set of these rows has fewer distinct neighbors in \(A\) than rows, put those neighbors under guard and release all the rows into \(B\). Thus every such row set must satisfy Hall's inequality when the destination branch has enough spare vertices.
+
+A singleton row has exactly one neighbor in \(A\) and none in the third group. Call its target red. For every other row under consideration, at least one target is nonred. Otherwise the row, together with the singleton rows of all its distinct targets, violates Hall's inequality. Call a row with exactly one nonred target a child, and color that target green. All green targets are distinct. If two children shared theirs, add the singleton rows for all their red targets and release one more guard than required. Finally, any row with at least two nonred targets has at least one nongreen target. Otherwise take that row, one child for each of its green targets, and all singleton rows supporting this group. There is one more row than distinct targets. All three exchanges use boundedly many rows because the degree is six. This strengthens the counting restriction on the same adversarial pebble positions.
+
+Write \(z_1\) for the fraction of vertices of \(A\) that are red and \(z_2\) for the green fraction among the nonred vertices. At a stage with \(an\) available vertices and \(zan\) specified target stubs, the probability of distinct vertices has log rate \(aF(z)\), with uniform error \(O(\log n/n)\), where \[
+ F(z)=-(1-z)\log(1-z)+(6-z)\log(1-z/6),\qquad q(z)=5z/(6-z).
+\] Indeed the probability is \((an)_{zan}6^{zan}/(6an)_{zan}\). After the designated stubs are used, the remaining positions incident to these vertices form a uniform mask of density \(q(z)\). This exposure can be implemented by a uniform permutation onto labelled slots, including the internal slots of \(A\), with their pairings drawn separately. Conditional on the first mask, the green designated stubs are sampled uniformly out of the six stubs on every nonred vertex. The same calculation therefore applies twice. When a pool is empty set its fraction to zero. At each stage independent Bernoulli mask bits conditioned on their specified total give the exact uniform mask and cost just a polynomial factor in an upper bound.
+
+Put \(t_1=.32,t_2=.142\), \(r=q(z_1), t=q(z_2)\). Give a singleton row the weight \(e^{-t_1}\). For a nonsingleton row with no neighbor in \(C\) and \(i\) neighbors in \(A\), the average mask weight is at most \[
+ B_i=i(1-r)r^{i-1}e^{-t_2}
+      +\sum_{j=2}^i \binom{i}{j}(1-r)^j r^{i-j}(1-t^j).
+\] Here zero nonred targets fail, one incurs the child price, and \(j\ge2\) must avoid an all-green set. The only possible \(i\)'s are 2, 3 and 4, since the row already has at least two neighbors in \(B\). All other guard rows retain weight one. With \(m_1=az_1\) and \(m_2=a(1-z_1)z_2\) fixed, inserting the two row prices adds back \(t_1m_1+t_2m_2\) in the upper exponent. After this insertion one can sum over all iid mask outcomes without imposing the two totals for these rows. There are polynomially many choices of the original totals. The resulting replacement for the singleton square-completion term in (B1) is \[
+ a[ F(z_1)+t_1 z_1+(1-z_1)(F(z_2)+t_2 z_2)] .
+\] Use the guard polynomial with these new row weights in (B1). The branch terms and the entropy maximization over internal-stub masses are unchanged by this exposure on \(A\).
+
+For completeness the numerical certificate works on the \emph{closed} sorted shape triangle \(K=1/2\), including \(c=0\), and the entire interval \([L,h]\) of guard masses in the current job. It allows the simpler one-generation prices where these already suffice. To verify the two extra continuous occupancy variables, use \[
+ F(z)\le -5z^2/12-35z^3/216-215z^4/2592 .
+\] The remaining terms of the logarithm series are nonpositive. Round \(e^{-t_2}\) upward to a multiple of \(10^{-9}\) in \(B_i\). If \(W_*\) is the corresponding trial polynomial at \((z_1,z_2)=(.15,.092)\), then \(\log W\le\log W_*+(W-W_*)/W_*\). Add the same curvature allowance \(34(h-L)^2/8\) for the separator mass. Multiplying by the positive denominator \((1-z_1/6)^4(1-z_2/6)^4\) leaves a polynomial of degree at most eight in each variable. The checker converts its rational basis functions to Bernstein form exactly and encloses the price coefficients with Arb. Upper-rounded midpoint subdivision certifies negativity on the entire occupancy square.
+
+We also charge for the absence of isolated internal edges of the second group. If its fraction is \(b\) and its internally directed stub fraction is \(l\), its internal pairing uses \(6ln\) positions. If there are \(L\) degree-one vertices, avoiding a leaf-leaf pair costs at most \(\exp(1/2-\lambda L+3\lambda^2ln)\) for any \(\lambda\ge0\), by exposing the leaf partners successively and completing a square. An empty internal pool has \(L=0\) and satisfies the same bound. The uniform internal mask has its independent Bernoulli law conditioned on the total at its mean, at polynomial cost. With \(v=l/b\), \(\delta=1-e^{-\lambda}\), each group vertex therefore contributes log price \[
+ g_\lambda(v)=\log\big(1-(1-v)^6-6\delta v(1-v)^5\big)
+\] together with the separate linear term \(3\lambda^2l\). The polynomial inside the logarithm is positive on \((0,1]\) and concave for \(0\le\delta\le1/6\). The tangent to \(g_\lambda\) at the stored price \(v_B\) is a global upper bound. The checker takes \(\lambda=\min((1-v_B)^5,.04)\). All other guard and branch constraints from the earlier three-branch certificate still hold. The coefficient correction is linear in \(b,l\), so the shape-box and Bernstein bounds retain their previous curvature guarantee.
+
+For the three-group blocker \((A,B,C,S)\), a red target in \(A\) is the unique \(A\)-neighbor of a guard missing \(C\). If this target has no internal neighbor, the same move into \(B\) saves a guard. A green target satisfies the same constraint. Its child guard misses \(C\) and sees just that target outside the red targets in \(A\). Put the at most three red neighbors of this guard into \(S\). Release their singleton guards and the child, and move the isolated green target to \(B\). This saves one guard. The original slack lemma supplies the boundedly many spare vertices required in \(B\), including at guard counts within a fixed additive constant of the target height.
+
+In the three-branch count the red and green residual slots are disjoint pools. Conditional on the tag positions, assignments to the labeled stubs within each pool are independent. There are no shared mark prices. Use \(\alpha=1\) in each pool, and charge only the exterior tags appearing in tested nonsingleton rows that miss \(C\). Omitting other tags increases the bound. If a row has \(i\) positions in \(A\), put \(r=5z_1/(6-z_1)\), \(p=5z_2/(6-z_2)\), and let \(\rho\) be a rational upper rounding of \(e^{-v^4}\). Its new weight is
+
+\[
+ i(1-r)(\rho r)^{i-1}e^{-t_2}
+ +\sum_{j=2}^i \binom{i}{j}(1-r)^j(\rho r)^{i-j}
+       [(1-p+\rho p)^j-(\rho p)^j].
+\]
+
+The first term assigns a green target and charges its designated position through the old child price. The other terms exclude the all-green event on the \(j\) nonred positions. The linear charge per unit mass in \(A\) increases by \(4v^5[z_1+(1-z_1)z_2]\). Multiplying by the previous positive denominator still gives degree at most eight in each variable, so exact Bernstein subdivision and the old guard-height curvature allowance apply. Ordinary one-generation leaves may still use the old certificate.
+
+\section{From cut prices to Gaussian integrals}\label{sweepapp}
+
+\subsection{A price whose minimizing cuts fit together}
+
+Fix a graph and any order of its vertices. Write \(S\) for a prefix, \(g(S)=|N(S)\setminus S|\), and \(k_u=|N(u)\cap S|\). A high vertex means a vertex outside \(S\). It is private to \(v\in S\) if \(N(u)\cap S=\{v\}\). Let \(H_v\) count the high vertices private to \(v\), and set \(D_v=(H_v-1)_+\), taking zero outside \(S\). For \(Z\subseteq S\) put
+
+\[
+ Q(S,Z)=\tfrac23|S\setminus Z|
+       +\sum_{u\notin S}\min\left(1,\frac{k_u+2|N(u)\cap Z|}{3}\right),
+ \qquad q(S)=\min_{Z\subseteq S}Q(S,Z).
+\]
+
+Then, for an absolute constant independent of the graph and its order,
+
+\[
+ \operatorname{pw}(G)\le\max_{S\text{ prefix}}q(S)+O(1),\qquad
+ q(S)\le g(S)-\tfrac23\sum_v D_v.                                      \tag{C1}
+\]
+
+The distinction between the two inequalities matters. The first optimizes all decisions together and joins the resulting bags. The second is one feasible choice for estimating that optimum on a covering tree.
+
+To prove the second inequality set \(Z=S\setminus\{v:H_v\ge 2\}\). Each delayed vertex costs \(2/3\). Each of its private high neighbors now costs \(1/3\) in place of one. Different delayed vertices have disjoint private neighbors. Every other high contribution stays the same or decreases.
+
+For the first inequality use the two bit families \(s_v=1_{v\in S}\) and \(z_v=1_{v\in Z}\). The joint objective is submodular on the lattice \(Z\subseteq S\). Indeed, a truncated nonnegative modular sum is increasing and submodular. Multiplying it by \(1-s_u\) preserves submodularity because the underlying graph is simple and the sum uses only neighbor coordinates. The delay term is modular. Union and intersection preserve feasibility, so partial minimization gives a submodular \(q\). There is a unique inclusion-minimal minimizing \(Z(S)\), the intersection of all the minimizers. For \(S\subseteq T\) apply the submodular inequality to the two minimal minimizing pairs. Their intersection and union are again optimal at \(S,T\), respectively. Thus \(Z(S)\subseteq Z(T)\).
+
+Define a bag at each cut by taking every delayed low vertex \(S\setminus Z(S)\) and every high vertex \(u\) with \(k_u\ge3\) or \(N(u)\cap Z(S)\ne\varnothing\). Call it \(C(S)\). It covers all crossing edges. A high frontier vertex omitted from this bag has \(k_u=1\) or \(2\), and still costs at least \(1/3\) in \(Q\). A retained high vertex costs one. Therefore
+
+\[
+ Q(S,Z(S))\ \ge\ \tfrac13 g(S)+\tfrac23|C(S)|.
+\]
+
+Choosing \(Z=S\) gives \(q(S)\le g(S)\), hence \(|C(S)|\le q(S)\). Up to its own pivot a vertex can only enter these bags, and after its pivot it can only leave them.
+
+At successive cuts keep their common vertices and the pivot throughout the transition. Write \(X\) for the other exiting vertices and \(Y\) for the other entering ones. All of \(X\) belonged to the old prefix, and every \(y\in Y\) was previously outside the bag, so \(y\) has \textbf{at most two neighbors in \(X\)}. This gives a transition at most a constant above the larger of the two bags. One direct proof starts at the new bag, returns one exiting vertex of \(Y\) at a time in this reversed traversal, and introduces its neighbors in \(X\) before dropping it. Regard the sets of neighbors of size two as edges on \(X\), with size-one sets as loops. In each nonempty connected component order the sets so that after the first every set touches an already introduced vertex. Within a component the first set costs at most one net slot, and all later sets cost at most zero net slots. A component with positive total net cost is a tree and costs just one in total. Process components of nonpositive total cost first, then the positive ones. Empty sets can be processed first and isolated vertices of \(X\) added last. The peak is at most one over the larger endpoint after completed sets, and adding the neighbors before dropping their old vertex costs at most a further two. Keeping the pivot throughout adds at most one. Every edge changing its covering endpoint is present in a transition bag, and the monotonicity on either side of a pivot gives the interval property. This proves (C1).
+
+\subsection{A simultaneous covariance comparison}
+
+Restrict first to degrees between three and seven. In the universal covering tree of a connected component, choose a lift \(\tilde v\) of each prospective root \(v\). Start a walk at \(\tilde v\), with uniform first step and each subsequent step uniform among the edges other than the one just used. For a tree vertex \(w\) at distance \(h\) let \[
+ a_{\tilde v}(w)^2=\frac{1}{R+1}
+       \Pr(\text{the walk is at }w\text{ after }h\text{ steps})\,
+       \mathbf1_{h\le R},
+\] taking nonnegative square roots. The vector has norm one because each shell contributes \(1/(R+1)\). With \(\pi\) the covering map, define \[
+ b_v(x)=\left(\sum_{\pi(w)=x}a_{\tilde v}(w)^2\right)^{1/2},
+ \qquad Y_v=\sum_x b_v(x)Z_x,\quad Z_x\text{ independent standard normals}.
+\] Covering symmetries make this independent of the chosen lift. This is a radius-\(R\) labeling of the graph. For \textbf{any} two lifts in the same covering tree, Cauchy--Schwarz separately in the fibers gives \[
+                   \mathbb E[Y_vY_u]\ge
+                         \langle a_{\tilde v},a_{\tilde u}\rangle.          \tag{C2}
+\] Hence all entries of the covariance matrix in one lifted neighborhood can be compared simultaneously.
+
+At a root of degree \(i\) consider its \(i\) lifted branches. Each has limiting squared mass \(1/i\). For the vector at a neighbor of degree \(j\), the ratio to the root vector tends in the bulk shells to \[
+     \sqrt{i(j-1)/j}\ \text{on that branch},\qquad
+     \sqrt{i/[j(i-1)]}\ \text{on the other branches}.
+\] Indeed, deleting the first step of a path into the neighbor's own branch replaces its transition probability \(1/(j-1)\) by \(1/j\), and eliminates the first-step probability \(1/i\). On another branch insert the step from the neighbor to the root. The root and cutoff shells have total squared mass \(O(1/R)\); all ratios in the common interior are exact. These identities are uniform even when the deeper branches have different degree patterns. The limiting tree covariance is therefore realized by a standard root label \(Z\) and its neighbors \[
+ r_{ij} Z+\sigma_{ij}U_j,\qquad
+ r_{ij}=\frac{\sqrt{i-1}+\sqrt{j-1}}{\sqrt{ij}},\qquad
+ \sigma_{ij}=\sqrt{1-r_{ij}^2}.                                          \tag{C3}
+\] Here \(U_j\) indexes the individual branch, with repetitions of a degree allowed. These residuals are independent of \(Z\), have variance one and have pairwise correlation \(-1/(i-1)\). Indeed their coefficient vectors are the unit centered indicators of distinct branches of the uniform \(i\)-point space. Equal degrees recover the regular-tree Gaussian wave at the upper spectral edge.
+
+Equivalently let \(\mu_v\) be the law of the infinite nonbacktracking ray from a lifted vertex, viewed as a measure on the ends of the covering tree. Across an edge the ratio \(d\mu_u/d\mu_v\) is the square of the corresponding branch ratio just computed, constant on each of the two sides. With any fixed reference vertex \(o\), the vectors \(\sqrt{d\mu_v/d\mu_o}\) in \(L^2(\mu_o)\) realize the limiting Gram matrix of every finite tree patch. To verify the limit, fix a path length \(h\) between two roots. Off that path, the products of transition ratios agree with the ratios on cylinders of ends. In a shell of radius greater than \(h\), the mass of each cylinder distinguished by where the walk leaves the path equals its \(\mu_v\)-mass. Only \(O(h)\) initial and final shells can differ between the inner product and this boundary expression. Their mass vanishes as \(R\) increases with \(h\) fixed. This realizes the branch orthogonality used for the subsequent two-neighborhood calculation.
+
+Give vertex \(v\) score \(y_v=Y_v+s_i\) for degree \(i\), with \((s_3,\ldots,s_7)=(-448,-224,0,165,544)/4096\). In the increasing order of scores use the outer frontier, the vertices above a cut \(t\) with some neighbor below. Reversing the ordering gives the usual vertex-separation convention. Its expected contribution from a vertex is its upper-tail probability minus the probability that the vertex and all its neighbors exceed their thresholds. Increasing off-diagonal entries of a Gaussian covariance matrix with fixed diagonal can only increase the latter probability, also for unequal coordinate thresholds. Plackett interpolation~\cite{sparse-plackett} gives this from nonnegative conditional orthant probabilities. Singular endpoints follow by continuity, since the one-dimensional marginals have no atoms. Apply it first to the actual and lifted finite-radius matrices using (C2), then let \(R\) tend to infinity on the covering tree. The expected outer frontier is bounded above by (C3) with a uniform vanishing error.
+
+\subsection{Transferring a global optimum through a graph cover}
+
+Use the nonnegative radius-\(R\) coefficients of the nonbacktracking walk on the universal covering tree. To obtain the coefficient at a base vertex, take the Euclidean norm of the coefficients in its fiber. Independent standard normals at the base vertices with these coefficients give unit-variance scores, with the established shift at each degree.
+
+Let \(\pi:H\to G\) be a finite regular \(p\)-sheeted graph cover. For each fixed \(S\subseteq V(G)\),
+
+\[
+ q_H(\pi^{-1}S)=p\,q_G(S).                                               \tag{C4}
+\]
+
+Indeed, the inclusion-minimal optimizer upstairs is fixed by all deck transformations, since both the objective and the fixed input are invariant. Transitivity on each fiber therefore makes this optimizer the pullback of a base set. For either such set the objective scales by \(p\). This argument applies also to other deck-invariant submodular sums with nested binary decisions. For the unweighted minimum crossing cover, (C4) also follows by lifting both a maximum matching and a minimum cover.
+
+Pull the Gaussian scores on \(G\) back to \(H\), and compare with the scores obtained from fresh independent normals on \(H\). The means and variances agree. Every covariance of the pulled scores dominates the corresponding fresh covariance, since the base coefficient at a vertex is the Euclidean norm of the intermediate-cover coefficients in its fiber. Apply Cauchy--Schwarz in each fiber. The Gaussian supermodular order~\cite{sparse-mueller} gives the comparison used here. Increasing the Gaussian covariances decreases the expected value of a submodular function of threshold bits. Along a covariance interpolation the derivative for a coordinate pair is its threshold density times the conditional expected mixed difference, which is nonpositive. Add vanishing independent Gaussian noise to treat singular endpoints. Thus, writing \(S_G(t),S_H(t)\) for the respective fresh cuts, (C4) gives
+
+\[
+ \mathbb E q_G(S_G(t))\le p^{-1}\mathbb E q_H(S_H(t)).                   \tag{C5}
+\]
+
+\subsection{Uniform degree prices}
+
+Let \(F_i(h)\) be the CDF of the maximum of \(i\) standard Gaussian simplex coordinates with correlation \(-1/(i-1)\). It vanishes for \(h\le0\). For \(h>0\), \[
+ F_2(h)=2\Phi(h)-1,\qquad
+ F_i'(h)=i\phi(h)F_{i-1}\big(h\sqrt{i/(i-2)}\big)\quad(i\ge3).
+\] To see this condition one coordinate at the threshold. The others have conditional mean \(-h/(i-1)\) and, after recentering and rescaling, are the regular simplex with one fewer coordinate.
+
+Condition the root at \(Z=t-s_i+x,\ x\ge0\). The chance of being active is the probability of the union \(U_j\le b_j\) for at least one branch, with \[
+        b_j=\frac{(1-r_{ij})t+r_{ij}s_i-s_j-r_{ij}x}{\sigma_{ij}} .
+\] Choose a pivot threshold \(b_p\) in the allowed support. Let \(m\) and \(M\) be respectively the minimum and maximum of all thresholds in that support, \(p_j=\Phi(b_j)\), and \(D_i(z)=F_{i-1}(-z\sqrt{i/(i-2)})\). The following upper bounds the union: \[
+ 1-F_i(-b_p)
+   +D_i(m)\sum_j(p_j-p_p)_+-D_i(M)\sum_j(p_p-p_j)_+.                    \tag{C6}
+\] Indeed the derivative with respect to the marginal probability \(p_j\) is the conditional probability of all the other coordinates exceeding their thresholds given \(U_j=b_j\). As one moves the thresholds from the common pivot, that derivative lies between \(D_i(M)\) and \(D_i(m)\), by the same conditional simplex formula and monotonicity. Integrate along coordinate segments. Coincident or singular boundaries follow from continuity.
+
+Use (C6), the trivial cap of one, and the sum of the marginal probabilities, integrating against \(\phi(t-s_i+x)\). In each threshold bin the mixed-star checker rounds all integrals upward. It chooses the best available pivot separately on each \(x\) panel. For a lattice cell it first upper bounds the union by evaluating the whole threshold vector at the upper endpoint of \(t\) and the left endpoint of \(x\). Each \(b_j\) increases with \(t\) and decreases with \(x\). Applying (C6) to this \emph{single vector} permits lower as well as upper bounds for its coordinates. It also bounds the central density throughout the cell. Beyond \(x=6\) it uses a union bound times the remaining central Gaussian mass.
+
+More explicitly, let \(J(S)\) count high vertices with exactly two low neighbors, each of which has a private high neighbor. For \(Z\subseteq S\) define the existing simultaneous variable price \[
+ q(S)=\min_{Z\subseteq S}\left[\tfrac23|S\setminus Z|
+       +\sum_{u\notin S}\min\left(1,(k_u+2|N(u)\cap Z|)/3\right)\right].
+\] Taking \(S\setminus Z=\{v:H_v\ge1\}\) gives the pointwise inequality \[
+ q(S)\le g-\tfrac23\sum_{v\in S}(H_v-1)_+-\tfrac13 J(S). \tag{C7}
+\] Indeed each newly delayed low vertex costs \(2/3\), each private high neighbor saves \(2/3\), and a high vertex counted by \(J\) drops from one to \(2/3\). The minimizing sets for the original price are nested. At any transition, each new high name that previously lay outside the bag has at most two old neighbors. The transition lemma implements the tests with \(\max_S q(S)+O(1)\) names. The regular-cover comparison applies to this same submodular \(q\). We use (C7) to estimate the price after passing to tree neighborhoods.
+
+\subsection{Computing a lower bound for the tree saving}
+
+Write \(r_{ij},\sigma_{ij}\) for the walk parameters in (C3), and \(s_i\) for the numerical degree shift in this section only. Fix a root of degree \(i\) at bare value \(z=t-s_i-w,\ w\ge0\). A selected neighbor of degree \(j\) is high at bare value \(y=t-s_j+u,\ u\ge0\). Define its first-star residual \(a_j=(y-r_{ij}z)/\sigma_{ij}\).
+
+At this neighbor the residual for the edge back to the root is \((z-r_{ij}y)/\sigma_{ij}\). Given this coordinate, the remaining \(j-1\) simplex residuals have common mean minus that coordinate divided by \(j-1\). Their centered residuals are a regular simplex scaled by \(\sqrt{j(j-2)}/(j-1)\). These contrasts are independent of the \emph{whole} first star and of the corresponding contrasts in other branches. Indeed, in the branch representation of the walk coefficients, a contrast between two forward branches of this neighbor is supported on their union. It has zero sum against the neighbor's vector, and every first-star vector is a constant multiple of that vector on these forward branches. The constant may depend on the first-star vector. Contrasts in different first branches have disjoint support. These are exact orthogonalities in the shell limit; boundedly many initial and final shells have vanishing total mass.
+
+Consequently, given \(z,y\) and any other first-star values, the chance that all the other neighbors of this neighbor are high is bounded below by \(F_{j-1}(\min_{3\le h\le7} H_h)\), where \[
+ H_h=\frac{r_{jh}y-\dfrac{\sigma_{jh}}{j-1}
+                 \dfrac{z-r_{ij}y}{\sigma_{ij}}+s_h-t}
+               {\sigma_{jh}\sqrt{j(j-2)}/(j-1)} .
+\] This covers all actual grandchild degree types. For a prescribed pair of first neighbors, their conditional standardized residuals have correlation \(\rho=-1/(i-1)\). Their joint density dominates the product of \(\phi(a_j/\sqrt{1-|\rho|})/\sigma_{ij}\) and its counterpart for the second neighbor, divided by \(\sqrt{1-\rho^2}\). This follows from \(-2\rho xy\le|\rho|(x^2+y^2)\). The two conditional private-branch probabilities multiply given the root and these two values.
+
+To price the saving, count ordered private pairs. For \(H_v\ge2\) each such pair receives \(1/H_v\), giving exactly \(H_v-1\) altogether. Conditional Jensen lower bounds the expected share of a prescribed private pair by the reciprocal of the conditional mean of \(H_v\). Here is a bound on that mean retaining information about the other neighbors. Define \[
+ b=\min_j\frac{t-s_j-r_{ij}z}{\sigma_{ij}},\qquad
+ \sigma_*=\max_j\sigma_{ij}.
+\] If their excesses have sum at least \(2e\), the sum of their standardized residuals is at least \(2b+2e/\sigma_*\). Conditional on these two residuals, any other first-star residual has mean minus their sum divided by \(i-2\). Its conditional variance is \(\nu^2=i(i-3)/[(i-1)(i-2)]\). Conditioning also on the two private branches does not change this law, by the orthogonality above. For \(i>3\), the probability that another neighbor is high, hence an upper bound on its probability of being private, is at most \[
+  q_e=\Phi\left(-\frac{i b+2e/\sigma_*}{(i-2)\nu}\right).
+\] For \(i=3\) the third value is determined. Take \(q_e=0\) if \(3b+2e/\sigma_*\ge0\), and one otherwise. The pair's expected share is therefore at least \(d_e=1/[2+(i-2)q_e]\). These guaranteed shares increase with \(e\).
+
+For each threshold interval the verifier integrates the product lower density and CDFs over \(0\le w,u,u'\le5/2\), using cells of side \(1/64\), refined to \(1/128\) for threshold bins of length at most \(1/256\). Restriction to this box gives a lower bound. Group each branch excess into bands of width \(1/4\). For two bands with lower endpoints \(b_1,b_2\), the lower price \(d_{(b_1+b_2)/2}\) applies throughout the product. Conditional on the root cell and these bands, the branch density and branch-event lower bound factorize. The verifier takes affine extrema at the cell corners, lower-bounds Gaussian densities by the farthest absolute argument, and lower-bounds the increasing simplex CDF at the smallest argument. Integrating yields a matrix of rates for ordered degree pairs. For root counts \(n_j\) the pair \(j,l\) occurs \(n_j(n_l-\mathbf1_{j=l})\) times. Multiply the sum by \(\alpha_v\).
+
+A further charge retains information from the \emph{second} neighborhood. Call a root good if its own degree and all its neighbors' degrees lie in \(J=\{5,6\}\). For every star compute a universal lower saving \(d_v\). For a good root with good neighbors recompute the lower saving \(d_v^J\) restricting all first- and second-neighbor types to \(J\). Choose a common nonnegative bonus \(\delta\) at most the smallest certified \(d_v^J-d_v\) over all good root types, or use zero if the difference of the rounded certificates is negative. Deduct \(\delta\) for every good root and return it for every adjacent bad neighbor. A good root with any such neighbor then pays back at least the extra deduction. For a bad root of degree five or six, at most its number of neighbors of degrees in \(J\) can be good. A bad root of any other degree cannot have a good neighbor. Thus the repayments can be upper bounded by a linear charge depending only on the bad root's first neighborhood. One more bounded price \(\delta\) in the transfer computation verifies the resulting sum. This accounts specifically for the degree-five and degree-six mixtures that were costly in the first-neighborhood calculation.
+
+\subsection{Verifying how frequently two names can be shared}
+
+Use the Gaussian scores on the covering tree. Let \(t\) be the threshold and \(s_i\) the shift at degree \(i\). At a root of degree \(i\) with bare score \(z\), the neighbor of degree \(j\) has bare score \(r_{ij}z+\sigma_{ij}A_j\), where \[
+ r_{ij}=(\sqrt{i-1}+\sqrt{j-1})/\sqrt{ij},\qquad \sigma_{ij}=\sqrt{1-r_{ij}^2}.
+\] The \(i\) residuals form a standard Gaussian simplex, have sum zero and off-diagonal correlation \(-1/(i-1)\). Write \(F_m\) for the CDF of the largest of \(m\) such standard simplex residuals. The forward contrasts in disjoint subtrees are independent. This holds one level deeper here than in the private-neighbor estimate. To see the recursive independence, at any fixed vertex split the boundary weight of its incoming branch uniformly among its forward children. In the interior walk shells every previously revealed exterior vector is constant relative to this weight on the forward children, by cancellation of the common forward path probabilities. Centered contrasts of child branch indicators are therefore orthogonal to the exterior vectors and to contrasts in disjoint forward subtrees. Boundedly many end shells have vanishing total squared mass as the radius grows. This gives the same conditional simplex law at each of the three fixed levels.
+
+Choose an unordered pair of neighbors of a high root. Give the root excess \(w\ge0\), and its two specified low neighbors deficits \(u_1,u_2\ge0\). For a low child of degree \(j\) set \(y=t-s_j-u\) and put \(z=t-s_i+w\). Its residual is \(A=(y-r_{ij}z)/\sigma_{ij}\). For the two selected children, the joint density of their bare scores given the root is at least the product of their individual factors \[
+ \sigma_{ij}^{-1}\phi\left(A/\sqrt{1-1/(i-1)}\right)
+\] times \((1-1/(i-1)^2)^{-1/2}\). This is the lower product bound for the bivariate Gaussian quadratic form. Given these two residuals, the other \(i-2\) have mean \(-(A_1+A_2)/(i-2)\) and individual variance \(\nu^2=i(i-3)/[(i-1)(i-2)]\). To require all those neighbors high, multiply by \(F_{i-2}((-(A_1+A_2)/(i-2)-b)/\nu)\), where \(b=\max_h(t-s_h-r_{ih}z)/\sigma_{ih}\). For \(i=3\) use the deterministic remaining residual. This step makes different unordered pairs disjoint.
+
+Each low child must have a private high neighbor of its own. Among the \(j-1\) forward contrasts require the maximizing one to give such a neighbor. For a particular candidate of degree \(h\) use bare value \(x=t-s_h+v\), \(v\ge0\). Conditional on \(y,z\), the candidate has normal mean and deviation \[
+ \mu=r_{jh}y-\frac{\sigma_{jh}}{j-1}\frac{z-r_{ij}y}{\sigma_{ij}},
+ \qquad \omega=\sigma_{jh}\sqrt{j(j-2)}/(j-1).
+\] Set \(e=(x-\mu)/\omega\). Given this value, its probability of being the maximal forward contrast is \(F_{j-2}(\sqrt{(j-1)/(j-3)}\,e)\), by conditioning one coordinate of the simplex. For \(j=3\) use \(\mathbf1_{e>0}\). Its own other neighbors are all high with probability bounded below by \[
+ F_{h-1}\!\left(\min_b
+ \frac{r_{hb}x-\frac{\sigma_{hb}}{h-1}(y-r_{jh}x)/\sigma_{jh}-(t-s_b)}
+ {\sigma_{hb}\sqrt{h(h-2)}/(h-1)}\right).
+\] These two events involve independent remaining contrasts. Multiply their probabilities by \(\phi(e)/\omega\), integrate in \(v\), and use \(j-1\) times the minimum over candidate degrees. The factor \(j-1\) is valid because the maximizing choices are disjoint, also when the degrees differ. Given the two initial values, the two forward branch probabilities multiply independently of the remaining first-level residuals.
+
+The verifier uses lower Riemann sums over \(0\le w,u_1,u_2,v\le2\), with cell side \(1/16\) for the shared-variable event. It rounds outwards the threshold bin and every Gaussian and simplex argument, groups the unordered pair by the two actual degrees, and deducts a third of its probability in (C7). The rule applies simultaneously to every star with degrees three through seven. The existing integer degree-balance inequalities combine the estimates over all mixtures. The Gaussian tails and the high- and low-degree reductions are the ones in the original cover proof. In particular removing a degree-eight-or-higher vertex costs at most one name for every eight removed edges, below all the coefficients used here.
+
+\subsection{Charging a private pair only for its actual competitors}
+
+When estimating the first discount of (C7), a low root with \(H\ge2\) private neighbors allocates \(1/H\) to each ordered pair. This sums to exactly \(H-1\). Conditional Jensen bounds the share of a known private pair below by the reciprocal of the conditional mean of \(H\). A third high neighbor can compete for this share only if its own outward neighbors are all high. The previous estimate bounded competition by its probability of being high. We also impose the outward test.
+
+For clarity fix the two private scores and their root of degree \(i\), with low-root deficit \(w\). Put \(b=\min_j(t-s_j-r_{ij}z)/\sigma_{ij}\), \(\sigma_*=\max_j\sigma_{ij}\), and let \(2e\) lower-bound the sum of the two private excesses. The probability that a third neighbor is high with excess at least \(v\) is at most \[
+ Q_v=\Phi\!\left(-\frac{ib+2e/\sigma_*+(i-2)v/\sigma_*}
+                         {(i-2)\nu}\right),\quad
+ \nu^2=i(i-3)/[(i-1)(i-2)] .
+\] This follows from the same conditional mean of the remaining simplex residuals. For \(i=3\) use the deterministic threshold in the numerator. The full branches of the first two private neighbors are independent of the forward noises below the third once their bare scores are fixed.
+
+Choose cutoffs \(0=v_0<\cdots<v_m\). For a third neighbor of excess up to \(v_{j+1}\), let \(A_j\) upper-bound the probability that its other neighbors are all high. Use the existing forward simplex formula with the largest of the admissible standardized cuts, maximized over neighbor degrees, its excess at \(v_{j+1}\), and the enclosing threshold and root cells. These bounds are nondecreasing. Put \(A_{-1}=0, A_m=1\). The probability of a third private neighbor is at most \(q=\sum_{j=0}^m(A_j-A_{j-1})Q_{v_j}\), by writing the increasing step function as a sum of tail indicators. The ordered pair is therefore worth at least \(1/[2+(i-2)q]\). The uniform and the degree-five/six restricted estimates both use this correction in the existing degree-balance calculation.
+
+Each ordered pair of distinct private neighbors at \(v\) is allocated a fraction \(1/H_v\). The total is precisely \(H_v-1\) when the pair exists. Given two private scores, suppose the earlier competitor estimate bounds the conditional mean of \(H_v\) by \(\mu\). For \(j=\lfloor\mu\rfloor\), the line through the integer values \(1/j\) and \(1/(j+1)\) lies below \(1/H\) at every positive integer \(H\). Thus the conditional expected allocation is at least \((2j+1-\mu)/(j(j+1))\).
+
+The two standardized neighbor residuals \(a,b\) at a degree-\(i\) root have correlation \(-1/(i-1)\). Relative to the product lower density used before, the exact correction factor is \[
+            \exp\!\left[\frac{i-1}{2i(i-2)}(a-b)^2\right].
+\] The verifier bounds the distance between residual intervals from below on each pair of integration bands and uses \(e^x\ge 1+x\).
+
+The upper calculation can charge an exceptional vertex only for the degrees of the clean roots that it can actually spoil. Fix a set \(S\) of allowed degrees, a root degree \(i\in S\), and a root type \(a\) listing the degrees of all its neighbors. The radius-two private-name calculation and radius-three shared-name calculation give lower bounds \(v_S(a)\) on the respective savings whenever the relevant neighborhood uses only \(S\). Work down the chain of supports \(\{3,4,5,6,7\},\{4,5,6,7\},\{5,6,7\},\{5,6\}\), with \(\{5\}\) and \(\{6\}\) as separate children of the last support. A smaller support can earn only the positive increment above the best of its previous bounds, for the same root type. The increments add because a root satisfying a smaller support at a specified depth satisfies each ancestor support at that depth.
+
+Round each increment down to units of \(1/32768\) per vertex. Within one root degree split it into the common minimum across eligible first neighborhoods and the remaining nonnegative amount. In either part let \(t(a)\) be the number of units and \(M_{ij}\) their maximum over eligible degree-\(i\) root types with a degree-\(j\) neighbor, taking zero for an empty class. Give every eligible root its nominal \(t(a)\) units. A vertex \(v\) of degree \(j\in S\) with some neighbor outside \(S\) is dirty. It can spoil at most \(n_i(v)M_{ij}\) units at distance one, where \(n_i(v)\) counts its neighbors of degree \(i\). For a three-level test it can additionally spoil at most \[
+                   \sum_{b\in S} n_b(v)(b-1)M_{ib}
+\] units at distance two. Each offending root has an offending path to such a vertex. The last bound counts its possible middle vertices and the other incident edges of each. Subtracting these charges may count a loss several times, which preserves a lower bound. Each credit column can be used at any fraction between zero and one. The integer degree-balance check combines the columns with the usual edge-type transfers.
+
+The local estimate assigns a saving to each ordered pair of private high neighbors of a low root. A high neighbor is private if its only low neighbor is the root. Conditional on the root and two selected neighbors, the two forward branches are independent in the tree law. A previous estimate took the least threshold over all permitted grandchild degrees at each forward test. We can retain a reference degree and charge the actual walks that miss its threshold.
+
+Write \(F_m(b)\) for the probability that all \(m\) coordinates of a standard regular Gaussian simplex are at most \(b\). In one integration cell let \(j\) be the neighbor degree, let \(b\) be the directed lower threshold for the reference grandchild degree and \(b_k\) the directed lower threshold for degree \(k\). Replacing a reference threshold by \(b_k<b\) can remove only outcomes for which that coordinate lies in \((b_k,b]\) and \emph{every other coordinate is at most \(b\)} in the reference event. Subtract the union of such losses from the reference event. For \(j>3\) the loss in one named coordinate is at most \[
+   [\Phi(b)-\Phi(b_k)]_+
+   F_{j-2}\!\left(\frac{(j-1)b}{\sqrt{(j-1)(j-3)}}\right).
+\] Indeed the other \(j-2\) coordinates, conditioned on the named one equaling \(y\), have common mean \(-y/(j-2)\) and residual standard deviation \(\sqrt{(j-1)(j-3)}/(j-2)\). The conditional bound increases with \(y\). Use one for the final factor at \(j=3\). A directed lower estimate \(L\) of the reference probability can be decreased by the smaller of \(L\) and each upper loss: \(\max(0,L-\sum x_j)\ge L-\sum\min(L,x_j)\).
+
+Use the reference branch densities and the old lower weight for the inverse private count and the joint-density correction. If the two reference probabilities are \(A,B\), losses cost at most \(B\) times the first branch's loss plus \(A\) times the second's, in the product of these \emph{reference lower estimates}. All factors used for the ideal and subtracted terms refer to the same underlying lower quadrature. Rounding the ideal down and the losses up preserves the certificate. For a fixed walk \(i,j,k\), take the worst charge over the degree of the partner of \(j\). There are \(2(i-1)\) possible partner positions in the ordered-pair sum, with the established saving fraction \(2/3\). The number of such directed two-edge walks through one degree-\(j\) vertex with neighbor counts \(n_\ell\) is exactly \[
+                        n_i\big(n_k-\mathbf 1_{i=k}\big).
+\] Consequently each needed penalty can be computed from the star centered at this middle vertex. The calculation uses separate reference schemes at roots of degrees five and six. Their optional fractions plus the private bonus fractions for the same root are capped at one for each old bonus. The shared-neighbor bonuses can be applied throughout. The final integer check rechecks the caps after rounding the numerical LP witness.
+
+For the finer core run, bound the gross price of having a low neighbor by comparing with a single pivot threshold \(p\). If the new threshold at a coordinate is \(c>p\), a newly counted outcome has that coordinate in \((p,c]\) and \emph{all other coordinates above \(p\)}. Conditioning on the named coordinate, the upper multiplier on \([\Phi(c)-\Phi(p)]_+\) is \(F_{d-1}(-p\sqrt{d/(d-2)})\). For \(c<p\), remove the outcomes in which this is the unique old low coordinate and all other coordinates exceed \(M\), the maximum of \(p\) and every new threshold in the support. These loss events are disjoint across coordinates. A lower multiplier on \([\Phi(p)-\Phi(c)]_+\) is \(F_{d-1}((-(d-1)M-p)/\sqrt{d(d-2)})\). Both bounds use the conditional simplex distribution given the coordinate's value. Sum the positive changes and subtract the disjoint losses. Comparing more actual degree supports can only lower the resulting gross price. The mesh resolutions are specified in Section~\ref{replay}.
+
+\subsection{The regular completion alternatives}
+
+For target degree \(d=3,4,5,6,7\), the certified regular prices \(10^8c_d\) per edge are respectively \(9272775,12122638,12472821,12452349,12198268\). They are obtained from exactly the private and shared neighbor integrals above by using the singleton degree support \(\{d\}\) and zero shift. The respective credits \(10^8\gamma_d\) per missing incidence are \(1288034,1263101,838303,682575,566857\).
+
+Take an \(N\)-vertex graph of maximum degree at most \(d\). Pair deficient vertices by adding edges between distinct nonadjacent deficient vertices until no such pair exists. The remaining deficient vertices form a clique of size at most \(d+1\), so their total deficit is \(O_d(1)\). If that total is odd, \(d\) is odd, and adding one isolated vertex makes it even. For each pair of remaining deficit units take a fresh \(K_{d+1}\) missing one edge. Join the two ends of its missing edge to the two old deficit units, possibly at the same old vertex. This gives a simple \(d\)-regular supergraph on \(N+O_d(1)\) vertices. Classes of degree zero can be handled directly.
+
+For a graph of maximum degree \(d\), use the existing completion to a simple \(d\)-regular graph on \(N+O_d(1)\) vertices. In the completed graph tag all original incidences. Use the regular Gaussian scores to order all vertices and restrict the resulting schedule to the original graph. On the regular cover evaluate the submodular price of the tagged subgraph, which descends by the same minimal-optimizer proof. The Gaussian comparison is applied to that subgraph using scores from the full regular graph. A tag lifts equivariantly and does not change the calculation of score covariances.
+
+Let \(c_d\) be the regular coefficient per edge, \(C_d=dc_d/2\), and \(g(t)\) the probability a vertex is high with at least one low neighbor. Evaluate the regular trial retaining low vertices with a private high neighbor, using the same choices after deleting any added edges. Each high summand decreases weakly. A high vertex with exactly one low neighbor loses at least \(1/3\) when the edge to that neighbor was added in the completion. Its old summand is at least \(1/3\) and its new summand is zero. The low delay term is unchanged at these trial choices. If \(P_1(t)\) is the probability of exactly one low neighbor at a high root, incident ports are exchangeable under the regular tree law. At threshold \(t\), the budget per original missing incidence is consequently at least \[
+  \frac{C_d-\min(C_d,g(t))}{d}+\frac{P_1(t)}{3d}.
+\] The trial's full expected cost is at most \(\min(C_d,g(t))\) by the regular certificate. The lift and concentration argument takes the radius to infinity after the graph order, so the limiting wave probabilities suffice. Added completion vertices contribute only \(O_d(1)\).
+
+In particular, writing \(e_d=\arccos(2\sqrt{d-1}/d)/(2\pi)\), the directed crossing probability of one edge at a common threshold is at most \(e_d\). For a positively correlated standard normal pair it is \(\Phi(t)-\Phi_2(t,t)\) with derivative \(\varphi(t)[1-2\Phi(t\sqrt{(1-\rho)/(1+\rho)})]\), hence is maximal at zero. Counting each root with two or more low neighbors at least twice gives \(P_1(t)\ge 2g(t)-de_d\). Substituting shows that \(\gamma_d=\max(0,(c_d-e_d)/3)\) is a uniform credit. Thus \[
+       \operatorname{pw}(G)\le C_d N-\gamma_d(dN-2|E(G)|)+o_d(N).
+\] The missing-incidence calculation directly integrates the event that one designated neighbor is uniquely low. At root \(t+u\) and neighbor \(t-z\), with \(u,z\ge0\), the other neighbors have a conditional regular-simplex law. Their probability of all being high equals the simplex-maximum distribution at \((-d[(1-\rho)t-\rho u]+z)/(\sigma\sqrt{d(d-2)})\), where \(\rho=2\sqrt{d-1}/d,\ \sigma=(d-2)/d\). The two normal densities and this event are bounded below over \(1/32\)-squares inside \([0,2]^2\). The gross-cost bound supplies the remaining slack, including the tails beyond \(|t|=2\). Combining both estimates gives usable credits \(0.01288034,0.01263101,0.00838303,0.00682575,0.00566857\) at degrees three through seven.
+
+For each fixed target degree \(d\) a vertex of original degree \(i\) can be retained permanently at a cost of one, or split into a path of \(r=\max(1,\lceil(i-2)/(d-2)\rceil)\) vertices. This path can accommodate \(i\) original incident edges while respecting degree \(d\), leaving at least \((d-2)r+2-i\) unused incidences. Permanently retained neighbors can only increase the unused count. Every surviving original edge is represented, and contracting the paths recovers the original unpinned graph. Pathwidth is minor-monotone. Choose the cheaper option at each vertex. Summed costs yield a complete alternative order for each of the five target degrees. For trial coefficient \(c\), either one order already costs at most \(ck+o(k)\), or each alternative order costs at least \(ck\) in the leading term. In that case the sweep upper bound may include nonnegative multiples of each alternative cost minus \(ck\). Integer verification rounds the extra degree prices upward. One must take the larger of the threshold used for this dichotomy and the verified sweep coefficient.
+
+\section{Removing vertices outside the core}\label{coreapp}
+
+Fix an integer \(d\ge5\) and a real \(c>1/(d+1)\). For every graph \(G\) there is a graph \(H\), empty or with all degrees in \([4,d]\), such that \[
+ |E(H)|\le |E(G)|+O_{c,d}(1),\qquad
+ w(G)\le w(H)+c\big(|E(G)|-|E(H)|\big)+O_{c,d}(1)
+\] for both \(w=\operatorname{pw}\) and \(w=\operatorname{tw}\). The same \(H\) works for both widths. Use width zero for the empty graph.
+
+Call vertices of degree at most three low. Among the vertices of degree at most two, greedily choose a maximal independent set. Extend it to a maximal independent set \(I\) of low vertices. Erase \(I\) and make each old neighborhood \(N(v)\), \(v\in I\), a clique. Let \(P=\sum_{v\in I}\deg v\), let \(F\) count distinct new edges, and write \(S=P-F\) for the edge saving. We have \(S\ge0\), since \(\binom{i}{2}\le i\) for \(0\le i\le3\).
+
+Restoring \textbf{all} of \(I\) costs at most one unit of width. Each clique \(N(v)\) occurs in a bag of the reduced decomposition, by the Helly property of intervals or subtrees. In a path decomposition insert a copy of that bag containing \(v\) immediately beside it. Each restored vertex gets its own copy, even if several use the same bag. In a tree decomposition attach such copies as leaves. Independence covers all the deleted edges by this construction. An isolated vertex can use any bag, with an empty bag supplied if necessary.
+
+The graph immediately after this operation has \textbf{at most \(2S\) low vertices}. For a surviving vertex \(u\), let \(r_u\) be its number of neighbors in \(I\) and let \(f_u\) count the new edges incident to it. Then \(0\le f_u\le 2r_u\) and \[
+                 \sum_u(2r_u-f_u)=2P-2F=2S .
+\] If \(u\) is now low and originally had degree at least three, it has \(r_u\ge1\). This follows from maximality at old degree three and from the degree drop at larger old degree. Also \(\deg'(u)=\deg(u)-r_u+f_u\le3\) implies \(f_u\le r_u\). A surviving vertex originally of degree at most two has a selected neighbor of degree at most two by the first greedy step. That neighbor contributes at most one incident fill edge and every other selected neighbor at most two. Hence each remaining low vertex accounts for at least one summand. Prioritizing degrees zero through two matters. In a three-leaf star choosing the center alone leaves a low triangle with zero net edge saving.
+
+Delete vertices of current degree at least \(d+1\) one at a time until none remain. Put each such vertex in all bags when restoring it. A phase costing \(q\) edges costs at most \(q/(d+1)\) in width. During a phase, at most \(q\) vertices can first become low and survive to its end, since each loses an edge to a deleted vertex.
+
+Start with this high-degree deletion. Let \(\delta=c-1/(d+1)\) and \(B=\lceil\max(2/c,1/\delta)\rceil\). Whenever at least \(B\) low vertices remain, perform the independent-set operation and again delete high-degree vertices. If another independent-set round follows, the preceding round's \(S\) and ensuing phase's \(q\) satisfy \[
+                 1\le(2S+q)/B\le cS+\delta q .
+\] This pays for every independent-set round after the first. The remaining \(q/(d+1)\) pays for each high-degree phase. Summing gives width loss at most one plus \(c\) times the net number of edges removed. Each round removes vertices, so the procedure terminates.
+
+There are now fewer than \(B\) deficient vertices, all of degree below four. For each missing incidence up to degree four, attach a fresh \(K_5\) by one edge from its chosen vertex to the deficient vertex. This adds at most \(44B\) edges and gives degrees in \([4,d]\). The graph before padding is a subgraph of \(H\). Thus the additive constant \(1+44Bc\) suffices in the width inequality. One can first add edges between pairs of nonadjacent deficient vertices. The remaining deficient vertices then form a clique of size \(j\le4\), with total deficiency at most \(j(5-j)\le6\). This sharpens the padding bound to \(2B+63\) edges, since each internal edge supplies two incidences and each residual incidence uses eleven edges.
+
+Let \(C_w\) be the unrestricted per-edge limsup and let \(C_{w,[4,d]}\) be the corresponding limsup within the degree interval. Taking \(k\) to infinity and then \(c\) down to \(1/(d+1)\) gives \[
+ C_{w,[4,d]}\le C_w\le \max\{1/(d+1),C_{w,[4,d]}\}.
+\]
