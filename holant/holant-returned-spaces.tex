@@ -21,6 +21,7 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{definition}
 \newtheorem*{example}{Example}
+\newcommand{\edgeresult}[2]{\hyperref{holant-diagonal-weights.pdf}{holant}{#1}{#2}}
 \newcommand{\C}{\mathbb C}
 \newcommand{\im}{\operatorname{im}}
 \newcommand{\rk}{\operatorname{rank}}
@@ -54,7 +55,7 @@ On one state the contraction is a product of scalar factors. For a coefficient t
 A joinable type \(a\) has a mate \(\bar a\), with \(\bar{\bar a}=a\), and a perfect pairing on \(V_a\times V_{\bar a}\). The pairing transposes on reversal. In particular it is symmetric if \(a=\bar a\). Joinable roles are cyclically ordered and each free end admits arbitrary caps. Private slots carry separate vector arguments at their own table. A menu has \emph{local bound \(A\)} if any table specialized at all but \(t\) arguments has circuit size at most \(A(1+t)\). Write \(p(W)\) for the number of unspecialized arguments, including caps at free ends.
 \end{definition}
 
-\begin{theorem}[Uniform typed contraction]\label{thm:typed}\label{result:2}
+\begin{theorem}[Uniform typed contraction]\label{thm:typed}\label{result:2}\hypertarget{holant.typed}{}
 Fix \(1\le d\le D\) and \(A\ge0\). There is \(C_d(A,D)\) such that every finite typed menu with joinable dimensions at most \(d\), argument dimensions at most \(D\), and local bound \(A\) admits the planar reduction in Theorem~\ref{thm:main} or satisfies
 \[
                         L(P_W)\le C_d(A,D)(1+p(W))
@@ -66,6 +67,9 @@ Theorem~\ref{thm:main} uses a single self-mated type. Finiteness of \(\mathcal F
 
 \paragraph{Relation to Holant theory.}
 Valiant's holographic algorithms, the Holant framework of Cai, Lu and Xia, and its normal-factor-graph formulation provide the contraction model and dual changes of coordinates~\cite{hol-val,hol-framework,hol-am}. Cai, Lu and Xia's numerical Boolean \(\mathrm{Holant}^*\) dichotomy for ordered signatures already gives the same tractable cases on general and planar graphs~\cite[Theorem~2.2]{hol-clx}. They also treated a single symmetric three-state ternary~\cite{hol-clx3}. Backens's Boolean \(\mathrm{Holant}^+\) dichotomy also applies to planar graphs, and uses the GHZ/W distinction developed in quantum information~\cite{hol-backens,holant-dvc}. Planar tractability for numerical Boolean Holant with restricted unaries includes the families identified by Cai, Fu, Guo and Williams~\cite{hol-fkt}. For numerical problems on larger domains, relevant results include the higher-domain symmetric ternary classification of Cai, Guo and Williams, the three-state symmetric classifications of Cai and Ihm, and the four-state ternary results of Liu, Fan and Cai and Li~\cite{hol-cgw,hol-ci-real,hol-ci,hol-lfc,hol-li}. Here arbitrary unary vectors are independent formal inputs and the hard problem is the independent-entry permanent.
+
+\paragraph{Formal diagonal edge weights.}
+In \href{holant-diagonal-weights.pdf}{\emph{A dichotomy for Holant with formal diagonal edge weights}}, a formal vector weights the common label of an edge. A \edgeresult{transfer}{full-support one-ended source} converts such a vector into an arbitrary cap. The transfer preserves plane embeddings when the source is a pin-free disk with its end on the boundary. More generally the \edgeresult{paired}{paired-source theorem} constructs mated port types from two-ended disks and applies Theorem~\ref{thm:typed}. Without a source hypothesis the companion gives an \edgeresult{unrestricted}{unrestricted support path criterion} and a \edgeresult{planar}{planar dichotomy} for every fixed domain. Recognizing its planar alternatives is \edgeresult{recognition}{undecidable already on two states}.
 
 \section{Local reductions in a disk}
 
@@ -83,11 +87,18 @@ Each step changes a table only by a linear map or a constant cap on each affecte
 For a tree, precompute constant branches and compress runs of bivalent transfer matrices. There are \(O(1+t)\) remaining incidences once the \(t\) live arguments are counted as leaves. Evaluating one output message costs at most \(D\) scalar evaluations at basis caps, with the circuits of its children shared. This gives \(O_D((A+1)(1+t))\) gates. A connected graph with one cycle has the same bound after cutting one edge and summing at most \(D\) basis contractions. Consequently trees attached to a core give private messages of total cost \(O_D((A+1)(1+t))\): their live arguments are disjoint, and the number of nonconstant messages is at most \(t\). When testing a core menu, each of these slots can receive an independent private cap.
 \end{proof}
 
-\paragraph{A useful rank test.}
-To ask whether two ports belong to the same factor, leave their vectors free and cap all other ports with independent symbolic vectors. They belong to the same factor exactly when a two-minor of the resulting matrix is a nonzero polynomial. If they belong to distinct factors, the matrix is an outer product over the cap fraction field. Conversely, rank one over that field gives a factorization separating the two ports by Gauss's lemma, after removing cap-only content. The same test on the three pairs of a triple finds three ports in one factor. For a rank test, generic caps can be found by testing polynomial coefficients or by finite interpolation.
+\begin{lemma}[Two-port rank test]\label{lem:two-port-rank}\hypertarget{holant.rank}{}
+Let \(F\ne0\) be multilinear and homogeneous of degree one in each vector argument. Leave ports \(i,j\) free and cap every other port with a separate vector of indeterminates. The resulting coefficient matrix has rank at least two over the cap fraction field exactly when \(i,j\) occur in the same irreducible factor of \(F\).
+\end{lemma}
+
+\begin{proof}
+Multihomogeneity assigns each vector group to one factor. Distinct factors at \(i,j\) give an outer product. For the converse, remove the factors independent of both ports. Over the cap polynomial ring the remaining bilinear form is primitive. A rank-one matrix factors it over the fraction field into a form linear in \(i\) and a form linear in \(j\). Gauss's lemma lifts the factorization to the ring, separating the ports.
+\end{proof}
+
+All nonzero minors in a finite list survive a common generic cap. For exact data their nonvanishing can be tested by coefficients or finite interpolation.
 
 \section{The Boolean criterion}
-\label{sec:bool}
+\label{sec:bool}\hypertarget{holant.boolean}{}
 
 For the ordinary pairing, the four numerical tractable families of Cai, Lu and Xia correspond to paths and cycles, copy with diagonal or antidiagonal Gram matrix, and single mark with a null unmarked line~\cite[Theorem~2.2]{hol-clx}. The test also works for a finite list of invertible joining forms. The two ternary normal forms are GHZ and W~\cite{holant-dvc}. Backens and Goldberg studied conservative Boolean gadget universality~\cite{backens-goldberg-criterion}.
 
@@ -116,18 +127,32 @@ The changes of frame in this recipe act on physical ports. Suppose the chosen te
 \]
 aligns the roles. An inverse of a fixed path can be installed simultaneously by interpolating positive powers of its invertible return loop. On \(m\) identical occurrences, take the span of the \(m\)-th tensor powers of the loop. Its invertible recurrence expresses the inverse power in that span. The number of queries is polynomial in \(m\) at fixed dimension.
 
-In the copy case a cap gives the binary \(UU^\top\). The effective joining form \((UU^\top)^{-1}\) gives the identity between copy coordinates, and a connection by it puts a native factor in the \(U^{-1}\) frame. For an invertible bad binary \(B\), compose \(S=B\operatorname{diag}(1,t)B^\top\) at generic \(t\) to get an invertible symmetric matrix of full support. Then \(A=S\operatorname{diag}(1,u)S\) has full support and \(A_{00}A_{11}+A_{01}^2\ne0\) generically in \(u\). The matrix \(A\operatorname{diag}(1,-A_{01}^2/A_{11}^2)A\) is invertible and has just its \(11\) entry zero. Scale its rows and columns to obtain \(1-ab\).
+In the copy case a cap gives the binary \(UU^\top\). Joining by \((UU^\top)^{-1}\) implements the identity in copy coordinates and puts native factors in the \(U^{-1}\) frame. We shall use the following construction also for copied alphabets.
+
+\begin{lemma}[A binary interaction on copied bits]\label{lem:copied-interaction}\hypertarget{holant.interaction}{}
+Let \(B\) be an invertible Boolean matrix with at least three nonzero entries. An alternating path of \(B,B^\top\), with diagonal weights at its joins and ends, realizes \(N(a,b)=1-ab\) between two ends of the same sort. Bipartite wirings of \(B\) with copied variables and independent activities therefore realize the permanent at polynomial size.
+\end{lemma}
+
+\begin{proof}
+For generic \(t\), \(S=B\operatorname{diag}(1,t)B^\top\) is invertible with full support because the two rows share a nonzero column. Choose \(u\ne0\) so \(A=S\operatorname{diag}(1,u)S\) has full support and \(A_{00}A_{11}+A_{01}^2\ne0\), which is possible since the latter expression is nonzero at \(u=0\). The symmetric matrix
+\[
+  A\operatorname{diag}(1,-A_{01}^2/A_{11}^2)A
+\]
+is invertible, has zero \(11\) entry, and its \(00\) entry is \(\det(A)(A_{00}A_{11}+A_{01}^2)/A_{11}^2\ne0\). Row and column scalings give \(N\). Each \(S\) has both ends on the row sort of \(B\).
+
+Place a bit of weight \((1,X_{ij})\) at each cell of an \(n\times n\) array. Couple cells in a common row or column by \(N\). In each row couple one further bit of weight \((1,-1)\) to all its cells by \(N\). Summing this bit cancels an empty row and contributes one to an occupied row. The surviving sets are the permutations, with their permanent monomials. Each \(N\) uses the fixed path above, so \(O(n^3)\) incidences suffice.
+\end{proof}
 
 In the single-mark case the capped pencil supplies shears that fix \(p\) and add a multiple of \(p\) to \(u_1\). If \(p^\top Kp=d\ne0\), use separate shears at the two ends of the wire to diagonalize its pairing to \(\operatorname{diag}(d,\delta)\) in the aligned frames, with \(\delta\ne0\). A triangle has weights \(\delta d^2\) on the three single-mark strings and \(d^3\) on three marks. Its two-slice determinant has distinct roots, so it is in the copy case. The original single-mark tensor violates the complementary-support test in copy coordinates. A concise complementary-support ternary has distinct pencil roots, whereas a single-mark ternary has a double root. Thus the triangle and the original tensor give the bad binary via the copy test.
 
 With copy, use the identity in copy coordinates to compose binary matrices. Write \(N\) for \(1-ab\), and let \(D_s=\operatorname{diag}(s,1)\). For \(s\ne0\), the product \(D_s' N D_s N^{-1}\), where \(D_s'=\operatorname{diag}(1,s^{-1})\), is \(I+(s-1)E_{01}\). The diagonal scalings are caps on copy, and inverse interpolation installs \(N^{-1}\). Transposition gives the lower shear, and composing shears of the same kind covers the missing parameter. Thus a hard Boolean test gives a returned bit and the reduction in Lemma~\ref{lem:planarbit}.
 
 \begin{example}
-Ternary equality alone passes the copy test with \(U=I\). Adjoin \(1-ab\) and the wire is still diagonal, but the new binary factor has three nonzero entries and nonzero determinant. The language is hard. For single mark, take \(u_0=(1,i)\) and \(u_1=(1,-i)/2\) with the ordinary physical pairing. Then \(u_0^\top u_0=u_1^\top u_1=0\) and \(u_0^\top u_1=1\). Single mark in that frame is easy by counting marks. In the standard basis the unmarked entry of the wire is one and the same pencil form gives hardness.
+Ternary equality alone passes the copy test with \(U=I\). Adjoin \(1-ab\) and the wire is still diagonal, but the new binary factor has three nonzero entries and nonzero determinant. The language is hard. For single mark, take \(u_0=(1,i)\) and \(u_1=(1,-i)/2\) with the ordinary physical pairing. Then \(u_0^\top u_0=u_1^\top u_1=0\) and \(u_0^\top u_1=1\). Single mark in that frame is easy by counting marks. In the standard basis the unmarked entry of the wire is one, so the exact-one ternary with free unaries gives planar hardness. With formal diagonal edge weights its plane contraction is the \edgeresult{perfect}{weighted perfect-matching polynomial}.
 \end{example}
 
 \subsection{Typed interfaces of rank two}
-\label{sec:thin}
+\label{sec:thin}\hypertarget{holant.typed-bit}{}
 
 For each role pair with \(d_{ab}=\rk M_{ab}\), factor \(M_{ab}=L_{ab}L_{ba}^{\top}\) with full-column-rank factors when \(d_{ab}>0\). For \(a=b\) use a symmetric factorization. Replace an end by its type \((a,b)\) with unique mate \((b,a)\); the new coordinates have the ordinary dual pairing in dimension \(d_{ab}\). Enumerate which partner role each port meets or whether it is capped. This gives a finite typed menu. A reduced cap lifts by a linear section of the original mode map. Factor the resulting tables again, keeping all private slots in the factorization.
 
@@ -231,7 +256,7 @@ Let \(Y\) be a protected connected branching core of minimum degree two with ful
 \begin{proof}
 The oriented edge types of such a core communicate by nonbacktracking routes. To reverse a given traversal, go around a cycle on the arrival side and return. After deleting a nonbridge the remaining connected graph has a cycle because the original core had cycle rank at least two. A bridge has a cycle on either side. Each full letter has full collective image and zero common kernel, properties that persist along routes with independent caps.
 
-Take the minimum generic rank \(r\) over all compatible words, including the empty word at each type. Pair letters can be rectangular. A protected pair has a nonzero two-minor, since rank one over the other cap variables would split its two slots by polynomial factorization. Hence \(r\ge2\). Extension cannot raise matrix rank and minimality prevents a decrease in generic rank. This holds for rectangular products and yields minimizing words between any prescribed types. Obtain a minimizing loop \(B(s)=U_sD_s^\top\) at the reference type and a minimizing route to its mate, using full-column-rank frames on a dense parameter chart. For independent generic \(a,b\), both middle matrices \(D_b^\top U_a\) and \(D_a^\top U_b\) are invertible by minimality in the two orders. Positive powers of \(B(a)B(b)\) give in closure the projector \(P=i\pi\) with \(i=U_a,\ \pi=(D_b^\top U_a)^{-1}D_b^\top,\ \pi i=I_E\). Indeed their product is invertible on its image and kills a complementary kernel. Powers of an invertible matrix have the identity and the inverse in closure, by its invertible linear recurrence on every finite tensor power.
+Take the minimum generic rank \(r\) over all compatible words, including the empty word at each type. Pair letters can be rectangular. A protected pair has a nonzero two-minor by Lemma~\ref{lem:two-port-rank}. Hence \(r\ge2\). Extension cannot raise matrix rank and minimality prevents a decrease in generic rank. This holds for rectangular products and yields minimizing words between any prescribed types. Obtain a minimizing loop \(B(s)=U_sD_s^\top\) at the reference type and a minimizing route to its mate, using full-column-rank frames on a dense parameter chart. For independent generic \(a,b\), both middle matrices \(D_b^\top U_a\) and \(D_a^\top U_b\) are invertible by minimality in the two orders. Positive powers of \(B(a)B(b)\) give in closure the projector \(P=i\pi\) with \(i=U_a,\ \pi=(D_b^\top U_a)^{-1}D_b^\top,\ \pi i=I_E\). Indeed their product is invertible on its image and kills a complementary kernel. Powers of an invertible matrix have the identity and the inverse in closure, by its invertible linear recurrence on every finite tensor power.
 
 The two frames serve different purposes. In coordinates \(i\) emits an observable vector, while \(\pi\) reads it back. They satisfy \(\pi i=I\) even if direct bilinear contraction of two emitted frames is singular. For instance \(u=(1,\mathrm i)^\top\) and \(w=(1,0)^\top\) satisfy \(u^\top u=0\) and \(w^\top u=1\). The matrix \(uw^\top\) is already a projector onto \(\mathbb C u\). This one-dimensional calculation illustrates why the proof also constructs a route to the mate to join two emitted outputs.
 
@@ -245,7 +270,6 @@ For interpolation, freeze the wiring except for its \(m\) occurrences of a propo
 
 To install a fixed word-closure matrix at \(m\) identical occurrences, interpolate in the span of \(W^{\otimes m}\) of dimension at most \(\binom{m+d^2-1}{d^2-1}\) at a fixed interface. A linear functional vanishing on all such powers also vanishes on the target power by polynomiality. Cumulative word spans stabilize after polynomial length since equality in two successive steps is preserved by all letter extensions. With finitely many types take the span in tagged matrix blocks, using their total dimension for the length bound. With finitely many fixed substitutions use successive interpolation. A fixed scalar on a repeated map contributes its \(m\)-th power outside the oracle. Multiplying closure elements stays in the same semigroup closure. These are polynomial bounds for each fixed witnessing menu. Every interpolation query replaces a two-ended disk by a path in that disk, with all additional leaves inside. The three arms form a disk tree with the cyclic order of the branching vertex.
 \end{proof}
-
 
 \begin{definition}[Returned bit]
 A returned bit has a two-dimensional space with arbitrary caps, an invertible joining form, all projective linear changes of basis, and a ternary of rank two in each mode. Its fixed maps and ternary must be usable in disks, possibly by simultaneous arithmetic interpolation.
@@ -313,7 +337,6 @@ At any other appearance of a marked port off the route, its full-mode probe supp
 \end{proof}
 
 The two probes may contain closure matrices. They are used as \emph{fixed templates} with independent native cap variables, and only the fixed matrices are interpolated. Each probe path has one exposed physical end, so it fits in a disk. Every finite menu obtained by the forest lift from the probed graph thus has a planar simulation in the protected menu, with probe controls private throughout.
-
 
 \section{Dimension descent in a protected component}\label{sec:descent}
 
@@ -459,7 +482,6 @@ The resulting finite queries give exactly the typed Boolean procedure. On the ea
 On four states regard each vector as a \(2\times2\) matrix and take \(T(A,B,C)=\operatorname{tr}(ABC)\). With the ordinary entrywise pairing, two copies of the same capped-pair letter give \(X\mapsto AXB^\top\) with independent cap matrices. For any nonzero \(X\) this spans all four states. The table nevertheless splits on subindices: its coefficients identify the column of each matrix with the row of the next. Wiring copies produces paths and cycles of two-state indices. An arbitrary unary at a whole four-state port is just a binary table on its two subindices. Linear evaluation follows. This is why the calculation must examine product factors even when it finds a spreading return.
 \end{example}
 
-
 \paragraph{Permuted sectors of dimension one or two.}
 One sufficient condition for applying the Boolean test directly at larger \(q\) is an orthogonal direct sum of nondegenerate sectors of dimensions one and two, permuted by every capped full pair. Each family must send every sector into the corresponding target sector of a fixed permutation for that family. Check this by enumerating the block sizes and permutations, then solving the coefficient equations in an unknown block frame. A connected full component has at most as many sector assignments as there are sectors. Test the finitely many restricted bit tables, tagging a bit slot by its sector. A hard query lifts by masking one joined edge per connected component, as in the plane-and-line case. An easy answer gives the component bound. If every other pairing rank is at most two, the marked-site test completes the language-wide decision in this situation, using replica edge dimension \(q^h\).
 
@@ -491,7 +513,7 @@ Among such products take one whose closure \(Z\) in \(H\) has largest dimension.
 The stabilizer is closed. It is the set of \(h\) satisfying \(zh\in Z\) for every \(z\in Z\), since inclusion of the translate then implies equality by irreducibility and dimension. Density gives the same conjugates for all \(s\in H\). Hence \(Z\) is right invariant under \(H^\circ\), so it is a whole component. Multiplication by one further fixed element of \(S\) moves this component to any prescribed component.
 \end{proof}
 
-\begin{lemma}[Interpolation in a fixed path topology]\label{lem:fixed-returns}
+\begin{lemma}[Interpolation in a fixed path topology]\label{lem:fixed-returns}\hypertarget{holant.interpolation}{}
 In Lemma~\ref{result:7}, every fixed nonzero map in the projective matrix closure of a component of \(G\) can be installed as a lifted map \(iK\pi\) by interpolation in one fixed native path topology.
 \end{lemma}
 
@@ -529,7 +551,6 @@ Compose the fixed replacements in one cell and reserve a pendant position beside
 
 \paragraph{The literal square lattice.}
 If the whole native query graph, including unary leaves, must be a subgraph of the square lattice, the restriction can exclude the hard signature. For example, take five-way Boolean equality and the binary \(1-ab\). Capping two equality ports gives ternary copy, which with \(1-ab\) realizes the permanent by the copy-tree construction of Lemma~\ref{lem:planarbit}. A literal square-lattice subgraph has no degree-five vertex. Its available non-unary tables are binary and its queries are paths and cycles, admitting linear circuits. Thus a universal hardness transfer to literal square-lattice subgraphs in this model would put the permanent in VP.
-
 
 \section{Future work}
 
@@ -602,7 +623,6 @@ Suppose independent covectors \(a,b\) read dependently on every translate \(gL\)
 A nonzero quadric of rank at most four over \(\mathbb C\) can be written as \(\det A(x)\) for a two-by-two matrix of linear forms. Pair squares in its diagonal form using \(s^2+t^2=(s+it)(s-it)\), padding by zeros. If it vanished on the orbit, every matrix in \(A(gL)\) would have rank at most one. A linear space of such matrices has a common column line or a common row line, by adding two outer products. The two alternatives are closed conditions on \(g\) (test all two-minors of the concatenated column or row arrays). Irreducibility forces one to hold everywhere. In the column case the generic column line of \(A(gv)\) is right invariant under \(P\) and \(H_j\), hence constant. Since the orbit spans, \emph{every} matrix \(A(x)\) then has this column line and the determinant is identically zero. Transposition proves the row case. The root lines here are lines of the homogeneous embedding studied by Landsberg and Manivel~\cite{hol-lm}.
 
 Finally a chosen two-minor of the ternary, as a function of its third covector, is precisely such a determinant. Apply the dual quadric test to retain it using a covector on a translate of the dual plane. Once that cap is fixed, two independent image vectors survive projection on the first leg by the dual independent-covector test. Apply the test again to two independent rows on the second leg. This proves nonemptiness of the open condition for this pair of legs. The three pairs impose three nonempty opens on the same irreducible product of groups, so one choice of leg maps works for all three. For the joining form \(J\), two basis vectors of \(L\) give two independent functionals through \(J\). They remain independent on some translate of \(L\). Thus the plane carries an invertible physical join as well as a concise ternary.
-
 
 \section{Further criteria for particular signatures}
 
@@ -679,13 +699,13 @@ Suppose two outputs in $E=\mathbb C^2$ can be joined by an invertible physical p
 \begin{proof}
 The projective group induced on the bit is all of $\mathrm{PGL}_2$. Here is the dimension-two group argument. A proper Lie subalgebra of $\mathfrak{sl}_2$ has dimension at most two. A one-dimensional subalgebra has a distinguished line in the Lie algebra. A two-dimensional one is nonabelian, since the traceless centralizer of a nonzero traceless $2$-by-$2$ matrix has dimension one (use its Jordan form). Its derived algebra is a line. In both cases the connected group normalizes that line, so it preserves the set of one or two eigenlines of its generator in $E$. Connectedness fixes each, contradicting irreducibility. Dimension zero would give trivial connected projective action. Full dimension gives the whole projective group by closedness, taking the closure of the projective image if necessary. Constant scalars come from a disconnected capped unary pair. Thus any fixed invertible map can be installed and can absorb the wire form at one end. Every unary on $E$ lifts by restriction from the physical space.
 
-The two slices of the bit ternary form a pencil. If its determinant vanished identically, its rank-one slices would share a row or column line (sum two outer products), violating conciseness. Choose an invertible slice and normalize it to $I$, obtaining $\langle I,A\rangle$ with $A$ nonscalar. Distinct eigenvalues give the two diagonal matrix units, hence ternary copy $e_0^{\otimes3}+e_1^{\otimes3}$. For a repeated eigenvalue take the slices $I,e_0e_1^\top$ in Jordan coordinates. Flipping the second bit gives the single-mark ternary with slices $e_0e_1^\top+e_1e_0^\top,e_0e_0^\top$. Join three copies in a triangle with ordinary bit wires. An exterior mark occupies its own vertex, and every remaining vertex must be matched internally. Each odd exterior subset has exactly one such matching; each even subset has none. The boundary tensor is
+With independent invertible leg maps, the pencil test of Section~\ref{sec:bool} puts the concise ternary in copy or single-mark form. In the latter case, join three copies in a triangle with ordinary bit wires. An exterior mark occupies its own vertex, and every remaining vertex must be matched internally. Each odd exterior subset has exactly one such matching; each even subset has none. The boundary tensor is
 \[
  \tfrac12\big((e_0+e_1)^{\otimes3}-(e_0-e_1)^{\otimes3}\big),
 \]
 which gives copy by independent invertible leg maps. These pencil forms are the GHZ and W orbits of D\"ur, Vidal and Cirac~\cite{holant-dvc}.
 
-Trees of copy give one shared bit at any degree. An invertible map gives the edge table $N(a,b)=1-ab$ for $a,b\in\{0,1\}$. Put one copied bit of unary weight $(1,X_{ij})$ at each cell. Join cells in the same row or column by $N$. Put one further bit of weight $(1,-1)$ next to all cells in each row, also by $N$. For an empty row its extra bit sums to zero; for an occupied row it is forced to zero and contributes one. Surviving sets are exactly permutations, each with its independent monomial and coefficient one. This costs $O(n^3)$ bit incidences before simultaneous interpolation. The only variable data are the individual physical unary substitutions.
+Trees of copy give one bit at any degree. An invertible leg map gives \(N(a,b)=1-ab\). The row construction of Lemma~\ref{lem:copied-interaction} realizes the permanent with physical unary substitutions.
 \end{proof}
 
 \begin{lemma}[A singular slice of rank at least two]\label{lem:holintermediateslice}
@@ -716,7 +736,7 @@ Let \(q\ge2\). Suppose a word spreads every nonzero vector, some word has generi
 
 The join hypothesis concerns each extension of an irreducible tensor full at the attaching port. It holds at prime \(q\). At \(q=4\) it suffices that each attaching port be dominant or that its quadric have more than one \(H\)-translate.
 \begin{proof}
-For a pair of boundary slots in an irreducible tensor, regard the scalar table as a bilinear form over the fraction field of the other cap variables. It has rank at least two. Rank one would factor it over that field and then over the polynomial ring by Gauss's lemma, since a common nonconstant content would already split the original. This also proves that the pair admits a cap with a nonzero two-minor.
+By Lemma~\ref{lem:two-port-rank}, any two boundary slots of an irreducible tensor admit a product cap with a nonzero two-minor.
 
 First fix just the inserted group maps on a chain. Choose them successively so that the uncapped chain stays irreducible with its full outer modes, by the hypothesis and Lemma~\ref{lem:holsplitjoinfour}. The preceding minor is therefore a nonzero function of all the parameters, including the group maps when allowed to vary again. For a path consisting only of inserted maps the rank is $q$. Thus the minimum generic rank $r$ is two or three. Insertion parameters lie in an irreducible variety since a connected algebraic group over $\mathbb C$ is irreducible. Words can be concatenated and transposed, with independent copies on both sides. Lemma~\ref{lem:holminimalcorner} applies also if consecutive insertions are merged, since multiplication in $H$ is surjective.
 
@@ -876,18 +896,20 @@ Consider a fixed alphabet $[q]$ whose labels can be copied to any degree with on
 
 A chain retains two ends per constraint, caps all other ends independently, and admits arbitrary diagonal weights at its joins.
 
-\begin{theorem}[Copied-alphabet criterion]\label{thm:copychain}
+\begin{theorem}[Copied-alphabet criterion]\label{thm:copychain}\hypertarget{holant.copied-alphabet}{}
 On \(q\) copied labels, a chain of length at most \(2^{q^2}+1\) containing a nonsingular \(2\times2\) submatrix with at least three nonzero entries implies permanent-hardness. In the absence of such a chain the language is linear.
 \end{theorem}
 \begin{proof}
 A binary avoiding the witness is a disjoint union of rank-one rectangular blocks on its bipartite support. Indeed any connected support component which is not complete contains a length-three subpath with a missing fourth corner (use a shortest path). On a full rectangular block all two-minors vanish. Consequently two good matrices of the same support differ only by invertible row and column scalings on the used labels. In a shortest witnessing chain all proper prefixes are good. If two prefix supports agree one can omit their intervening segment, absorb the right scalings in the next diagonal join, and ignore the invertible left scalings in the witness. This gives the length bound.
 
-For the upper bound prune each variable's alphabet to labels occurring in at least one globally supported assignment. This is a choice of constants in an instance-dependent circuit. Empty support gives zero. Factor the restricted tables on disjoint slots. Repeated incidences can be separated by equality constraints. In a chain these are identity matrices and can be omitted with their adjacent diagonal weights combined. Unary factors just contribute to activities. In a connected component, follow a simple incidence path from a root variable to any other variable. In a local irreducible factor the two-end table has generic rank at least two by the primitive bilinear argument; generic caps also preserve every supported endpoint pair, since different completions supply distinct monomials. Each new table or factor of a restricted table used this way is a capped, masked original table up to a nonzero scalar, with the masks absorbed at the joins or endpoints. Thus the absence of a chain witness still applies.
+For the upper bound prune each variable's alphabet to labels occurring in at least one globally supported assignment. This is a choice of constants in an instance-dependent circuit. Empty support gives zero. Factor the restricted tables on disjoint slots. Repeated incidences can be separated by equality constraints. In a chain these are identity matrices and can be omitted with their adjacent diagonal weights combined. Unary factors just contribute to activities. In a connected component, follow a simple incidence path from a root variable to any other variable. On an irreducible factor Lemma~\ref{lem:two-port-rank} gives generic rank at least two. Generic caps preserve the supported endpoint pairs because distinct completions give distinct monomials. Each new table or factor of a restricted table used this way is a capped, masked original table up to a nonzero scalar, with the masks absorbed at the joins or endpoints. Thus the absence of a chain witness still applies.
 
 Each local table on this path has at least two rectangular blocks and uses all allowed labels at both ends. Two nontrivial partitions of the common labels at a join separate some common pair $a,b$: if every pair separated by the first lies in one class of the second, transitivity makes the second trivial. Choose nonzero minors in the adjacent tables on these two indices. Cauchy--Binet gives their product as the coefficient of $z_a z_b$ in a minor after the join $\operatorname{diag}(z)$. Generic $z$ also preserves the relationally composed support. Inductively the whole path has at least two blocks and uses all admissible endpoint labels. Fixing the root value therefore excludes at least one label at every other variable of that component. Sum over its at most $q$ choices, prune and factor anew, and multiply disconnected components separately. The largest alphabet drops at each level, and the total appearances of any site are bounded by a constant depending on $q$ (for example $q^q$). All leaf and table operations have fixed cost. This proves the linear bound.
 
-For a witness keep its two row and column labels by masks, obtaining $B$. The symmetric table $S=B\operatorname{diag}(1,t)B^\top$ is invertible with full support for a generic $t$, since its rows share a nonzero column. Choose $u\ne0$ so $T=S\operatorname{diag}(1,u)S$ has full support and $T_{00}T_{11}+T_{01}^2\ne0$ (evaluate the latter condition at $u=0$). Then $T\operatorname{diag}(1,-T_{01}^2/T_{11}^2)T$ has exactly one zero, at $11$: the off-diagonal is $T_{01}\det(T)/T_{11}$ and the $00$ entry is nonzero by the extra condition. Independent row and column scalings give $1-ab$. The row-marker construction of Lemma~\ref{lem:holreturnedbit} completes the proof.
+Mask a witnessing chain to its two row and two column labels and apply Lemma~\ref{lem:copied-interaction} to the resulting interaction.
 \end{proof}
+
+In the diagonal-edge model, an even block of equal ports can carry one copied variable around a closed contour. Under the order or signed-crossover hypothesis of the companion's \edgeresult{even-blocks}{even-copy-block theorem}, that construction realizes the plane queries for the chain test in Theorem~\ref{thm:copychain}.
 
 \subsection{An algebra with both a copied label and matrix indices}\label{sec:unifalgebra}
 The copied-alphabet proof extends to the main multiplication result with a little more bookkeeping. Two regular slices of a ternary $T$ at a common output give invertibles $A=T(-,b)$ and $B=T(a,-)$. Then $x*y=T(A^{-1}x,B^{-1}y)$ has unit $T(a,b)$. This is a physical normalization by path interpolation. Suppose a change of basis identifies the resulting algebra with $\mathcal A=\bigoplus_s M_{h_s}(\C)$. The following argument gives the structural verdict with \emph{arbitrary} fixed companions and physical wire. It applies also if the trace ternary of $\mathcal A$ is given in three independent invertible frames.
