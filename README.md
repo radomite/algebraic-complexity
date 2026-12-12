@@ -37,6 +37,12 @@ For fixed $k$, the $k$-matching polynomial on $K_n$ has symmetric circuit size $
 
 Over every field, the unrestricted circuit exponent for the colorful four-clique lies between $9/4$ and $25/8$. For the colorful five-clique it is between $9/4$ and $3.992353870$. For $K_{3,3}$, the colorful homomorphism polynomial has circuit lower exponent at least $4/\sqrt{3}$ over every field. Various other bounds are shown as well. [Paper](patterns/small-patterns.pdf)
 
+### Counting subgraphs modulo a prime
+
+How many ordinary copies of a pattern occur in a host graph, modulo a fixed prime? The classification resolves the prime cases of an open problem posed by Curticapean, Dell and Husfeldt in [Conjecture 14](https://arxiv.org/pdf/2107.00629#page=12). The proof builds on the [exact-counting framework of Curticapean, Dell and Marx](https://arxiv.org/pdf/1705.01595#page=14).
+
+At parity, fixed-parameter tractability holds when deleting a bounded number of pattern vertices leaves a matching and isolated vertices. At odd primes, the corresponding condition is bounded vertex-cover number. For every recursively enumerable class violating the relevant bound, computing the residue is equivalent to counting cliques modulo the same prime. Each reduction produces one instance with the same answer. [Paper](patterns/modular-subgraph-counting.pdf)
+
 ### Parameterized sparse patterns
 
 When counting fixed $k$-vertex pattern on $n$-vertex hosts, explicit bounded-degree expanders have circuit-size exponent at least $(1/\sqrt{2}-\varepsilon)\sqrt{k}$ over every field. For a matching of $m$ edges the lower exponent is $(1/3-o(1))\sqrt{m}$ in characteristic zero and every odd characteristic. The grid contraction from the counting-ETH refutation gives an upper exponent of $O(k/\sqrt{\log k})$ for every pattern with $O(k)$ edges.

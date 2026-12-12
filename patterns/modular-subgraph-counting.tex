@@ -1,0 +1,1729 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=.96in]{geometry}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{123D60}
+\definecolor{accent}{HTML}{006666}
+\definecolor{warm}{HTML}{AE481C}
+\definecolor{pale}{HTML}{E7F4F2}
+\tikzset{
+ dot/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=5.5pt},
+ piece/.style={rectangle,draw=accent,fill=pale,inner sep=0pt,minimum size=8pt},
+ sel/.style={circle,fill=accent,draw=accent,text=white,font=\sffamily\scriptsize\bfseries,inner sep=0pt,minimum size=12pt},
+ mainline/.style={draw=ink,line width=.85pt},
+ pin/.style={draw=warm,densely dashed,line width=.9pt},
+ txt/.style={font=\small\sffamily,text=ink},
+ desc/.style={font=\sffamily\footnotesize,text=ink}}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=accent]{hyperref}
+\hypersetup{pdftitle={Counting subgraphs modulo a prime}}
+\setlength{\emergencystretch}{1.5em}
+\setcounter{tocdepth}{2}
+\renewcommand{\theenumi}{(\roman{enumi})}
+\renewcommand{\labelenumi}{\theenumi}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Sub}{\operatorname{Sub}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\vc}{\operatorname{vc}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bdy}{\partial}
+\newcommand{\Cli}{\textnormal{\textsc{Clique}}}
+\newcommand{\bk}[1]{\left[ #1 \right]}
+\newcommand{\cH}{\mathcal H}
+\newtheorem{corollary}[theorem]{Corollary}
+\input{../page-notice.tex}
+\begin{document}
+\vspace*{1.15em}
+\begin{center}
+  {\LARGE Counting subgraphs modulo a prime\par}
+\end{center}
+\vspace{.55em}
+
+\begingroup
+\linespread{1.05}\selectfont
+\setlength{\parskip}{.45em}
+\section{The classification}\label{sec:intro}
+
+A determinant gives the parity of the number of $k$-edge matchings
+in polynomial time. Curticapean, Dell and Husfeldt showed that
+counting these matchings modulo any odd prime is hard \cite{cdh}.
+Which side of this divide contains an arbitrary family of
+patterns? We answer this question by measuring the cost of deleting
+vertices until only the easy components remain.
+
+All graphs are finite, simple and undirected unless otherwise stated.
+Write $|G|=|V(G)|$. Let $\Sub(H,G)$ be the number of subgraphs of $G$
+isomorphic to $H$. A copy specifies a vertex set and an edge set and
+is counted once. Extra host edges are allowed, and $H$ may have
+isolated vertices. For example, each triangle contains three copies
+of the path on three vertices. The input consists of $H$ and $G$,
+the parameter is $|H|$, and the output is $\Sub(H,G)\bmod p$ for a
+fixed prime $p$.
+
+Let $s_2(H)$ be the \emph{matching-split number} of $H$, the minimum
+number of vertices whose deletion leaves a matching and isolated
+vertices. For odd primes $p$, let $s_p(H)$ be the \emph{vertex-cover
+number} of $H$, the minimum number of vertices whose deletion leaves
+no edges.
+
+Our proof uses a second measure. Write
+$\Hom(F,G)$ for the number of homomorphisms from $F$ to $G$.
+A \emph{lift} of width $w$ is a finite rational combination of the
+functions $\Hom(F,\cdot)$ with $\tw(F)\le w$ that is integer-valued
+and agrees with $\Sub(H,\cdot)$ modulo $p$ on every host.
+Let $d_p(H)$ be the least such $w\ge0$. Give the empty graph
+treewidth zero.
+
+\begin{theorem}\label{thm:main}
+Fix a prime $p$ and a recursively enumerable pattern class $\cH$.
+\begin{enumerate}
+\item If $s_p$ is bounded on $\cH$, computing $\Sub(H,G)\bmod p$
+for $H\in\cH$ is fixed-parameter tractable.
+\item If $s_p$ is unbounded on $\cH$, this problem is equivalent to
+counting cliques modulo $p$ under deterministic, answer-preserving
+FPT many-one reductions.
+\end{enumerate}
+For an absolute computable constant $C$, all primes $p$ and all $H$ satisfy
+\begin{equation}\label{eq:structural}
+  \tw(H)\le d_p(H)\le
+   \begin{cases}3s_2(H)+2&p=2,\\s_p(H)&p>2,\end{cases}
+   \qquad s_p(H)\le 2^{(d_p(H)+2)^C}.
+\end{equation}
+\end{theorem}
+
+Membership of $H$ in $\cH$ is a promise. Counting cliques takes a host
+and a positive integer $j$ and returns the number of $j$-vertex
+cliques modulo $p$, with parameter $j$. An answer-preserving reduction
+outputs one instance with exactly the same residue. Its time is
+$f(k)n^{O(1)}$ on inputs of length $n$ and parameter $k$, and the
+output parameter is bounded by a computable function of $k$.
+The theorem requires no separation assumption.
+
+\endgroup
+\newpage
+\paragraph{Previous work.}
+Theorem~\ref{thm:main} gives the prime cases of
+Curticapean, Dell and Husfeldt's Conjecture~14 \cite{cdh}.
+Their Theorems~1--3 give hardness for matchings at odd primes,
+an algorithm for bounded matching-split number even modulo powers
+of two, and parity hardness for paths.
+Goldberg and Roth \cite[Theorems~4 and~5]{modsub-gr} proved the
+parity classification for hereditary classes and classes of trees.
+We refer to the numbering in the arXiv versions.
+Here the hard direction allows disconnected patterns and imposes
+no closure assumption. For instance, finding many disjoint paths in
+$H$ gives no guarantee that we may query their union as a pattern.
+
+For exact counting, Curticapean, Dell and Marx \cite{cdm} expand
+subgraph counts in homomorphism counts and extract individual
+summands. The relevant graphs are the loopless images of the pattern
+under vertex- and edge-surjective homomorphisms, called its
+\emph{spasm}. Two arithmetic problems arise modulo $p$. Coefficients
+can vanish, and the division by $|\Aut(H)|$ that converts embeddings
+to copies may be undefined in the field. For example,
+$\Hom(K_2,G)$ is always even, while $\Sub(K_2,G)$ can be odd.
+We work with orbits of homomorphisms over the integers and only then
+reduce coefficients. This gives a unit triangular basis and identifies
+$d_p(H)$ with the largest treewidth of a surviving term.
+
+\paragraph{Proof plan.}
+Section~\ref{sec:width} develops the width tests and the upper bounds.
+Section~\ref{sec:host} turns unbounded width into a reduction to a
+single host. For disconnected patterns the main issue is that taking
+disjoint unions introduces additional copies. We keep the counts of
+all component submultisets together in a polynomial. Reserving one
+vertex for an attachment makes the desired dependence on the input
+count linear. The same factorization also yields a short
+Weisfeiler--Leman corollary.
+
+The structural task is to force large width from large $s_p(H)$.
+Section~\ref{sec:regions} reduces this to finding many disjoint
+connected sets with small boundary. We identify vertices from
+different sets to create a graph of large treewidth. A copy can undo
+these identifications in several ways, whose contributions might
+cancel. Section~\ref{sec:test} gives the precise coefficient to check.
+Sections~\ref{sec:small}--\ref{sec:bounded} control it for small
+components, large sets built from small components and the remaining
+bounded sets. The path argument of Section~\ref{sec:path} handles
+long chains in the last case.
+
+\section{Two tests for width}\label{sec:width}
+The first test bounds the width needed to recover an assignment
+count using a local construction. The second computes the width
+of a given pattern. Both rely on the same conservation law.
+
+\subsection{Conservation and charges}
+
+For a graph $B$, a $B$-partite input $X$ has a domain for each vertex
+and an allowed-pair relation for each edge. Write $z_B(X)$ for the
+number of satisfying assignments, one value per vertex. We use a
+version of the Cai--F\"urer--Immerman construction \cite{modsub-cfi} and the
+connection with treewidth \cite{modsub-roberson,sparse-neuen}.
+For the use of these graphs to isolate terms in counting reductions,
+see Curticapean \cite{modsub-cfi-count}. We use a charge field of
+characteristic different from the output prime so that the number
+of circulations remains invertible.
+
+A tree decomposition has one bag of vertices at each node of a tree.
+The bags containing a given vertex form a nonempty subtree, and each
+edge has its ends in a common bag. The treewidth $\tw$ is the minimum
+largest bag size minus one. We will also use that treewidth is minor
+monotone and that a graph of treewidth $w$ is $w$-degenerate.
+
+\begin{lemma}[Conservation]\label{lem:conservation}
+Let $f:R\to B$ be a homomorphism with $B$ connected.
+Then $\tw(R)\ge\tw(B)$ if, over some field, $R$ admits vertex and edge
+weights satisfying
+\[
+ \sum_{f(x)=v}a_x=\alpha\ne0 \quad (v\in V(B)),\qquad
+ \sum_{y:xy\in E(R),\, f(y)=u} b_{xy}=a_x\quad (u\in N_B(f(x))).
+\]
+\end{lemma}
+\begin{proof}
+Suppose $R$ has a tree decomposition $(T,(X_i))$ of bag size at most
+$\tw(B)$. A bramble is a family of connected sets that pairwise
+intersect or are joined by an edge. Its order is the least size
+of a hitting set. Take a bramble of order $\tw(B)+1$ in $B$
+\cite{sparse-bramble}. For $|S|\le\tw(B)$ the members avoiding
+$S$ all lie in one component $C_S$ of $B-S$. If $S\subseteq S'$
+and $|S'|\le\tw(B)$ then $C_{S'}\subseteq C_S$.
+
+For a tree edge $ij$, delete $A=X_i\cap X_j$. On either side of the
+separation the total vertex weight over $v$ is constant for $v$ in
+$C_{f(A)}$. For adjacent $v,u$ there, sum the second equation on
+that side, first above $v$, then above $u$. Both sums count the same
+edges with their weights. The two side constants sum to $\alpha$.
+At a node $i$, take $v\in C_{f(X_i)}$. Its fibre avoids $X_i$ and
+partitions among the sides pointing away from $i$. By nesting their
+constants sum to $\alpha$. Summing by nodes and by edges gives
+$|V(T)|\alpha=|E(T)|\alpha$, a contradiction.
+\end{proof}
+
+For connected $B$ with an edge $e_*$, use $\F_q$ with $q=3$ if
+$p=2$ and $q=2$ otherwise. In input $B_i$, $i=0,1$, values at $v$
+are vectors on its incident edges with sum zero. At $e=uv$ require the
+two $e$-coordinates to sum to $i\bk{e=e_*}$. Then
+\[
+                z_B(B_0)-z_B(B_1)=\gamma_B=q^{|E(B)|-|B|+1}.
+\]
+The first system counts circulations with free values off a spanning
+tree. Summing the equations in the second gives a contradiction.
+
+For fixed $f:R\to B$ its numbers of extensions to $B_i$ agree
+\emph{over the integers} unless some connected component of $R$ has
+width at least $\tw(B)$ and maps onto every vertex and edge of $B$.
+Indeed a difference requires inconsistency on a component at $i=1$,
+since the two matrices agree. A linear combination of equations
+certifying it has multipliers $a_x$ on vertices and $-b_{xy}$ on
+edges. Reading columns gives the second conservation equation.
+Summing it on a fibre equates both endpoint totals of each base edge
+to the total above that edge. At $e_*$ this is nonzero, hence so
+are all totals. Apply Lemma~\ref{lem:conservation}.
+
+We regard each input value as carrying its part. A tag denotes
+one of finitely many fixed choices in the construction of a host,
+independent of the domains and allowed pairs of $X$. Different
+tags can carry different numbers of input values, including zero.
+The recovery function below uses just the list of oracle replies.
+
+\begin{lemma}[Pullback]\label{lem:pull}
+Suppose $z_B(X)\bmod p$ for connected $B$ can be recovered from
+ordinary $H$ counts modulo $p$ on a fixed list of hosts built from
+$X$. For some $a\ge1$ each host vertex consists of a tag and a tuple
+of at most $a$ input values.
+For fixed tags, membership and adjacency use only sorts, equality and
+input relations on those values. Then
+\[
+                       \tw(B)+1\le a(d_p(H)+1).
+\]
+\end{lemma}
+\begin{proof}
+Fix image tags in a homomorphism test of width at most $d_p(H)$.
+Replace each vertex in its bags by its value positions. All tests fit
+in bags. Expand Boolean conditions by inclusion--exclusion, fix the
+sorts and contract equalities. Identifying positions sharing a bag
+preserves the connectedness of their occurrences. Inconsistent atoms
+give zero. We get sums of exact partite homomorphism counts of bag
+size at most $a(d_p(H)+1)$. If this is at most $\tw(B)$, all agree
+on $B_0,B_1$ by the extension argument, so the rational lifts agree
+too. But $\gamma_B$ is prime to $p$.
+\end{proof}
+
+\subsection{Orbits and the upper bounds}
+
+Let $O_F(G)$ count orbits of homomorphisms $F\to G$ under
+precomposition by $\Aut(F)$. Burnside gives
+\[
+          O_F(G)=\frac{1}{|\Aut(F)|}
+                    \sum_{\sigma\in\Aut(F)}\Hom(F/\sigma,G).
+\]
+The quotient identifies cycles of $\sigma$ and suppresses parallel
+edges. A loop gives zero. Otherwise its treewidth is at most $\tw(F)$.
+For each connected component of the quotient apply
+Lemma~\ref{lem:conservation} to its preimage over $\mathbb Q$,
+distributing total weight one uniformly within each vertex fibre
+and within each edge fibre. Indeed, the cyclic group is transitive
+on each vertex fibre. For a fixed quotient edge its preimage edges
+therefore have equal incidence counts at all vertices above a
+given end. This gives the second conservation equation.
+The identity term and induction on order now equate the rational
+spans of orbit and homomorphism counts at any width bound.
+
+Expanding $O_F$ by exact image gives integral coefficients at
+$\Sub(A,\cdot)$ for vertex- and edge-surjective images $A$, with
+diagonal one and all other images of smaller order. The ordinary-copy
+evaluation matrix through any given order is also unit triangular
+when sorted by order and edge count. Thus an integer-valued rational
+lift has integral orbit coordinates and congruent lifts have congruent
+coordinates. In particular
+\begin{equation}\label{eq:width}
+ d_p(H)=\max\{\tw(F):\text{the coordinate of }O_F
+                         \text{ in }\Sub(H,\cdot)\text{ is nonzero mod }p\}.
+\end{equation}
+This proves computability and $\tw(H)\le d_p(H)\le\vc(H)$, since a
+vertex cover maps to a vertex cover under each surjection.
+To compute the coordinates, start with coefficient one at $H$
+and process types in decreasing order. At type $F$ record its
+coefficient and subtract that multiple of its orbit expansion,
+which can be computed by enumerating maps and permutations.
+All of this depends only on the pattern and the prime.
+
+For example, count a four-vertex path by its middle edge. At
+$uv\in E(G)$ there are $(\deg u-1)(\deg v-1)$ choices for the
+two remaining vertices before excluding coincidences. Each triangle
+causes three coincidences. Thus
+\[
+  \Sub(P_4,G)=\sum_{uv\in E(G)}(\deg u-1)(\deg v-1)-3\Sub(K_3,G).
+\]
+The sum is a rational combination of homomorphism counts from
+trees, by expanding the product and orienting the middle edge in
+both ways. The triangle term disappears modulo three, illustrating
+why taking the maximum over the entire spasm would give the wrong
+width.
+
+At bounded width evaluate the surviving orbits by tree decomposition dynamic programming
+in the Burnside formula, dividing over the integers before reduction.
+The tables have at most $(|G|+1)^{d_p(H)+1}$ entries and all bit lengths
+are bounded by a function of $|H|$ times $\log(|G|+2)$.
+
+\paragraph{The better upper bound at two.}
+We need the parity algorithm for matching-splittable patterns
+\cite{cdh} in the form of a bounded-width lift. We first choose
+a splitting set intrinsic to the pattern.
+Average the indicators of all minimum splitting sets of $H$ and take
+$D$ where this average is at least $1/3$. Every two-edge path has total
+average at least one, so $D$ is a splitting set. It is invariant under
+$\Aut(H)$ and $|D|\le3s_2(H)$.
+
+Fix an injection $\iota$ of $D$ preserving its required edges. A mask
+$L$ records neighbours in $D$. At an unused host vertex $i$ let
+$a_i(L)$ indicate adjacency to all of $\iota(L)$. Use variables $x_L$
+for isolates in $H-D$ and $y_{LM}$ for edges with unordered endpoint
+masks, allowing repetitions. Let $m$ record the required multiplicities
+as a monomial. Set
+\[
+ u_i=1+\sum_L a_i(L)x_L,\qquad
+ W_{ij}=\bk{ij\in E(G)}\sum_{\{L,M\}}y_{LM}
+ \big(a_i(L)a_j(M)+\bk{L\ne M}a_i(M)a_j(L)\big).
+\]
+On unused vertices form the symmetric matrix $P$ with diagonal $u_i^2$
+and off-diagonal entries $W_{ij}$. Over $\F_2$, inverse permutations
+cancel except for involutions. Thus $\det P$ is the square of the sum
+over matchings on unused vertices of the product of $W_{ij}$ on
+matched edges and $u_i$ at uncovered vertices. Equal masks give one
+orientation and distinct masks contribute both possible assignments.
+Hence $[m^2]\det P$ over the integers lifts the extension parity.
+For example, with $D$ empty and only edges
+to place, this is the usual involution expansion of the matching
+polynomial modulo two.
+
+This coefficient is invariant under renaming by the group induced on
+$D$ by $\Aut(H)$. The group acts freely on injections and placements
+for each copy form one orbit. Indeed, the restrictions to $D$
+of all isomorphisms onto that copy differ by precisely this group,
+and the mask monomial records each literal extension once for a fixed
+placement. Summing over $\iota$ and dividing by
+the group order therefore gives an integer lift even for even order.
+Since $P-I$ has positive-degree entries wherever nonzero, Newton's
+identities express this coefficient by a rational polynomial in
+$\operatorname{tr}((P-I)^j)$ for $j\le\deg(m^2)$. Products of traces
+use disjoint cycles of summation positions, allowing diagonal steps.
+Add $D$ to all bags of width-two decompositions of the cycles.
+Distinctness of the anchors, their exclusions and all edge tests fit
+in bags. Expanding inequalities and contracting equalities as above
+gives a homomorphism lift of width at most $|D|+2$.
+
+\section{One host for the full residue}\label{sec:host}
+
+A disjoint union of hosts adds counts of connected patterns. For a disconnected
+$H$ it also creates copies meeting several summands. We keep track of
+all submultisets of components at once. The hardness proof in this section
+uses only unboundedness of $d_p$. In particular, we will not need
+to pass to any closure of the pattern class.
+
+Let $C_1,\dots,C_l$ be the distinct connected types of $H$, of
+multiplicities $m_i$. In the ring
+\[
+ R=\F_p[t_1,\ldots,t_l]/(t_1^{m_1+1},\dots,t_l^{m_l+1})
+ \quad\text{put}\quad
+ Z(G)=\sum_{A\le H}\Sub(A,G)t^A ,
+\]
+where $A$ ranges over submultisets, also denoting their disjoint
+unions. In particular $t^A=\prod_i t_i^{a_i}$ when $A$ uses $a_i$
+components of type $C_i$. Its weight is $|A|=\sum_i a_i|C_i|$. The coefficient of $t^H$ is our
+answer. A copy determines its literal restrictions, giving
+$Z(G\sqcup G')=Z(G)Z(G')$. Every unit with constant term one has
+order dividing $p^a$ for $p^a>|H|$ by Frobenius. Negative exponents
+of $Z$ values can therefore be realized by nonnegative repetitions.
+
+A factor will be called \emph{active} when its base $U_F$ differs
+from one. The exponents in the next lemma are ordinary integers.
+
+\begin{lemma}[Connected factors]\label{lem:factors}
+For computable units $U_F$ with constant term one, indexed by connected
+graphs of order at most $|H|$,
+\begin{equation}\label{eq:factors}
+                       Z(G)=\prod_F U_F^{\,O_F(G)}.
+\end{equation}
+The maximum treewidth of an active $F$ is at least $d_p(H)$ for
+nonempty $H$.
+\end{lemma}
+\begin{proof}
+Let $\mathbf o(G)$ list the exact $O_F(G)$ for connected $F$
+through order $|H|$. These numbers add under disjoint union. We
+first show that $\mathbf o(G)$ determines $Z(G)$.
+
+Connected graphs have connected images, so the triangular expansion
+of Section~\ref{sec:width} recovers all connected copy counts through
+order $|H|$. Now take any graph $A$ through that order. The product
+of the copy counts for its components counts ordered choices.
+Choices with an intersection give a linear combination of copy counts
+on fewer vertices, grouped by the union of the chosen copies. For
+each union type the multiplicity just counts the possible ordered
+covers of that graph. Disjoint choices give $\Sub(A,G)$ multiplied
+by the product of the factorials of the component multiplicities.
+Induction determines $\Sub(A,G)$ by exact division before reduction
+modulo $p$.
+
+The vectors $\mathbf o(D)$ for connected hosts $D$ through order
+$|H|$ form an integer basis. Indeed, the evaluation matrix for
+connected copies on these hosts is unit triangular, and the change
+to connected orbits is unimodular. Write
+$\mathbf o(G)=\sum_D n_D\mathbf o(D)$ with integer $n_D$.
+Moving negative terms to the left gives equal vectors on two
+disjoint unions. They have equal $Z$ values by the preceding argument.
+It follows that
+\[
+           Z(G)=\prod_D Z(D)^{n_D}.
+\]
+Each $n_D$ is an integral linear form in $\mathbf o(G)$.
+Collecting powers gives \eqref{eq:factors} with computable units.
+For nonempty $H$ at least one is active, since the coefficient
+at $t^H$ in $Z(H)$ is one.
+
+Lift the coefficients of the units to integers with constant term one.
+Taking $[t^H]$ in the product gives an integer-valued rational
+polynomial in the active orbit counts, since the finite binomial
+expansion uses only the polynomials $\binom{O_F(G)}j$ for $j\le |H|$.
+Its value is congruent to $\Sub(H,\cdot)$.
+Products of homomorphism counts use disjoint unions of sources, so
+the largest active width suffices.
+\end{proof}
+
+The difficulty with a factor $U^z$ is that the desired coefficient
+can depend on $\binom z2,\binom z3,\ldots$ as well as $z$.
+We choose $U$ so that $(U-1)^2=0$. To do this we leave one vertex
+outside the charge test. Attaching a largest component at that vertex
+will show that every term of $U-1$ already uses up that component.
+
+\begin{lemma}[Reserving one vertex]\label{lem:root}
+Suppose $d_p(H)>k\ge1$. There are a connected $B$ of width at least
+$k$ and $0\ne W\in R$ with $W^2=0$ such that on $B$-partite input
+$X$ a single ordinary host $Y$ realizes
+\[
+                           Z(Y)=1+\gamma_B z_B(X)W .
+\]
+\end{lemma}
+\begin{proof}
+Choose an active $F$ with a vertex $v$ for which $B=F-v$ is connected
+and $\tw(B)\ge k$. Maximize $|F|$, then minimize $\deg_F(v)$ over
+such pairs. Existence follows from Lemma~\ref{lem:factors} by deleting
+a noncut vertex, which lowers treewidth by at most one. A connected
+graph is eligible for the order comparison as soon as it contains a
+connected subgraph of width at least $k$ on strictly fewer vertices.
+Extend a spanning
+tree of the subgraph to a spanning tree and remove a leaf outside it.
+
+Take the partite graph $L_i$ of $X$ with the vectors of $B_i$ appended
+to its values, imposing both the input and the charge relations.
+Add a single vertex $v$ adjacent to all values over $N_F(v)$. Attach
+any fixed rooted graph $T$ at $v$ by identifying its root there.
+Call the result $G_i(T)$. We claim that for every $T$
+\begin{equation}\label{eq:root}
+           \frac{Z(G_0(T))}{Z(L_0)}
+              = U_F^{\,\gamma_B z_B(X)}\,
+                \frac{Z(G_1(T))}{Z(L_1)} .
+\end{equation}
+
+Consider an active connected source $A$ in \eqref{eq:factors}.
+In each orbit exponent subtracting $O_A(L_i)$ removes maps contained
+in $L_i$. Maps wholly in $T$ cancel between the two sides. Any
+remaining map uses $v$. Apply Burnside and fix, for each vertex of
+the loopless quotient $A/\sigma$, its image in $T$ or its part and
+input value in $L_i$. This leaves just the vector equations on the
+vertices sent to $L_i$. For a difference, some connected component
+on these vertices must have width at least $\tw(B)$ and project onto
+all vertices and edges of $B$. Its preimage in $A$ still has at least
+this width by the quotient argument of Section~\ref{sec:width}
+applied to the invariant preimage. Some connected component there has
+at least that width and omits the preimages of $v$. Hence $|A|\le |F|$.
+
+Covering $B$ and using $v$ already requires $|B|+1=|F|$ quotient
+vertices. Thus $\sigma$ is the identity, no other vertex of $T$ is
+used, and the part projection off $v$ is an isomorphism to $B$.
+The remaining vertex can use only neighbours in $N_F(v)$. It must
+use all of them since deleting it leaves $B$ and we minimized
+the degree among eligible pairs of that order. Hence $A\cong F$ and
+the projection is an isomorphism to $F$. Each such projection
+has $\gamma_B z_B(X)$ lifts at charge zero and none at charge one.
+There are $|\Aut(F)|$ projections, cancelling the denominator in
+Burnside's formula.
+This proves \eqref{eq:root} with the stated exponent.
+
+\emph{Why the power is linear.} Take any largest component $C$ of
+$H$, with variable $t_C$. It has an edge since $d_p(H)>k$.
+Use $C$ rooted anywhere as $T$. After clearing denominators in
+\eqref{eq:root}, require every edge of $C$ by inclusion--exclusion
+over its spanning subgraphs, with the same root throughout. More precisely, sum over
+$S\subseteq E(C)$ with weight $(-1)^{|E(C)|-|S|}$ and
+$T=(V(C),S)$. The factor
+$U_F^{\gamma_B z_B(X)}$ is independent of the attachment. Any submultiset copy
+using all these edges has $C$ as a whole component by maximality
+of its order. Its remaining components lie in $L_i$. Thus the
+alternating sum of the $Z(G_i(T))$ is $t_C Z(L_i)$. Cancelling
+$Z(L_0)Z(L_1)$ gives
+\[
+                   t_C(U_F^{\,\gamma_B z_B(X)}-1)=0 .
+\]
+Use singleton domains and full relations to set $z_B(X)=1$.
+The geometric sum $1+U_F+\cdots+U_F^{\gamma_B-1}$ has nonzero
+constant term. It is a unit, so $t_C(U_F-1)=0$. Every monomial of
+$W=U_F-1$ therefore contains the full multiplicity of $C$, giving
+$W^2=0$.
+
+Finally take $T$ to be just its root. The quotient of the two ratios
+in \eqref{eq:root} is realized by a disjoint union using the four
+hosts $G_0(T),L_0,G_1(T),L_1$ with exponents $1,-1,-1,1$ respectively.
+It equals
+$(1+W)^{\gamma_B z_B(X)}=1+\gamma_B z_B(X)W$.
+\end{proof}
+
+\paragraph{Reading the answer.}
+Choose $t^A$ in $W$ of largest weight, breaking ties by largest edge
+count. For the complementary components $D=H-A$,
+\[
+       [t^H]Z(D)=0,\qquad
+       [t^H]WZ(D)=[t^A]W\ne0 .
+\]
+A smaller term needs too many vertices or edges in $D$. With both
+counts equal only $D$ itself fits. Take $c$ disjoint copies of $Y$
+with $c\gamma_B[t^A]W\equiv1\pmod p$, then append $D$ once.
+Since $W^2=0$, this single host returns $z_B(X)$ exactly modulo $p$.
+
+\paragraph{Example.}
+For a triangle and an isolate, use $t,u$ with $t^2=u^2=0$.
+Every triangle leaves $|G|-3$ choices for the isolate, giving
+\[
+           Z(G)=(1+u)^{|G|}(1+t-3tu)^{\Sub(K_3,G)}.
+\]
+At $p=3$ the second factor has base $1+t$, so append one isolate.
+At $p=5$ its largest nonconstant term is $2tu$, so the background
+is empty and the coefficient $2$ is inverted in the scaling.
+At $p=2$ appending an isolate would erase the answer.
+
+\paragraph{From and to cliques.}
+For a class of unbounded $d_p$, enumerate patterns with $d_p(H)>k$
+for increasing $k$ and compute $B$ as above. By the excluded-grid
+theorem \cite{modsub-grid}, finite search eventually finds a $j\times j$
+grid minor. For a $j$-clique instance with ordered vertices give cell
+$(i,l)$ values $(x_i,y_l)$, enforcing equality on the diagonal and
+an increasing adjacent pair above it. Propagate first coordinates
+along rows and second coordinates along columns. This gives one
+assignment per clique. Impose equality within minor branch sets and
+use one edge per grid constraint, with other relations full and unused
+domains singletons. Domain sizes are at most quadratic. All searches
+and repetition counts depend only on $j$ and the fixed prime.
+In particular, $|X|$ contributes only a polynomial factor to the
+size of the construction. All nonnegative repetition counts for
+inverses can be chosen below a fixed power of $p$ exceeding $|H|$.
+Tags and parts are forgotten in the output.
+
+Conversely, for each edge set on $|H|$ positions isomorphic to $H$
+make a partite compatibility graph enforcing increasing host values
+and every required edge. A clique of order $|H|$ uses all parts.
+The disjoint union counts each copy once. For the empty pattern
+return one vertex with clique size one. This proves both reductions
+once the structural bound is established.
+
+\subsection*{A consequence for Weisfeiler--Leman refinement}
+
+The connection with counting complexity has an exact-count precedent.
+Seppelt \cite[Lemma~4]{modsub-seppelt} derives a support criterion
+for invariance of real homomorphism combinations using the extraction
+argument of Curticapean, Dell and Marx \cite[Lemma~3.6]{cdm}.
+For ordinary exact counts, Neuen \cite[Theorem~3]{sparse-neuen}
+identifies the dimension with the maximum treewidth in the spasm.
+Here the connected factors let us keep track of the terms that
+survive reduction modulo $p$.
+
+\begin{corollary}\label{cor:wl}
+The least $k$ such that $k$-WL equivalent hosts always agree on
+$\Sub(H,\cdot)\bmod p$ is $d_p(H)$. We use ordinary colour refinement
+for $k=1$ and equality of orders for $k=0$.
+\end{corollary}
+\begin{proof}
+By Dell, Grohe and Rattan \cite[Theorem~3]{modsub-dgr},
+$k$-WL equivalence is equality of exact homomorphism counts
+from all sources of treewidth at most $k$. The statement at zero
+follows directly. A lift thus gives the upper bound. For edgeless
+$H$ the count depends only on the host order, so assume $H$ has
+an edge.
+
+Among the active factors in Lemma~\ref{lem:factors} choose $B$ of
+maximum treewidth $b$, breaking ties by greatest order. We have
+$b\ge d_p(H)\ge1$. Forget the parts of the two charge inputs
+$B_0,B_1$ of Section~\ref{sec:width}. By the extension argument there,
+all homomorphism counts from sources of width below $b$ agree.
+Thus the hosts are $(b-1)$-WL equivalent and the lower-width
+orbit counts agree by Burnside.
+
+Every active source of width $b$ has at most $|B|$ vertices. For
+a term of its Burnside sum to differ, a connected component of the
+cyclic quotient must map onto every vertex and edge of $B$. This
+uses all $|B|$ vertices, so the permutation is the identity.
+The projection is an isomorphism since the quotient is simple.
+Only $B$ contributes, with $|\Aut(B)|$ choices of projection
+cancelled by the Burnside denominator. Consequently
+\[
+             Z(B_0)Z(B_1)^{-1}=U_B^{\gamma_B}\ne1,
+\]
+since $\gamma_B$ is prime to $p$ and $U_B$ has nontrivial $p$-power
+order. Choose a differing monomial of greatest weight, then greatest
+edge count. As in the readout above, appending its complementary
+components to both hosts makes their $H$ counts differ. Common
+disjoint padding preserves WL equivalence, by additivity on connected
+homomorphism sources and multiplication over components.
+The dimension is therefore at least $b$.
+\end{proof}
+
+\section{Reducing the structural bound to connected sets}\label{sec:regions}
+Throughout assume $d_p(H)\le w$. Write $\bdy U$ for the outside
+neighbours of $U\subseteq V(H)$ and call a connected vertex set a
+region. We use \emph{singly exponential} for a bound $2^{P}$ with
+$P$ an absolute computable polynomial in the listed parameters.
+All estimates below are independent of $p$.
+
+\begin{proposition}\label{prop:three}
+For boundary size at most $b$ the following bounds hold.
+\begin{enumerate}
+\item\label{it:small} For every $A$ with $|A|\le b$, at most $m(w,b,a)$
+components of $H-A$ have order in $[3,a]$ if $p=2$, or in $[2,a]$
+if $p$ is odd. The bound $m$ is singly exponential.
+\item\label{it:bounded} There is a polynomial $a=a(w,b)\ge3$ such
+that for each $N$ the number of disjoint regions of orders in $(a,N]$
+is at most singly exponential in $w,b,N$.
+\item\label{it:large} For each $a,c$ there is $N_0$ polynomial in
+$w,b,a,c$ such that at most singly exponentially many disjoint regions
+in these parameters have order greater than $N_0$ and can each be
+reduced to components of order at most $a$ by deleting at most $c$
+of their vertices.
+\end{enumerate}
+In the last two assertions $|\bdy U|\le b$ is required for every region.
+\end{proposition}
+
+Part~\ref{it:small} concerns components after a common deletion.
+Parts~\ref{it:bounded} and~\ref{it:large} allow a different boundary
+for each region. They control regions larger than the threshold
+$a$ in two ranges. In \ref{it:bounded} the threshold $a$ is
+chosen before $N$. We will take $N=N_0$ from \ref{it:large}, which
+itself depends on $a$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} given Proposition~\ref{prop:three}]
+Set $b=2(w+1)$, $L=b+1$ and choose $a$ from \ref{it:bounded}.
+Pack disjoint connected $(a+1)$-sets maximally, with union $Z$.
+Every component of $H-Z$ has order at most $a$. Mark one vertex per
+packed set.
+
+Root a width-$w$ tree decomposition, duplicating bags to give each
+node at most two children. Assign each vertex to its highest bag and
+count the marks there. Cut off remaining rooted subtrees with at least
+$L$ marks, always taking one whose children have fewer than $L$ each.
+Every part has between $L$ and $2L+w+1$ marks except possibly the
+last, which can have fewer. Contracting parts gives a tree, at least
+half of whose nodes have degree at most two.
+
+For a part with at least $L$ marks and at most two cuts, take as its
+interior the vertices whose whole bag subtrees lie inside. The bag
+intersections across its cuts contain at most $b$ vertices in total.
+They contain all outside neighbours of the interior and meet every
+packed set straddling a cut, by connectedness of the bags meeting a
+connected set. Hence at least $L-b$ packed sets lie wholly inside,
+and at most $2L+w+1+b$ meet the interior. Choose one interior
+component $U$ containing a whole packed set. Then
+\[
+ |U|>a,\qquad |\bdy U|\le b,\qquad
+ |U\cap Z|\le c=(a+1)(2L+w+1+b).
+\]
+Removing $U\cap Z$ leaves components of order at most $a$. These
+regions are disjoint, so \ref{it:large} and \ref{it:bounded} bound
+their total number singly exponentially in $w$. Thus the number of
+parts, the packing size and $z=|Z|$ satisfy such bounds as well.
+
+At most $wz$ components of $H-Z$ have more than $w$ neighbours in
+$Z$. Contracting these $l$ components gives a simple minor with
+$(w+1)l\le w(l+z)$ by $w$-degeneracy. Group the others by exact
+outside neighbourhood $A\subseteq Z$, $|A|\le w$. Each is a component
+of $H-A$. Delete $Z$ and all vertices of every component $K$ of
+$H-Z$ with $s_p(K)>0$. Applying~\ref{it:small} separately to each
+group gives
+\[
+             s_p(H)\le z+a\big(wz+(z+1)^w m(w,b,a)\big).
+\]
+This is singly exponential in $w$. Sections~\ref{sec:width}
+and~\ref{sec:host} give all other assertions. In particular, if
+$s_p$ is unbounded, \eqref{eq:structural} gives the unbounded
+$d_p$ needed to find the grid minors in the reduction.
+\end{proof}
+
+\section{Extracting a coefficient}\label{sec:test}
+All our requirements that a copy use specified parts or edge classes
+are imposed by ordinary inclusion--exclusion, deleting a whole part
+or class at a time. This needs only ordinary counts. We explain how
+to handle edges that coincide after identifications.
+
+Keep a set $D$ of vertices fixed, put $J=H-D$ and use a simple graph
+$Q$ of labels with $|E(Q)|=|E(J)|$. Labels in $K$ have variable
+domains. All others are singletons. The isolates of $Q$ are fixed and
+as numerous as in $J$. Each $Q$-edge carries a binary relation,
+and its edge class consists of the allowed pairs between the two
+parts. There are no edges inside a part.
+Include $H[D]$ and allow each vertex of a label to use any subset of
+a specified mask of neighbours in $D$. A class to $D$ consists of
+all edges between a given part and one permitted neighbour.
+Require each vertex of $D$, every part, every
+$Q$-edge class, all edges of $H[D]$ and any specified classes to $D$.
+In particular, when two pattern edges acquire the same projection
+to $D$, requiring the class forces at least one edge. The copy may
+use more. We will check in each application that
+\begin{equation}\label{eq:recognized}
+              H'-D\cong J\quad\text{for every surviving copy }H'\cong H .
+\end{equation}
+
+We adapt the fracture method of Peyerimhoff et al.\ \cite{fractures}
+and Goldberg and Roth \cite{modsub-gr}, allowing fixed vertices and separate
+permissions for coincident projected edges.
+A \emph{fracture} $\rho$ partitions the incident edges at each variable
+label $x$ into $j_x$ nonempty blocks. Give each block a separate
+vertex, obtaining $Q\#\rho$. A decoration is a literal set of edges
+to $D$ respecting permissions and requirements. Let $a(\rho)$ count
+decorations restoring $H$ with $Q\#\rho\cong J$. No isomorphism
+is counted.
+
+\begin{lemma}\label{lem:coefficient}
+Under \eqref{eq:recognized},
+\[
+      \kappa=\sum_{\rho} a(\rho)\prod_{x\in K}(-1)^{j_x-1}(j_x-1)!
+      \not\equiv0\pmod p
+       \quad\Longrightarrow\quad d_p(H)\ge\tw(Q[K]).
+\]
+All summands have sign $(-1)^{|J|-|Q|}$ when nonzero. At two we
+may restrict to binary fractures, those with $j_x\le2$ everywhere.
+\end{lemma}
+\begin{proof}
+Every class of $Q$ occurs exactly once by edge count, and the fixed
+isolates exhaust the residual isolates. Thus each surviving copy
+uniquely specifies its blocks, a decoration and a choice of distinct
+values within each label for its blocks. For unrestricted assignments
+to $Q\#\delta$ write $h_\delta$. Ordering partitions by refinement,
+M\"obius inversion gives the forced count
+$\sum_\rho a(\rho)\sum_{\delta\ge\rho}\mu(\rho,\delta)h_\delta$.
+In $h_\delta$ all blocks of $\rho$ in the same block of
+$\delta$ must receive equal values. Different blocks of $\delta$
+may also agree.
+The coefficient of the unsplit term $h_{\mathbf1}$ is $\kappa$ by
+the partition-lattice formula. Indeed, the signed sum of
+permutations having given cycles as sets gives the partition
+M\"obius function from the discrete partition. Summing over
+refinements gives zero as soon as a block contains a transposition.
+A single cycle on $j$ objects contributes $(-1)^{j-1}(j-1)!$.
+The overall sign follows from the vertex count.
+
+To extract the term, for each partition system $\sigma$ give each
+variable value tags ranging over its $\sigma$-blocks. Each $Q$-edge
+requires the tag of its incidence at each variable end, including
+when the other end is fixed. Edges to $D$ ignore tags. The multiplier
+on $h_\delta$ is $\bk{\delta\le\sigma}$ since every block has an
+incidence. Summing with weights $\mu(\sigma,\mathbf1)$ extracts
+$\kappa h_{\mathbf1}$. On a maximum-width component $B$ of $Q[K]$
+take arbitrary partite input and use singletons and full relations
+elsewhere. Then $h_{\mathbf1}=z_B(X)$. Lemma~\ref{lem:pull} with one
+coordinate proves the claim.
+\end{proof}
+
+\paragraph{Example.}
+Take $D=\varnothing$, $H$ a matching with $|E(Q)|$ edges, and
+$Q$ without isolates, with all labels variable. All incident
+edges must separate, giving the single contribution
+$\prod_x(-1)^{\deg_Q(x)-1}(\deg_Q(x)-1)!$. At an odd prime it is
+nonzero on cubic graphs. At parity a vertex of degree three already
+kills it. This is why the parity construction for repeated components
+will need at least three vertices per component.
+
+\paragraph{Pairing regions.}
+Frequently we take disjoint connected sets $K_i$ in $J$ and pair designated
+vertices, called ports, along a simple graph $F$ on the indices.
+Each port is used at most once. Identify the pairs, take $K$ to be
+the image of $\bigcup K_i$ and use the projected masks. Require all
+projected classes, including those to $D$. The canonical fracture
+restores the original stars and masks. If projection is bijective
+on $E(J)$ and creates no loop then
+\begin{equation}\label{eq:pair}
+                   \tw(F)\le 2\tw(Q[K])+1 .
+\end{equation}
+Indeed double each shared vertex into two adjacent vertices carrying
+their respective incidences, replacing it in each bag by both copies.
+Contract the now disjoint connected sets.
+
+\paragraph{Short cycles.}
+We repeatedly use the following observation. Suppose a quotient
+with bijective edge projection has exactly the original simple cycles
+of lengths at most $\ell$. In any fracture back to an isomorphic graph
+all these cycles survive. Induct on length. A simple cycle upstairs
+projects to a closed trail. A repeated vertex other than the closing
+repetition would give a proper segment projecting to a shorter simple
+cycle whose two end incidences were split upstairs, contrary to
+induction. Projection on cycles of the current length is therefore
+injective, and the equal counts make it surjective.
+
+\section{Many small components}\label{sec:small}
+We prove Proposition~\ref{prop:three}\,\ref{it:small}.
+Suppose $|A|\le b$ and $H-A$ has many components of order in
+$[3,a]$ for $p=2$ or in $[2,a]$ for odd $p$. Put
+\[
+  d=a+b-1,\qquad D=\{x:\deg_H(x)>d\},\qquad J=H-D,\qquad P=A\cap D.
+\]
+These components avoid $D$ and at most $bd$ touch $A-D$. All others
+are components of $J$ with masks in $P$. There are singly exponentially
+many underlying graphs $R$ and, per graph, at most $2^{ab}$ types
+$T$ of masks in $P$ up to automorphisms of $R$.
+
+A type records both the graph and its neighbourhoods in $D$,
+up to isomorphisms that fix $D$ pointwise. When the underlying
+graph is understood we use $T$ for just the mask data.
+
+\paragraph{Forcing a type.}
+For each $R,T$ we will replace $r$ such components by a simple
+variable graph $Q_0$ with $r|E(R)|$ edges, no isolates and width
+greater than $w$. Only names in $P$ are allowed. Its coefficient for
+restoring $r$ components of type $T$ will be nonzero. Let $r_0$ bound
+the required $r$ uniformly, singly exponentially in $w,b,a$.
+
+Fix a frequent $R$. Write $m_U$ for the number of its components in
+$J$ of each type $U$ on \emph{all} of $D$. In the short list using
+only $P$, adjoin zero and choose a gap larger than $r_0+d+1$, with
+$T$ at the upper end. Such a gap exists if a count exceeds
+$2^{ab}(r_0+d+1)$. Remove $r$ components of type $T$. Fix and
+require the whole remaining background, including all its edges.
+Use $Q_0$ disjoint from the residual background in $J$, requiring
+its edge classes but leaving its permitted masks optional. Spare
+copies ensure that every vertex of $D$ retains degree greater than
+$d$. By isomorphism these are exactly the high vertices. Cancelling
+the fixed components leaves $rR$.
+
+An isomorphism permutes $D$, so the variable type counts equal
+$m^\sigma-m+r\mathbf e_T$ for a permutation of the full vector.
+Outside the short list they vanish. Cancelling equal entries there,
+the two short lists still have the same multiset of counts.
+If $m^\sigma_T<m_T$, the gap makes the displayed count at $T$
+negative. Otherwise all $r$ components have type $T$, as required.
+Conversely, restoring $r$ components of that type, with the
+fixed background, recovers $H$. Thus each construction below contradicts
+Lemma~\ref{lem:coefficient}.
+
+\subsection{Groups and girth}\label{sec:girth}
+We use the $p$-group symmetry principle of \cite{fractures}. For our
+purposes an elementary high-girth construction suffices. For $d'\ge2$
+take $d'$ distinct $\alpha_i$ in a field $\F_q$ of characteristic
+$p$ with $d'\le q\le p d'$. Modulo $t^{g+1}$, $g\ge2$, set
+\[
+   X_i=(1,\alpha_i)^{\mathsf T}(\alpha_i,-1),\qquad s_i=I+tX_i.
+\]
+Since $X_i^2=0$, $s_i$ has order $p$. A product of $l$ nonidentity
+powers with consecutive indices different, $1\le l\le g$, has
+nonzero coefficient at $t^l$ since consecutive row-column products
+are nonzero. The group $\Gamma$ generated is a $p$-group of order
+at most $q^{4g}$, as all matrices with constant term $I$ form a
+group of that order.
+
+At $p=2$ take the Cayley graph joining $x$ to $xs_i$. It is simple,
+$d'$-regular and properly edge-coloured by the generators. At odd $p$
+use $d'=2$ and the bipartite graph with edge $x$ joining the left
+cosets $x\langle s_1\rangle$ and $x\langle s_2\rangle$. It is simple
+and $p$-regular. In either graph a cycle of length at most $g$ would
+give an excluded product by following the successive group elements.
+
+Minimum degree three and girth greater than $8j+2$ imply treewidth at
+least $3\cdot2^j$. Choose centres maximally at pairwise distance
+greater than $2j$ and grow connected nearest-centre cells by breadth-first
+search. Each has radius at most $2j$ and contains its centre's
+$j$-ball. By girth it induces a tree and any two cells have at most
+one edge between them. A cell of order $n$ has at least $n+2$ edges
+leaving it and $n\ge1+3(2^j-1)$. Contract the cells and use the minimum
+degree bound on treewidth.
+
+\subsection{Two ports at odd primes, three at two}
+Write $m=|E(R)|$. For odd $p$ use any two distinct noncut vertices
+of $R$ as ports. At two suppose for now that $R$ is not a path.
+It has at least three noncut vertices. Either it is a cycle or a
+three-edge star extends to a spanning tree with at least three leaves.
+We specify the choice of three ports below.
+
+Use the corresponding graph of Section~\ref{sec:girth} with
+$d'$ equal to the number of ports and $g\ge m$ of size $O(m+w+1)$
+large enough for width greater than $2w+1$. Make a copy of $R$
+per $x\in\Gamma$, identifying port $i$ within each coset
+$x\langle s_i\rangle$. Each label allows its original mask for one
+fixed realization of $T$, identical in every copy. The result $Q_0$
+is simple with all edges distinct since two copies share at most
+one vertex. At two use \eqref{eq:pair} for its width. At odd $p$
+a path between the two ports inside each copy subdivides the bipartite
+graph.
+
+Left translations act on decorated fractures and preserve their
+weights. Only
+configurations fixed by the whole group count modulo $p$, since every
+other orbit has size divisible by $p$. We first check that every cycle of length at most
+$m$ lies in one copy. At two a change of copy crosses a generator edge, which a simple
+cycle cannot cross twice. At odd $p$ each segment in a copy between
+successive changes runs between its two ports and gives the edge of
+that copy in the bipartite graph. Consecutive segments use distinct
+copies. Either way a change would give a nonempty closed walk of
+length at most $m$ without immediate reversal, contradicting girth. By the short-cycle
+observation all these cycles survive. Thus each original port star
+is indivisible. At a noncut vertex any two incident edges lie on a
+common cycle. The stabilizer of a coset acts transitively on its $p$
+stars. Its invariant partition either separates them all or joins
+them all. The choice is uniform per port.
+
+Inspect a single copy after internal splits, before the joins. Each
+new vertex from splitting increases its component count by one,
+since every cycle survives and the cycle rank is unchanged. For
+each resulting connected piece $U$, following the joins through its
+translates gives components with
+\[
+       |E(U)|\cdot
+       |\langle s_i:\text{port }i\text{ in }U\text{ stays joined}\rangle|
+       =m
+\]
+edges. Two joined colours are impossible since their subgroup has
+order greater than $m$ by the product bound. Indeed the
+successive prefixes of an alternating word of length $m$ in the
+two generators are distinct, including the empty prefix. A piece with no join
+has all $m$ edges, leaving no room for any other piece or split.
+This is the canonical fracture.
+Otherwise each piece has exactly one joined port,
+so every translated component uses $p$ copies of that piece.
+Thus each piece has $m/p$ edges, giving $p$ pieces altogether. This is impossible for two ports and odd $p$. The
+canonical decoration uses every allowed edge by the size of $T$.
+Its local factors are one or $(-1)^{p-1}(p-1)!$, nonzero modulo $p$.
+
+\paragraph{The possible pair of halves at two.}
+There are two pieces and hence just one extra vertex in the
+internal split. The alternative requires one cut vertex $z$ splitting $R$ into equal
+edge halves. There is at most one such vertex, since at another
+vertex the branch towards $z$ contains the opposite half and at least
+one extra edge. A double of either half joined at a noncut port has
+two connected sides after deleting the join. If it gives $R$, the
+join corresponds to $z$ by uniqueness. Thus $R-z$ has two components,
+the halves $U,V$ including $z$ are uniquely determined and isomorphic
+rooted at $z$. Each contains at least two noncut vertices of $R$,
+since the two halves contribute equally and $R$ has at least three
+such vertices.
+If this fails any three ports work.
+
+For a noncut $u$ in $U$, let $\eta_U(u)$ be the parity of the
+permitted decorations of the double at $u$ giving type $T$ and
+invariant under exchanging halves. Use zero if the graph is wrong.
+Define $\eta_V$ likewise. Once we choose the one joined port in each half,
+the remaining port must separate. The doubles of each kind are transitive
+under translation with stabilizer of order two exchanging the halves.
+Their decorations are independent, with the original mask allowed
+on each copy of $z$. A separated port retains its original permissions.
+Thus the entire alternative contribution at two is
+\[
+          \Big(\sum_{u\in U\ {\rm chosen}}\eta_U(u)\Big)
+          \Big(\sum_{v\in V\ {\rm chosen}}\eta_V(v)\Big).
+\]
+Choose two noncuts in $U$ with equal bits and one in $V$ if possible.
+Otherwise choose one zero bit in $U$ and two noncuts in $V$. This
+kills the alternative in either case.
+
+\paragraph{Uniformity for large primes.}
+The group bound depends on $\log p$. To remove this dependence,
+first try a copy of $R$ per edge of $K_{w+2,w+2}$, identifying two
+noncut ports at the ends. This contains a subdivision of the complete
+bipartite graph, which has width greater than $w$ by minimum degree.
+Use the same original permissions. The integer coefficient is nonzero
+since all signs agree and the canonical configuration occurs. Its
+absolute value is at most $2^{\mathrm{poly}(w+b+a)}$. Indeed there
+are only polynomially many incidences, their partitions and decorations
+take polynomially many bits, and the factorial products have polynomial
+bit length. For primes larger than this bound the construction suffices.
+Otherwise $\log p$ is polynomial and so the group order is singly
+exponential uniformly.
+
+\subsection{All repeated paths at two}
+Let $R=P_t$ on $t\ge3$ vertices. Take a spine $c_1,\ldots,c_{r+1}$
+for odd $r$, with an arm of $t-2$ edges at each $c_i$, $i\le r$.
+Pair some arm tips at \emph{even} indices, identifying each pair.
+To get a $K_j$ minor for $j=w+2$, use $j$ consecutive blocks of
+$2(j-1)$ indices followed by one last index. Pair one even tip in
+each block with a distinct even tip in each other block, one pair
+per pair of blocks. The connecting paths have disjoint interiors.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.12cm,y=.73cm,mainline]
+\draw (0,0)--(7,0);
+\foreach \x in {0,...,7}{
+ \pgfmathtruncatemacro{\lab}{\x+1}
+ \node[dot,label=below:$c_{\lab}$] at (\x,0) {};}
+\foreach \x in {0,2,4,6}{
+ \draw (\x,0)--(\x,2);
+ \node[dot] at (\x,1) {};\node[dot] at (\x,2) {};}
+\draw (1,0)--(1,1)--(2,2.6)--(3,1)--(3,0);
+\foreach \x in {1,3}\node[dot] at (\x,1) {};
+\node[sel] at (2,2.6) {};
+\draw (5,0)--(5,2);
+\node[dot] at (5,1) {};\node[dot] at (5,2) {};
+\draw[draw=warm,line width=1.65pt] (4,0)--(3,0)--(3,1)--(2,2.6);
+\end{tikzpicture}
+\caption{A spine for $P_4$. The second and fourth arms share a tip.
+The highlighted path starts at $c_5$. Every unpaired arm needs one
+more edge, forcing the direction along the spine.}
+\label{fig:spine}\end{figure}
+
+There is exactly one binary fracture to $rP_t$. Each unpaired arm
+must stay whole, since a separated tip segment is too short. It takes
+one more spine edge and terminates. The first goes right. Whenever
+the incoming edge terminates at $c_i$, $2\le i\le r$, the other two
+incidences must stay together by binarity. For an unpaired arm this
+forces it to go right. For a paired arm the next arm is unpaired and
+cannot go left, since it would need to terminate at $c_i$. Thus it
+goes right, and $c_ic_{i+1}$ terminates at $c_{i+1}$. In the other
+direction this edge must follow the arm at $i$ for exactly $t-2$
+edges, ending at its paired tip. This proves the assertion by induction.
+
+Read each path from $c_{i+1}$ through $c_i$ to its tip. Only positions
+one and two can share a label with a different position. If the mask
+word of $T$ is palindromic, allow all names of $P$. There is one
+literal decoration. Otherwise take a differing reflected pair, one
+position of which is outside $\{1,2\}$. Orient the word so some name
+is absent at that position and present at its reflection. Forbid that
+name on exactly the labels of this pure position. Again there is one
+decoration. This proves \ref{it:small} at the stated bound.
+
+\section{Large regions reduced to small components}\label{sec:large}
+Here we prove Proposition~\ref{prop:three}\,\ref{it:large}. The idea
+is to select three small components touching one vertex in each
+region. We distinguish the sides of each pairing by counting common
+neighbours in a way that stops counting once there are $b+1$ witnesses.
+
+\paragraph{Selections used here and below.}
+From more than $(2u)^{b+1}b!$ sets of size at most $b$, repetitions
+allowed, one can take $u$ with constant pairwise intersection
+(a sunflower). Take $u$ disjoint sets if possible. Otherwise a maximal
+disjoint family has union of size at most $(u-1)b$. There are at most
+$u-1$ empty sets, and each element in the union occurs on a family
+to which induction applies after deleting it. This gives the bound.
+Also, directed conflicts of outdegree at most $l$ cost a factor at
+most $2l+1$ in selecting a conflict-free subfamily, by degeneracy
+of the underlying graph.
+
+Use a properly three-edge-coloured cubic graph $F$ of width greater
+than $2w+1$ and polynomial order $r$. For example, take two vertices
+$-,+$ at each cell of a toroidal $(2w+4)\times(2w+4)$ grid. Join
+each minus to the plus at the same cell, one cell north and one cell
+east, using the three colours. Contracting same-cell edges gives a
+grid minor, of width at least $2w+3$ by the bramble of crosses.
+Put
+\[
+  \eta=|E(F)|=3r/2,\quad k=b+c,\quad d=a+k,\quad
+  Y=\{x:\deg_H(x)>d\},\quad m=(\eta+1)d+b+3r+1.
+\]
+Call $Y$ high and its complement low.
+
+\paragraph{Choosing components.}
+In each region $U_i$ put $A_i=\bdy U_i$ and take $Z_i$ of size at
+most $c$ as in the proposition. Write $B_i=Z_i\cup A_i$. The components
+of $H[U_i-Z_i]$, called units, have order at most $a$, consist of low
+vertices and have outside contacts only in $B_i$. Each touches $Z_i$
+by connectivity when $|U_i|>a$. First set aside every unit meeting a low
+neighbour in $B_i$, at most $kd$ units. The rest are individual
+components of $H-Y$. Among these set aside the units touching a
+name or a pair of names in $B_i$ occurring on fewer than $m$ of
+these components. This costs at most $(k+\binom{k}{2})(m-1)$ more.
+Thus
+\[
+                 N_0=a+c+a\big(kd+(k+\tbinom{k}{2})m+3ac\big)
+\]
+suffices to find three remaining units of the same order $s$ touching
+one $z_i\in Z_i$, by pigeonholing on order and contact. All their
+contacts are high and every single contact and contact pair has at
+least $m$ witnesses among the original components of $H-Y$.
+
+If $s=1$ the unit itself is the port. Otherwise fix a vertex $u$
+touching $z_i$ and take a noncut port different from $u$. Retain
+regions so that no $A_i$ meets another selected $U_j$ (outdegree
+at most $b$), and the $A_i$ form a sunflower with core $A_*$. Thus
+$B_i\cap B_j=A_*$ for distinct indices. Thin to common $s$ and
+common port masks on $A_*$ for each of the three roles. We need
+only $r$ regions, so the initial threshold is singly exponential.
+
+Use $K_i$ consisting of $z_i$ and its three chosen units, pairing
+like ports along $F$. Take $D=A_*\cap Y$ in Section~\ref{sec:test}.
+The only repeated edge projections are from paired ports to $D$.
+We prove directly that every surviving copy requiring all projected
+classes restores the literal graph. This also verifies
+\eqref{eq:recognized}.
+
+\paragraph{Counting low edges first.}
+There are exactly $\eta$ vertices beyond one representative per
+label. A fixed high vertex still has degree greater than $d$. If
+it loses distinct classes it had at least $m$ witnesses and loses
+at most $\eta$. Each $z_i$ retains at least $m$ distinct adjacent
+labels since no other selected region touches it. It has at most
+$\eta+1$ representatives, so one is high. Isomorphism now forces
+exactly one high representative per high label and none elsewhere.
+
+Here and below the high vertices are defined from the degrees of
+the selected copy. Only their number is known at the outset.
+The original low-to-low edges project to distinct compulsory classes
+between low labels. They exhaust the invariant number of edges between
+low vertices. In particular any extra low representative of $z_i$
+is isolated among the low vertices. Every original class from a
+high label to a low label must use the high representative. The
+edges between high vertices are also restored, since their possible
+projections form a set of exactly the required size.
+
+\paragraph{Which high vertices can occur together?}
+For high $x,y$ let $n_{xy}$ count components after deleting all high
+vertices that touch both. Compare the isomorphism invariant
+\[
+                        \sum_{\{x,y\}\subseteq Y}
+                                 \min\{b+1,n_{xy}\}
+\]
+using high labels to identify the summands. Outside the $3r$ selected
+units the old low components and all their high contacts persist.
+Any pair losing a witness in a selected unit had at least $m$
+witnesses, so remains saturated since $m-3r\ge b+1$. Thus no summand
+can decrease or, by invariance, increase.
+
+For $y\in Y-B_i$ we had $n_{z_i y}\le b$. Every such low component
+must meet $A_i$ on its way from $z_i$ to $y$, and distinct components
+use distinct boundary vertices. None of these old witnesses is in
+a selected unit, since other selected regions avoid $z_i$. Thus no
+new low component constructed from the chosen units can touch both
+$z_i$ and a high $y$ outside $B_i$.
+
+\paragraph{The order budget forces the splits.}
+At $s=1$ each paired label needs contacts to both $z_i$ and $z_j$.
+They must lie on different representatives, exhausting the $\eta$
+extra vertices. For $s>1$, cancel all unchanged low components. All
+remaining ones have order $s$. Each link's two units have $2s-1$
+labels and no low edges to the rest, so must use at least $2s$
+vertices. Again this exhausts the budget. The one split for this
+link must be at the port. Otherwise the intact opposite unit would
+be connected to a further low vertex. Each side minus its port is
+connected, hence attaches to exactly one representative, different
+on the two sides. The retained $u$ gives the contact to $z_i$ on
+its own side.
+
+In both cases a new high contact on the $i$ side would have to be
+in $B_j-B_i$, since port masks agree on $A_*$. This was excluded
+by the capped sum. Edge count now forces every original contact.
+There is just one decorated binary fracture. Lemma~\ref{lem:coefficient}
+and \eqref{eq:pair} contradict $d_p(H)\le w$, proving
+\ref{it:large}.
+
+\section{Paths with few outside neighbours}\label{sec:path}
+We prepare the proof of \ref{it:bounded} by bounding long paths.
+The signs in the following variant of the path construction
+of \cite[Lemmas~11--13]{cdh} let us work at every prime.
+
+\begin{lemma}\label{lem:path}
+If $d_p(H)\le w$, every induced path in $H$ with at most $b$ outside
+neighbours has order polynomially bounded in $w+b$.
+\end{lemma}
+\begin{proof}
+\emph{From assignments to paths with prescribed ends.}
+Let $B$ be the four-regular torus $C_n\square C_n$ with one wraparound
+edge removed, $n=2w+8$. It contains an $n\times n$ grid and hence
+$\tw(B)\ge n-1$. An Euler trail $v_0,\ldots,v_m$ between its two
+degree-three vertices visits every vertex exactly twice.
+
+For partite input $X$ make a directed graph. At position $i$ and
+value $x$ for $v_i$ make an entry $a_{i,x}$ and an exit $b_{i,x}$
+with an arc from entry to exit. Join the two entries for the same
+vertex and value in both directions, and similarly the two exits.
+The exit-to-exit arcs have weight $-1$, all other arcs weight $1$.
+Add arcs $b_{i,x}\to a_{i+1,y}$ for allowed pairs. A source $s$
+points to the first entries and the last exits point to a sink $t$.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.18cm,y=.8cm,mainline,>=Latex]
+\foreach \x/\lab in {0/{\text{Direct}},4/{\text{Both switches}},8/{\text{One switch}}}{
+ \begin{scope}[xshift=\x cm]
+ \draw[->] (0,1.3)--(1.9,1.3);\draw[->] (0,0)--(1.9,0);
+ \draw[<->] (0,0)--(0,1.3);\draw[<->] (1.9,0)--(1.9,1.3);
+ \node[desc] at (2.24,.65) {$-1$};
+ \node[txt] at (.95,1.95) {$\lab$};
+ \end{scope}}
+\begin{scope}[draw=accent,line width=1.6pt]
+\draw[->] (0,1.3)--(1.9,1.3);
+\begin{scope}[xshift=4cm]\draw[->] (0,1.3)--(0,0)--(1.9,0)--(1.9,1.3);\end{scope}
+\begin{scope}[xshift=8cm]\draw[->] (0,1.3)--(0,0)--(1.9,0);
+\draw[->,draw=warm,densely dashed] (0,1.3)--(1.9,1.3)--(1.9,0);\end{scope}
+\end{scope}
+\foreach \x in {0,4,8}{
+ \begin{scope}[xshift=\x cm]
+ \foreach \a/\b in {0/0,0/1.3,1.9/0,1.9/1.3}\node[dot] at (\a,\b) {};
+ \end{scope}}
+\end{tikzpicture}
+\caption{Two positions of the same value. Entries are on the left.
+A single visit at the same position cancels across lengths (first
+two pictures). A visit that changes position cancels at the same
+length (right).}\label{fig:signs}\end{figure}
+
+Sum the products of weights on simple directed $s$--$t$ paths of
+lengths $2m+3$ through $4m+5$ edges. A visit changing position inside
+a four-vertex group uses three vertices so is the only visit there.
+The first such visit can switch at either end, with opposite signs
+and equal lengths. The remaining paths visit positions in order.
+They all lie in the interval since there are $m+2$ external arcs
+and one or three internal arcs per position. A singly visited group
+allows a direct route and a detour of opposite weight. Two visits
+force both direct arcs. Grouping by the sequence of position
+values, the choices in singly visited groups cancel independently.
+Exactly the sequences assigning the same value at both visits
+to each vertex survive, each with weight one. Thus the sum is
+$z_B(X)$ over the integers.
+
+For each length $l$ replace every directed vertex $z$ by the undirected
+edge $z^-z^+$ and each arc $z\to y$ by a private path of length $l+1$
+from $z^+$ to $y^-$. For negative weight use $p-1$ internally
+disjoint such paths. A simple $s^-$--$t^-$ path of length $l(l+2)$
+uses $a$ single edges and $c$ whole arc paths with $a\le c$. It
+starts with a single edge, ends with an arc path and cannot take
+consecutive single edges. If $c<l$ the length is at most $(l-1)(l+2)$, and if $c>l$
+the arc paths alone use at least $(l+1)^2$ edges. Thus $a=c=l$,
+forcing alternation
+and the prescribed direction. This realizes the weighted count
+modulo $p$. All query vertices need at most two input coordinates
+(the endpoints of an arc), and the prescribed terminals are fixed
+tags. All required path orders $j=l(l+2)+1$ are $O((w+1)^4)$.
+
+\emph{From a long interval to prescribed ends.}
+Let $P$ be the induced path in $H$, $A=\bdy V(P)$, $d=b+2$,
+$D=\{x:\deg_H(x)>d\}$ and $J=H-D$. Mark the ends of $P$, all
+neighbours on $P$ of $A-D$ and, for each vertex of $A\cap D$, the
+positions among $d+1$ reserved neighbours. This marks at most
+$2+b(d+1)$ vertices. A path exceeding a polynomial bound therefore
+contains an unmarked interval $I$ of order $n'=(j+b+8)^4$ for each
+required $j$. Its vertices have degree two in $J$ and every vertex
+of $D$ has more than $d$ neighbours outside $I$.
+
+Allow replacements of the word of masks on $I$ by subsets of $A\cap D$,
+keeping everything else fixed and retaining only graphs isomorphic
+to $H$. The high set remains $D$. On the maximal degree-two chains
+of $J$ record the words of masks, allowing independent renamings of
+$D$ and reversal on each chain, and rotation on cyclic components.
+Include chains returning to one endpoint. This multiset is invariant.
+Only one word changed, so its orbit is unchanged.
+
+There are at most $4n'b!$ literal replacements. On a line there are
+two orientations and at most $b!$ assignments of the used names.
+On a circle, start with the original word $u$. At most $2n'-1$
+rotations $g$ have $gI\cap I\ne\varnothing$. For other admissible
+rotations $g,h$, $hu$ agrees with $u$ up to names off $I$. Thus $ghu$
+agrees with $gu$ up to names on $I$, which avoids $gI$. Commuting
+$g,h$ shows that $gu,hu$ agree there up to names. This gives at
+most $2n'$ restrictions before naming. For reflections take any
+admissible reflected word as the new reference and repeat for
+rotations. This proves the bound.
+
+Among $M$ distinct words one is specified by at most
+$\lfloor\log_2 M\rfloor$ positions. At a varying position keep a
+least frequent occurring letter and iterate. Use this isomorphic
+model of $H$, marking the specifying positions and both ends of $I$.
+The number marked is at most $(j+b+8)^2$, so a run $K$ of $j$
+unmarked vertices remains with unique literal completion when the
+rest is fixed.
+
+Let $u,v$ bound $K$. To count paths on $j$ vertices with prescribed
+distinct ends $x,y$ in an input graph, take it disjoint from $H-K$,
+connect it fully to $A\cap D$ and add $ux,vy$. Require the two
+connectors and every vertex and edge of $H-K$. In a surviving copy
+$D$ is the high set. After removing $D$ all fixed vertices have
+their old degrees, so the $j$ selected input vertices have degree
+two. They form an $x$--$y$ path and possibly cycles. The path alone
+restores the original connectivity on fixed vertices, so extra
+cycles contradict the component count of $J$. Reading from $x$ to
+$y$ gives exactly one completion of the masks. The forced count is
+therefore the desired path count.
+
+Composing the two constructions recovers $z_B(X)$ from ordinary
+$H$ queries with at most two coordinates. This contradicts
+Lemma~\ref{lem:pull} since $\tw(B)+1>2(w+1)$.
+\end{proof}
+
+\section{Disjoint regions of bounded order}\label{sec:bounded}
+It remains to prove Proposition~\ref{prop:three}\,\ref{it:bounded}.
+Start with many disjoint regions $U_i$ of order at most $N$ and boundary
+at most $b$. We show that, except for a bounded number, their order is
+polynomial in $w,b$ alone. The bound on how many regions we need to
+start with may depend on $N$.
+
+The proof has two steps. First encode how the short cycles meet by
+an incidence graph. Inside each region this graph has a local tree
+description. We join leaves from different regions and show that a
+copy undoing the construction can cut a chain only at its midpoint.
+Then we bound the size of the local tree by controlling its legs
+and its branching separately. In the case of many leaves directly
+on one piece, a polynomial argument replaces uniqueness of the
+reconstruction.
+
+\subsection{Separation and the edges to high vertices}
+Put
+\[
+ d=N+b,\quad \ell=d+3,\quad D=\{x:\deg_H(x)>d\},\qquad J=H-D .
+\]
+The regions lie in $J$. Select them at pairwise $J$-distance greater
+than $2\ell$, at cost at most $N(d+1)^{2\ell+1}$ per region selected.
+Thin $D_i=\bdy U_i\cap D$ to a sunflower with core $D_*$. Call names
+in $D_i-D_*$ private to $i$. For each common name reserve $d+1$
+neighbours and discard regions meeting them. Arrange also that no
+private name of $j$ touches the closed $\ell$-neighbourhood in $J$
+of $U_i$ for $i\ne j$. These directed conflicts have outdegree at
+most $N(d+1)^{\ell+2}$ by the total degree bound on low vertices
+and disjointness of private sets. In $U_i$ reserve witnesses $W_i$
+for $D_i$, one neighbour per name. Ports avoid $W_i$.
+
+We pair like ports in a properly edge-coloured simple graph $F$ of
+girth greater than $\ell$. All choices below can be made uniform
+by retaining identical local data, including masks on $D_*$ per
+port role. Edges of $J$ project bijectively. A common neighbour of
+paired ports violates separation and a collision between two edges
+on ports would need two links between the same regions. Require all
+projected classes. Then $D$ remains the high set since private names
+lose no classes and common names have reserved neighbours.
+This verifies \eqref{eq:recognized}.
+
+If the fracture restores the literal stars in $J$, its decoration
+is forced. Indeed, consider
+\[
+ \sum_{\{x,y\}\subseteq V(J),\ 1\le\operatorname{dist}_J(x,y)\le\ell}
+                        |N_H(x)\cap N_H(y)\cap D| .
+\]
+An incidence gained at a paired port can only use a name private
+to the opposite region. It contributes no new common neighbour since
+that name was absent within distance $\ell$ and a second gain that
+close would need another link between the same regions. Every loss
+destroys a contribution with the port's reserved witness in $W_i$,
+whose incidence is compulsory. The invariant forbids losses and
+edge count then forbids gains.
+
+\subsection{The incidence graph and the local tree}\label{sec:tree}
+
+At each vertex of $J$ group incidences by the equivalence generated by
+lying together there on a simple cycle of length at most $\ell$.
+Call the groups atoms. Split vertices into one copy per atom. The
+resulting components with edges are pieces. Each is a single edge
+or two-connected, since at a split vertex the surviving short cycles
+link all its neighbours by paths avoiding it.
+
+Form a bipartite incidence multigraph $T=T(J)$ with a node for each
+original vertex and each piece and one edge per atom. Keep isolated
+vertex nodes. A branch has degree at least three. In components with
+branches the maximal chains with internal degree two are threads.
+They link two branches, possibly equal, or a branch and a leaf, in
+which case we call them legs. Length counts incidence edges.
+Suppress degree-two nodes and discard legs to form the multigraph
+$C(T)$ on branches, ignoring components without branches. Loops
+count twice in degrees.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,mainline]
+\node[txt] at (1.95,1.19) {Original graph};
+\draw (0,.58)--(0,-.58)--(1.05,0)--cycle;
+\draw (1.05,0)--(2,0)--(2.95,0);
+\draw (2.95,0)--(4,.58)--(4,-.58)--cycle;
+\foreach \u/\v in {0/.58,0/-.58,4/.58,4/-.58}
+    \node[dot] at (\u,\v) {};
+\foreach \u/\name in {1.05/c,2/x,2.95/d}
+    \node[dot,label=below:$\name$] at (\u,0) {};
+\begin{scope}[xshift=5.6cm]
+\node[txt] at (2.4,1.19) {Incidences $T$};
+\draw (0,0)--(4.8,0);
+\foreach \u/\name in {.8/c,2.4/x,4/d}
+    \node[dot,label=below:$\name$] at (\u,0) {};
+\foreach \u in {1.6,3.2} \node[piece] at (\u,0) {};
+\foreach \u/\v/\name in {0/-.52/P,4.8/5.32/Q}{
+    \draw (\v,.64)--(\u,0)--(\v,-.64);
+    \node[dot] at (\v,.64) {};
+    \node[dot] at (\v,-.64) {};
+    \node[piece,label=above:$\name$] at (\u,0) {};
+}
+\end{scope}
+\begin{scope}[xshift=12.3cm]
+\node[txt] at (1,1.19) {Branches $C(T)$};
+\draw (0,0)--(2,0);
+\node[piece,label=above:$P$] at (0,0) {};
+\node[piece,label=above:$Q$] at (2,0) {};
+\node[desc] at (1,-.44) {length $6$ in $T$};
+\end{scope}
+\end{tikzpicture}
+\caption{With $\ell\ge3$ each triangle is one piece. Circles represent
+vertices, squares represent pieces, including the two single edges.
+The branch nodes $P,Q$ have degree three in $T$ and degree one in
+$C(T)$. Each has two legs of length one.}
+\label{fig:incidence}
+\end{figure}
+
+\begin{lemma}[Cuts bisect threads]\label{lem:middle}
+Pair leaves of $T$ at the ends of legs of equal length per pair.
+Only vary labels in components containing branches. In any fracture
+restoring $J$ the atoms stay whole. The only possible changes are to
+join paired legs into threads and cut some threads by splitting
+a degree-two vertex node at the midpoint.
+The cut lengths, counted before cutting, have the same multiset as
+the new thread lengths. Every such fracture is binary.
+\end{lemma}
+\begin{proof}
+All short cycles project simply by separation. In the reverse direction
+a short simple cycle in the quotient changing preimages at paired
+labels would give a nonempty closed trail in $F$. Between changes
+the two ends lie in the same region by separation, and no link is used
+twice. This contradicts girth. Thus the short-cycle observation in
+Section~\ref{sec:test} applies, keeping all atoms and pieces intact.
+
+Each paired leaf now has two atoms. Splitting a vertex node of degree
+greater than two strictly decreases $\sum_x(\deg_T(x)-2)_+$, and
+nothing increases it. Hence only degree-two vertex nodes split.
+The components of $T$ originally without branches are untouched
+and their number
+is invariant. Cutting an old leg or cutting twice on one thread would
+create another. The multiset of lengths between branches must be
+restored, giving the asserted multiset of cuts. Cutting a length
+$2l$ into $x,y$ gives $x^2+y^2\ge2l^2$, with equality only at $l,l$.
+The sum of these lower bounds is exactly the sum of squared lengths
+of the paired legs. The invariant sum over all legs forces equality
+at every cut.
+\end{proof}
+
+In particular a cut of a new thread is canonical. On $C(T)$ a
+fracture adds the links left joined and deletes equally many old
+edges. An old edge can disappear only at a variable vertex.
+
+\paragraph{Inside one region.}
+Put $U=U_i$, $A=\bdy U\cap V(J)$. Use $J[U]$ and its edges to $A$,
+omitting edges within $A$. At $U$ split into global atoms. At each
+$a\in A$ keep all local incidences together. They lie in one global
+atom since their other ends can be joined in $U$ and $N+b<\ell$.
+Form the incidence graph $S$ of the resulting local pieces as above.
+
+The distinction between $S$ and $T$ is important. The graph $T$
+may have long cycles. In $S$, a boundary vertex represents only its
+incidences into $U$, and short cycles suffice to see all local cycles.
+
+We claim that $S$ is a tree. All local cycles survive the split since they
+are short. Conversely even edge sets project to even edge sets.
+The edge map is bijective, so these two inclusions identify the
+cycle spaces over $\F_2$. Thus the cycle rank is unchanged. For $n'$ split vertices and $l'$
+pieces this gives $n'-l'=|U|+|A|-1$. The original local graph is connected, so the incidence
+graph is connected as well. It has $n'$ edges and $|U|+|A|+l'$ nodes. In particular a local piece
+contains each vertex at most once, since two occurrences would give
+parallel edges in the tree. Removing $A$ from it leaves a
+nonempty connected graph. A simple path in $U$ between two of its
+vertices cannot leave and return since the tree would force a
+repeated attachment vertex. A piece avoiding $A$ is a whole global
+piece, since every incidence at $U$ is present.
+
+Every local branch is a global branch. Local pieces touching $A$
+may grow or coalesce globally, but their incidences stay distinct.
+Every thread between branches and every leg ending in $U$ is a
+whole global thread of the same length. Its internal vertices are
+in $U$ and internal degree-two pieces are single edges avoiding $A$.
+Consequently in the tree $C=C(S)$ of local branches,
+$q(x)=\deg_C(x)$ is at most the corresponding degree in $C(T)$.
+Mark as exceptional the piece branches touching $A$ and branches
+with a leg ending in $A\cup W_i$. There are at most $e=3b$ marks.
+At every other (ordinary) branch the local and global stars and
+degrees $q$ agree, and every leg end is available as a port.
+Ordinary branches have distinct global images across regions.
+Indeed, vertex nodes belong to disjoint regions, and every ordinary
+piece is entirely internal. At an exceptional piece several local
+nodes may have one global image. A thread end at each such node
+still gives a distinct global incidence, even if a thread becomes
+a loop.
+
+Every thread length in $S$ is polynomial in $w,b$, and so is
+$|S|$ if there is no branch. Indeed, on a chain of length $t$ take
+vertex nodes at distance at least three from both ends. They give
+an induced path of at least $\lfloor t/2\rfloor-3$ vertices when
+this is positive, since their incident pieces are single edges.
+There are at most two continuation neighbours in $J$ and at most
+$b$ outside neighbours in $D$. Apply Lemma~\ref{lem:path}.
+
+\subsection{Bounding the number of legs}\label{sec:legs}
+Put $h=2w+1$, $M=(1+3b)h$, $d_0=2(M+h+1)$. Use a cubic graph
+$F$ of width greater than $h$ or a $d_0$-regular graph, both of
+girth greater than $\ell$ and properly edge-coloured by
+Section~\ref{sec:girth} using characteristic two, regardless of the
+counting prime. Three ports giving a unique decorated fracture
+suffice for a contradiction by Lemma~\ref{lem:coefficient} and
+\eqref{eq:pair}.
+
+If a branch has three available legs of lengths at least two, use
+their ends. Take $K_i$ to be the vertex branch or its local piece
+minus $A$, together with the vertex nodes on the three legs.
+This is connected. A possible old cut must be one incidence from
+the branch, at a vertex of its piece. It would bisect a length-two
+thread whereas every new thread has length at least four. Thus
+all cuts are canonical, and we saw that the decoration is forced.
+
+\paragraph{Many legs of length one.}
+Suppose a piece branch has $d_0+b$ available direct leaves.
+Among them reserve a witness for each high name occurring there
+and choose $d_0$ other leaves as ports. Take $K_i$ to be the local
+piece minus $A$. Use the $d_0$-regular graph $F$ on $r$ regions.
+Here alternative cuts can occur. We vary the subset $Y\subseteq E(F)$
+of links made, keeping the variable sets fixed.
+
+Let $f(Y)$ count all valid decorated fractures modulo $p$.
+By Lemma~\ref{lem:middle} all are binary, so $\kappa=\pm f(Y)$.
+Call a link changed if its two original stars and exact masks are
+not both restored. The number of configurations with exact change
+set $X\subseteq Y$ depends only on $X$. Undoing all unchanged
+identifications gives a bijection. Conversely an unpaired port
+has one atom and its whole mask is compulsory, so it can be paired
+and split canonically. Thus
+\[
+           f(Y)=\sum_{X\subseteq Y}a_X,\qquad a_\varnothing=1 .
+\]
+With no links there is room for no split.
+
+For a contributing configuration let $Z\subseteq X$ consist of
+links left joined and separated links gaining a high incidence on
+either side. Every gain at a separated link is to a private name
+of the opposite side. The graph on regions with edges $Z$ has
+width at most $h$. Indeed in the reconstructed $H$ double each
+vertex left joined as in \eqref{eq:pair}. The representatives
+carrying each local piece minus $A$ stay connected and disjoint
+since atoms are intact. Adjoin the private names originally on
+its ports to each set. They attach by the reserved direct leaves
+and are disjoint between sets. Every link in $Z$ now has a crossing
+edge, either the doubling edge or a new incidence. Contracting gives
+the claim, hence $|Z|\le hr$.
+
+Each change outside $Z$ loses a high incidence and gains none.
+Net gain per link in $Z$ is at most $2b$ since there are at most
+two representatives with the union mask. Unpaired labels can gain
+only by splitting, at most $b$ per split. By vertex count there are
+as many such splits as links left joined. Since the total number
+of edges to $D$ is fixed, $|X|\le(1+3b)|Z|\le Mr$.
+
+Thus $f$ is a nonzero multilinear polynomial in the membership bits
+of $Y$ of degree at most $Mr$. Complement every bit. Some input
+of weight at most $Mr$ has nonzero value, since otherwise subset
+inversion would kill every coefficient. We obtain $f(Y)\ne0$ with
+$|Y|\ge(d_0/2-M)r>hr$. The link graph then has width greater than
+$h$ by degeneracy, again a contradiction.
+
+We can now bound the number of legs at every branch by $d_0+3b+2$,
+allowing for at most $2b$ unavailable ends.
+
+\subsection{Bounding the tree of branches}\label{sec:branches}
+We finish by bounding $|C|$. The five choices in Figure~\ref{fig:five}
+use the cubic graph, assigning a separate colour to each of three
+ports and pairing equal roles. All degree and isomorphism arguments
+take place in the \emph{global} $C(T)$. The local $C$ only specifies
+where to take the ports.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=.95cm,mainline]
+\foreach \y/\num/\labeltext in {0/1/{Five degree-two nodes},
+ -1.35/2/{End of a pendant path},
+ -2.7/3/{Three leaf neighbours},
+ -4.05/4/{Two leaf neighbours},
+ -5.6/5/{After the second suppression}}{
+  \node[txt,anchor=west] at (0,\y) {\textbf{\num}\quad \labeltext};
+}
+\draw[pin] (6.1,0)--(7,0) (13,0)--(13.9,0);
+\draw (7,0)--(13,0);
+\foreach \x in {7,10,13} \node[sel] at (\x,0) {1};
+\foreach \x in {8.5,11.5} \node[dot] at (\x,0) {};
+\draw (7,-1.35)--(8,-1.35);
+\draw (6.6,-.99)--(7,-1.35)--(6.6,-1.71);
+\node[dot] at (7,-1.35) {};
+\node[text=ink] at (9,-1.35) {$\cdots$};
+\draw[pin] (10,-1.35)--(11.5,-1.35);
+\draw (11.5,-1.35)--(13,-1.35);
+\node[sel,label=above:$R$] at (11.5,-1.35) {1};
+\node[sel,label=above:$L$] at (13,-1.35) {2};
+\draw (7,-2.7)--(10,-2.7)--(13,-2.7);
+\draw (10,-2.7)--(10,-2.05);
+\node[dot] at (10,-2.7) {};
+\foreach \x/\y in {7/-2.7,13/-2.7,10/-2.05}
+  \node[sel] at (\x,\y) {1};
+\draw (7,-4.05)--(10,-4.05)--(13,-4.05);
+\draw[pin] (10,-4.05)--(10,-4.68);
+\node[dot,label=above:$Y$] at (10,-4.05) {};
+\node[sel,label=above:$L$] at (7,-4.05) {2};
+\node[sel,label=above:$M$] at (13,-4.05) {1};
+\draw[pin] (6.1,-5.6)--(7,-5.6) (13,-5.6)--(13.9,-5.6);
+\draw (7,-5.6)--(13,-5.6);
+\foreach \x in {7,8.5,10,11.5,13}{
+  \draw (\x,-5.6)--(\x,-6.27);
+  \node[dot] at (\x,-5.6) {};
+}
+\foreach \x in {7,10,13} \node[sel] at (\x,-6.27) {1};
+\foreach \x in {8.5,11.5} \node[dot] at (\x,-6.27) {};
+\end{tikzpicture}
+\caption{Where to take the three ports. The pictures show nodes
+of $C$, with each number indicating how many legs of $S$ to choose
+there. Dashed edges are protected. In row 5 the horizontal segments
+can include degree-two nodes of $C$. Additional unused directions
+are omitted.}
+\label{fig:five}
+\end{figure}
+
+For the indicated subtree of $C$ take as $K_i$ its vertex branches,
+its local pieces minus $A$, and the vertices on its connecting threads
+and chosen legs. These form a connected set. Old cuts are possible
+only on connecting threads or at a vertex of a chosen piece in an
+unused direction. We can protect one outgoing direction at an ordinary
+piece by omitting the first vertex if it has incidence degree two.
+The piece is two-connected and no other vertex is omitted there.
+A vertex branch cannot itself split. All unmentioned vertices are
+fixed. Ordinary nodes of $q=1,2$ have at least $3-q$ available legs.
+
+\paragraph{1. Five consecutive ordinary nodes of $q=2$.}
+Use this path, protect both outgoing edges and take a leg at the
+first, third and fifth nodes. Only nodes of degree two can change
+degree, so the degree multiset forces all to retain degree two.
+Every possible old loss has an unselected end with no possible gain.
+
+\paragraph{2. A pendant path of length at least two.}
+Take a path from $q\ge3$ to a leaf with internal $q=2$, all ordinary
+after its start. Use only its last edge $RL$, protecting the backward
+edge at $R$. Take one leg at $R$ and two at $L$. Only $RL$ edges can
+be lost. Additions are of types $R$--$R$ and $L$--$L$.
+
+We use the following argument here and in case 4. Removing leaf edges
+leaves one connected remainder per affected component plus detached
+leaves. Each affected component originally had a node of degree at
+least three. A new component made solely of detached leaves has
+maximum degree two. Invariance of the number of components with a
+node of degree at least three therefore prohibits merging remainders.
+Nor can new edges give a path between points of one remainder, since
+deleting leaf edges preserved the cycle rank and adding edges cannot
+decrease it.
+
+In particular no $R$--$R$ link is added. A loss makes its $R$ a
+leaf one step closer to the start. All changed degrees stay in
+$\{1,2\}$ by the degree multiset. The selected pendant paths are
+distinct and of the same length by uniformity. All other pendant
+paths are untouched. Cancelling them, a shorter path contradicts the
+invariant multiset of lengths.
+
+\paragraph{3. Three ordinary leaf neighbours of a node with $q\ge3$.}
+Use that star and one leg per leaf. The centre can be exceptional.
+No gain raises a degree above two, so the invariant sum of
+$(\deg-2)_+$ prohibits any loss at a node of degree at least three.
+Every possible loss is incident to the centre, even for an extra
+attachment of its piece.
+
+\paragraph{4. An ordinary node $Y$ of $q=3$ with ordinary leaf neighbours $L,M$.}
+Protect its third direction, taking two legs at $L$ and one at $M$.
+Only $YL,YM$ edges can be lost. Additions join like leaves.
+Let $u$ count centres losing at least one edge and $v$ count $L$
+nodes reaching degree three. Only these can change degree-three
+status, so $u=v$. Each promoted $L$ keeps $YL$ and receives both
+links. Their other ends are distinct by simplicity, and both are
+detached $L$ nodes by the remainder argument. A detached $L$ adjacent to two promoted $L$ nodes
+would likewise join two remainders or create a cycle in one of them.
+Thus no detached $L$ serves twice. There is only one chosen $L$ per
+centre, hence $u\ge2v$. Thus there is no loss.
+
+\paragraph{5. Five consecutive nodes after a second suppression.}
+Form the tree $P$ on nodes of $q\ge3$ in $C$, joining them along
+paths with internal $q=2$. Mark a node if exceptional, if a pendant
+path from it contains an exception, or if an incident $P$-edge has
+an exceptional internal node. This marks at most $2e$ nodes. At an
+unmarked node its degree in $P$ agrees with the analogous global
+degree after applying the same suppression to $C(T)$. Each pendant
+direction ends at a true leaf and every other direction reaches a
+global node of degree at least three.
+
+Take five consecutive unmarked degree-two nodes of $P$. They all
+have pendant paths in $C$, of length one or case 2 applies. At the
+first, third and fifth choose one such leaf and one leg there.
+Use the spanning subtree and protect both outgoing directions.
+As in case 3, degrees at least three in $C(T)$ cannot change. Thus
+only edges between degree-two nodes on the four connecting paths
+can be lost. A break turns that connection into two pendant
+directions. Two breaks on it would detach a branchless component,
+impossible since the original branchless components of $C(T)$ are
+untouched. Each new link extends two chosen pendant paths into a
+connection between selected nodes. In the second suppression only
+the five nodes per region can change degree. All had degree two, so
+retain it by the degree multiset. Every possible lost connection
+has an unselected end and is therefore impossible.
+
+\paragraph{Exhaustion.}
+Each case forbids any old cut. Hence by Lemma~\ref{lem:middle} the
+fracture is canonical, with unique decoration, giving a contradiction.
+If none applies, degree-two runs in $C$ have at most $5e+4$ nodes by
+case 1. This bounds $|C|$ if $P$ is empty. Otherwise every leaf of
+$P$ is marked. An unmarked leaf would have at least two pendant paths,
+giving case 2 for a long one, case 3 for three unit ones and case 4
+for exactly two unit ones. A tree has at most as many nodes of
+degree at least three as leaves, and degree-two runs in $P$ have at
+most $10e+4$ nodes by case 5. This bounds $|P|$ polynomially in $b$,
+including a singleton. Even at a marked node there are at most $e$
+pendant paths with exceptions strictly beyond it and at most two
+others by cases 2 and 3. Restoring degree-two runs bounds $|C|$
+polynomially. The leg and thread bounds give a polynomial bound
+$a(w,b)\ge3$ on $|S|$, hence on $|U|$, independent of $N$.
+
+Finally, if many regions exceed $a(w,b)$, the selections leave
+enough with identical local data for one construction. All local
+graphs, incidence partitions, exceptions and masks on common names
+take polynomially many bits in $N+b$. The two regular graphs require
+girth threshold $\ell+O(w+1)$ and have singly exponential order by
+Section~\ref{sec:girth}. The distance and conflict losses are singly
+exponential and the sunflower bound with a singly exponential target
+is still singly exponential in $w,b,N$. This proves
+Proposition~\ref{prop:three}\,\ref{it:bounded}. Together with the
+small-component and large-region bounds this proves
+Proposition~\ref{prop:three} and hence Theorem~\ref{thm:main}.
+
+\clearpage
+\bibliographystyle{../linkedtitles}
+\bibliography{../references}
+\end{document}
