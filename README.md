@@ -28,7 +28,7 @@ For the undirected Hamiltonian-cycle polynomial, the sharp circuit bases are $2+
 
 ### [Treewidth and pathwidth per edge](https://github.com/radomite/algebraic-complexity/blob/main/pathwidth/sparse-graph-width.pdf)
 
-Among simple graphs with $k$ edges, some have treewidth at least $0.1003k-O(1)$ and all have pathwidth at most $0.1261k+o(k)$. The lower bound uses random six-regular graphs and the upper bound uses a Gaussian ordering of the vertices.
+Among simple graphs with $k$ edges, some have treewidth at least $0.10262k-O(1)$ and all have pathwidth at most $0.11485543k+o(k)$. For regular graphs the pathwidth bound improves to $0.10939883k+o(k)$. The lower bound uses random five-regular graphs. The upper bound orders edges using Gaussian scores on a covering tree. The [verification archive](pathwidth/sparse-width-certificates.zip) is also attached to the PDF.
 
 ## Concrete fixed patterns
 

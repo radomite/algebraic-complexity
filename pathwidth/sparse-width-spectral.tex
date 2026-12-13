@@ -1,0 +1,776 @@
+\section{Entropy and the adjacency spectrum}\label{spectralapp}
+We prove the spectral test used inside \eqref{narrow}.
+The idea is to start with a function of one directed message pair and cancel its
+error under an operator on oriented edges, one radius at a time.
+If $E$ in \eqref{rate} is small, the total dependence among the newly exposed
+branches is small. Coupling their sums to Gaussians then makes the cancellation
+accurate. A spectral gap prevents the error from becoming too small.
+All estimates here are on the limiting labeled tree. We write $d=5$ and $r=d-1=4$.
+
+\subsection{Orthogonal projections and a spectral gap}\label{opgap}
+Use square-integrable functions of a rooted tree and a uniformly chosen incident
+port $i$. Let $P_0$ average over $i$ at fixed rooted tree, $D=dP_0-I$ sum
+over all other ports, and $J$ reverse the distinguished edge. In this appendix
+$J$ always denotes this operator. All three are self-adjoint by reversal and
+uniform choice of port. We have
+\[
+           J^2=I,\qquad D^2=(d-2)D+rI,\qquad \|D\|=r.
+\]
+On vertex functions the adjacency operator is $A=dP_0JP_0$.
+On mean-zero vertex functions its upper spectral bound is $2\sqrt r$.
+Indeed we may impose Friedman's second eigenvalue theorem on the original
+simple graphs, with error tending to zero~\cite{sparse-friedman,sparse-bordenave}.
+Test the Rayleigh inequality first on centered bounded functions of fixed balls
+and pass to the limit. These functions are dense by conditional expectation,
+and the operators are bounded.
+
+Take $1/4<b<1/2$, and write
+\[
+   \Delta=(1-2b)^2,\quad
+   g=\frac{2\Delta}{\sqrt{9b^2+4\Delta}+3b},\quad
+   \ell=1-b-g,\qquad \alpha=g(1-b),\qquad B_0=J-bD.
+\]
+For every mean-zero function $Z$,
+\begin{equation}\label{gap}
+              \alpha\|Z\|^2\le \|B_0 Z\|^2+\ell\langle Z,B_0 Z\rangle .
+\end{equation}
+To see this expand
+\[
+ B_0^2+b(d-2)B_0=(1+rb^2)I-bd(P_0J+JP_0-J).
+\]
+The operator $d(P_0J+JP_0-J)$ commutes with $J$ and acts on the range
+of $P_0$ as $A$. Its spectral projection above $2\sqrt r$ on the centered space
+therefore kills that range and its image under $J$. Their closed linear span
+reduces $B_0$, whose spectrum there avoids $(-3b-g,g)$ by the quadratic
+identity. On the orthogonal complement $B_0=J+bI$. Since $3b\ge1-b$
+and $g\le1+b$, the whole centered spectrum avoids $(b-1,g)$.
+This proves \eqref{gap} by applying $(B_0+(1-b)I)(B_0-gI)\succeq0$.
+
+\subsection{Dependence between successive radii}\label{costlayers}
+Entropy inequalities for typical processes on regular trees were studied by
+Backhausz and Szegedy~\cite{sparse-bs}. We use the decreasing sequence of
+neighborhood entropy differences of Backhausz, Bordenave and Szegedy~\cite{sparse-bbs},
+related to the neighborhood counts of Bordenave and Caputo~\cite{sparse-bc}.
+Here is the precise calculation with port numbers.
+Let $V_n$ be the ball of radius $n$ about the vertex, with its ordered star
+records and port numbers. In this appendix $n$ indexes radius.
+Let $F_n$ be the two halves of the distinguished edge through distance $n-1$
+on each side, ordered from the root, with the distinguished port numbers.
+Set $V_0=T$, $F_0=S$, retaining just the state at radius zero on the edge.
+Let $\mathcal V_n$ denote information $(V_n,i)$ and $\mathcal F_n$ that in $F_n$.
+Then $\mathcal F_n\subseteq\mathcal V_n\subseteq\mathcal F_{n+1}$.
+
+The edge record $F_{n+1}$ adds two increments to $F_n$, one on either side.
+Let $I_n$ be their conditional mutual information given $F_n$.
+Write $U_j$ for the opposite increment at slot $j$ of the root.
+The increments $U_1,\ldots,U_d$ together with $V_n$ give $V_{n+1}$.
+Let
+\[
+  T_n=\sum_{j=1}^d \HH(U_j\mid V_n)-\HH(U_1,\ldots,U_d\mid V_n),
+       \qquad L_n=\tfrac d2 I_n+T_n .
+\]
+Thus $T_n$ is conditional total correlation.
+If $h^*=\HH(U_i\mid F_n)$, the edge entropy increase is $2h^*-I_n$,
+by reversal. The vertex increase is $d(h^*-I_n)-T_n$,
+since the near increment together with $F_n$ is equivalent to $(V_n,i)$.
+This includes the first increment, in which the incident port number is recorded.
+The exponents $\HH(V_n)-(d/2)\HH(F_n)$ are nonnegative by
+Section~\ref{tests}. Subtracting successive exponents gives
+\begin{equation}\label{totalcost}
+                            \sum_{n\ge0} L_n\le E.
+\end{equation}
+
+\subsection{Transporting a conditional mean}\label{transport}
+Say a function $h_n$ of $\mathcal V_n$ has scale $K>0$ if one can attach a
+variable with law $N(0,K^2)$ given $\mathcal F_n$ and conditional mean $h_n$
+given $\mathcal V_n$. Then $h_n$ is centered given $\mathcal F_n$,
+and $G_n=\|h_n\|^2\le u=K^2$. No simultaneous coupling at different vertices
+is required. Put
+\[
+ C=DJ/2,\quad m_n=\E[J h_n\mid\mathcal V_n],\quad
+ c_n=\langle Jh_n,DJh_n\rangle,\qquad B=4r/d=16/5 .
+\]
+\begin{lemma}\label{propag}
+Given such an $h_n$, there is an $h_{n+1}$ of the same scale such that
+$e_n=Ch_n-h_{n+1}$ satisfies
+\begin{equation}\label{transportbound}
+ \frac{\|e_n\|^2}{u}+
+ \left(\sqrt{1-G_{n+1}/u}-\sqrt{1-G_n/u}\right)^2\le B L_n .
+\end{equation}
+The error is measurable on $\mathcal V_{n+1}$ and is orthogonal to
+$\mathcal V_{n-1}$ for $n\ge1$.
+\end{lemma}
+\begin{proof}
+Conditionally on $V_{n+1}$ use independent auxiliary variables $X_j$ from
+the scale kernels at the opposite vertices looking back along each edge,
+divided by $K$. Their means are $Y_j=(Jh_n)_j/K$, and the law of $X_i$
+given $F_n$ at the uniform slot is standard normal $\gamma$.
+For a fixed $V_n$ let $D_j$ be the divergence of the conditional law of $U_j$
+from the law of $U_i$ at a uniform port with that same old edge record.
+Let $T'$ be the total correlation of the increments at this $V_n$.
+Then $\E\sum_j D_j=d I_n$ and $\E T'=T_n$.
+Write $Q$ for the law of $X$ given $V_n$ and $Q_j$ for its marginals.
+Data processing for relative entropy gives
+\[
+  \KL(Q_j\Vert\gamma)\le D_j,\qquad
+  \KL(Q\Vert\textstyle\prod_j Q_j)\le T',\qquad
+  \E\KL(Q\Vert\gamma^d)\le2L_n.
+\]
+The first statement uses the same kernel on the reference law, since the
+opposite increment and the old edge record determine the opposite rooted ball.
+
+Condition now on $V_n,i,U_i$, equivalently $\mathcal F_{n+1}$. The expected
+divergence of the other $r$ variables from $\gamma^r$ is at most $rI_n+T_n$.
+Before applying the kernels the expected divergence to the product of the
+reference increment laws is
+\[
+ r h^*-\HH((U_j)_{j\ne i}\mid V_n,i,U_i)
+       =r h^*-\big[d(h^*-I_n)-T_n-(h^*-I_n)\big].
+\]
+Form $Y=\sum_{j\ne i}X_j/\sqrt r$. Its expected conditional divergence from
+$\gamma$ obeys the same bound. Couple $Y$ conditionally to a standard normal
+$Z'$ with expected squared difference at most $2(rI_n+T_n)\le B L_n$
+by Talagrand's Gaussian transport inequality~\cite{sparse-talagrand}.
+This uses a coupling given the smaller record, extended by its conditional
+kernel given $Y$. Set $h_{n+1}=K\E[Z'\mid\mathcal V_{n+1}]$.
+
+The respective projections of $Y,Z'$ onto $\mathcal V_{n+1}$ are $Ch_n/K$
+and $h_{n+1}/K$. Their residual parts have squared norms $1-G_n/u$ and
+$1-G_{n+1}/u$. For the first, the conditional variances add by independence
+given $V_{n+1}$, and averaging over the other slots uses reversal and the
+unit second moment at a uniform slot. For the second use the standard normal law.
+Pythagoras and the reverse triangle inequality give \eqref{transportbound}.
+Finally $Jh_n$ is centered given $\mathcal F_n$ by reversal, and this
+information contains $\mathcal V_{n-1}$ for $n\ge1$. Averaging over the
+other ports preserves that orthogonality.
+\end{proof}
+
+\subsection{The covariance term}\label{covariance}
+Fix a radius, write $L'=L_n\le .001$ and $U=G_n/u$,
+and keep the conditional laws and vectors $X,Y_j$ in Lemma~\ref{propag}.
+Let $m=\E[X\mid V_n]$ as a vector in $\R^d$. Thus $m_n=K m_i$
+at the uniform slot. With $D$ also denoting the $d$-by-$d$ matrix with
+ones off the diagonal and zeros on it, put $q(z)=z^{\mathsf T}Dz$.
+Conditional independence at the larger ball gives
+$\E q(X)=\E q((Y_j)_j)=dc_n/u$, with the first equality also valid
+conditionally on $V_n$.
+
+\begin{lemma}\label{covbound}
+For $0<v<1/4$,
+\begin{equation}\label{covineq}
+ L'\ \ge\ -vd\,c_n/u
+       +\frac{1-4v}{4}\E\|m\|^2
+       -dr v^2 \min(1,U+24L'+7v).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We first prove the option 1 in the minimum.
+Write $M=I+2vD$, and use as reference $R=N(0,M^{-1})$
+with common marginal variance
+\[
+  s=1+\frac{4rv^2}{(1+2rv)(1-2v)}\in[1,1+4rv^2].
+\]
+The covariance is bounded above by $2sI$, since $(1-2v)^{-1}\le2$.
+The Gaussian H\"older inequality of Chen, Dafnis and Paouris~\cite[Theorem~1]{sparse-cdp}
+bounds integrals of products of one-coordinate functions by the product of their
+marginal $L^2$ norms. Testing the variational formula for relative entropy
+against half the sum of the marginal log likelihoods gives
+$\KL(Q\Vert R)\ge\frac12\sum_j\KL(Q_j\Vert R_j)$, by truncation if necessary.
+Apply the inequality first to the centered translate of $Q$. Putting back the mean gives
+\[
+ \KL(Q\Vert R)-\tfrac12\sum_j\KL(Q_j\Vert R_j)
+   \ge\tfrac12 m^{\mathsf T}(M-I/(2s))m
+   \ge\tfrac{1-4v}{4}\|m\|^2 .
+\]
+Comparing densities and using the relative entropy bounds in Lemma~\ref{propag},
+we get, pointwise given $V_n$,
+\begin{align}
+ T'+\tfrac12\sum D_j
+ &\ge\KL(Q\Vert\gamma^d)-\tfrac12\sum_j\KL(Q_j\Vert\gamma)\notag\\
+ &\ge -v\E[q(X)\mid V_n]+\tfrac{1-4v}{4}\|m\|^2+\tfrac12\log\det M
+             +\tfrac d4\log s-\tfrac{1-1/s}4\E[\|X\|^2\mid V_n].
+                  \label{gaussianKL}
+\end{align}
+The last two terms together have nonnegative expectation since
+$\E\|X\|^2=d$. Also $-\tfrac12\log\det M\le dr v^2$, by integrating the
+derivative $2drv/((1+2rv)(1-2v))\le2drv$. This proves the first option.
+
+For the other option call a ball good if $\sum D_j\le1/2$.
+Then $\|m\|^2\le2\sum D_j\le1$ by the Gaussian mean bound, obtained by
+testing entropy against linear functions. The bad probability $p$ is at most
+$4L'$. Write $F_n^j$ for the old edge record at $j$, and put
+\[
+ u_j=\E[Y_i^2\mid F_n=F_n^j],\qquad s_j=\E[Y_j^2\mid V_n],\qquad
+ \beta_j=s_j-m_j^2.
+\]
+At a uniform slot, $Y_i$ is a conditional mean of a standard normal given the
+old edge record and the opposite increment. Thus $u_j\le1$.
+Moreover $\E\sum_j u_j=dU$ and $\E\sum_j u_j(s_j-u_j)=0$
+by conditioning first at a uniform port.
+
+On a good ball $(s_j-u_j)^2\le21D_j$. Indeed, for $Z=Y_i^2$ in the reference
+law given the old record, the moments of $Z$ of order $k$ are bounded
+by $(2k-1)!!$ by convexity. For either sign, the log moment generating function
+of $\pm(Z-u_j)$ at $0\le\lambda<1/3$ is at most
+$1.5\lambda^2/(1-3\lambda)$. Use $\log x\le x-1$ on the uncentered
+moment generating function and bound the series after subtracting the linear
+term, since successive ratios of $(2k-1)!!/k!$ are below two.
+Take $\lambda=\sqrt{D_j}/(\sqrt{1.5}+3\sqrt{D_j})$ or a limit at zero in
+the entropy inequality. This gives
+$|s_j-u_j|\le\sqrt{6D_j}+3D_j$, proving the claim since $D_j\le1/2$.
+Expanding $s_j^2=2u_js_j-u_j^2+(s_j-u_j)^2$ and using
+$2u_js_j-u_j^2\ge-1$ even on bad balls yields
+\begin{equation}\label{secondmean}
+         \E\left[\one_{\rm good}\sum_j\beta_j^2\right]\le dU+dp+42L'.
+\end{equation}
+
+We also need
+\begin{equation}\label{sixth}
+                \E[\one_{\rm good}\|(Y_j)_j-m\|^6]\le800 .
+\end{equation}
+Jensen permits replacing $(Y_j)_j$ by $X$. The unconditional law of
+$W=X-m$ has divergence at most $2L'$ from $\gamma^d$ by convexity,
+since centering subtracts half the squared mean from the Gaussian divergence.
+For $F(w)=\min(\|w\|^6,10^6)$ use the entropy inequality with
+$\lambda=6/10^6$. The reference first and second moments of $F$ are at
+most $315$ and $675675$ by the moments of $\chi^2_5$. By its power series
+$e^x\le1+x+404(x/6)^2$ for $0\le x\le6$. Hence
+\[
+             \E F(W)\le315+(2L'+404\cdot675675/10^{12})/\lambda<695 .
+\]
+On a good ball $\|W\|>10$ requires $\|X\|>9$.
+The function $s\mapsto((\sqrt{s}+1)^6-10^6)_+$ is convex by differentiation
+above $81$ and the nonnegative jump of its derivative there.
+Apply Jensen to the average of $d X_j^2$. The remaining tail expectation
+is at most
+\[
+ (10/9)^6\,125\,\E[Z^6\one_{\{|Z|>4\}}]
+ \le (10/9)^6\,250\,\phi(4)(4^5+5\cdot4^3+15\cdot4+15/4)<91
+\]
+for $Z\sim N(0,1)$, where $\phi$ is its density.
+Here $9/\sqrt5>4$ and the uniform-slot marginal is normal.
+The inequality follows by integration by parts and the normal tail bound.
+This proves \eqref{sixth}.
+
+On a good ball set $z=(Y_j)_j-m$ and test the divergence to the product
+of its conditional marginals against the logarithm of the positive polynomial
+\[
+                        1-v q(z)+v^2 q(z)^2/2 .
+\]
+For $x\le0$ we have $1+x+x^2/2\ge e^x$, and for $x\ge0$ the log of this
+polynomial in $x$ is at least $x-x^3/6$ by differentiation.
+Since $-q(z)\le\|z\|^2$, the expected log under the joint law is at least
+$-v\E[q(z)\mid V_n]-v^3\E[\|z\|^6\mid V_n]/6$.
+Under the product law $q(z)$ has mean zero and second moment
+$4\sum_{j<k}\beta_j\beta_k\le 2r\sum_j\beta_j^2$.
+By data processing the divergence is at most $T'$. Using
+$\log(1+x)\le x$ and $q(m)\ge-\|m\|^2$ gives
+\[
+ T'+\tfrac12\sum_jD_j\ge
+ -v\E[q(X)\mid V_n]+\tfrac{1-4v}{4}\|m\|^2
+       -r v^2\sum_j\beta_j^2-\tfrac16v^3\E[\|z\|^6\mid V_n].
+\]
+On bad balls use \eqref{gaussianKL} instead, replacing the last two subtractions
+by $dr v^2+r v^2\E[\|X\|^2\mid V_n]$ as allowed by the bounds on $s$.
+Testing $\KL(Q\Vert\gamma^d)$ against $\|X\|^2/4$ and integrating over bad
+balls gives $\E[\one_{\rm bad}\|X\|^2]\le8L'+2pd\log2$.
+Together with \eqref{secondmean} and \eqref{sixth} the total subtraction
+divided by $dr v^2$ is at most
+\[
+           U+2p+50L'/d+2p\log2+800v/(6dr)\le U+24L'+7v .
+\]
+This proves the second option.
+\end{proof}
+
+\subsection{A finite spectral inequality}\label{radial}
+Take any centered function $f=f(S)$ and any starting function $h_0$ of scale
+$K$. With the notation of \eqref{gap} put
+\[
+ F=\|f\|^2,\quad A_0=\langle f,B_0 f\rangle,\qquad
+ w=B_0 f-h_0,\qquad \omega=\|w\|.
+\]
+A useful $f$ makes the state-dependent part of $B_0f$ nearly constant.
+The choice of $h_0$ will approximate the remaining fluctuation.
+Fix a ratio $\nu\in[2b,1)$, and define
+\[
+ \begin{aligned}
+ k&=2b,\quad t=\nu^2,\quad \rho=k/\nu,\quad \delta=1-\rho,\quad
+ \alpha'=\alpha-\delta(1-k\nu),\qquad b'=b+\tfrac34\delta k\nu/\ell,\\
+ Q&=bD-\ell I,\qquad q=\|Q\|=\max(1-g,5b-1+g).
+ \end{aligned}
+\]
+Use only parameters with $\ell>0$ and $\alpha'\ge0$.
+Here $k$ denotes the local parameter $2b$ throughout this subsection.
+Use the functions of Lemma~\ref{propag} to form
+\begin{align*}
+ Z&=f-\sum_{n\ge0}\nu^n J h_n,\qquad e=B_0 Z,\\
+ W_0&=w,\qquad W_{n+1}=\rho Ch_n-h_{n+1}=\rho e_n-\delta h_{n+1},
+              \qquad Y_n=h_n-2QW_n/\ell .
+\end{align*}
+The series converge in mean square by the uniform norm bounds.
+The $h_n$ are mutually orthogonal since $\mathcal V_{n-1}\subseteq\mathcal F_n$.
+The same is true of $Jh_n$, which are also orthogonal to $f$.
+Thus $\|Z\|^2=F+\sum t^nG_n$, and direct substitution gives $e=\sum\nu^nW_n$.
+
+Write $a_n=\langle h_n,Jh_n\rangle=\langle h_n,m_n\rangle$.
+Two useful expansions are
+\begin{align}
+ \|e\|^2&=\sum t^n\|W_n\|^2+2b\sum t^n\langle DW_n,m_n\rangle,\notag\\
+ \langle Z,e\rangle&=A_0-\sum t^n(a_n+bc_n)
+                             -2\sum t^n\langle W_n,m_n\rangle .\label{cross}
+\end{align}
+In fact $W_n$ is measurable on $\mathcal V_n$ and orthogonal to
+$\mathcal V_{n-2}$ for $n\ge2$. The projection of $W_{n+1}$ onto $\mathcal V_n$
+is $b Dm_n/\nu$, proving the first identity. In the quadratic form on $Z$,
+the terms against $f$ beyond its own term contribute
+$-2(a_0+\langle W_0,m_0\rangle)$. Only the index zero contributes since
+$B_0f$ is measurable on $\mathcal V_0$.
+The diagonal terms on the series are $t^n(a_n-bc_n)$.
+Mixed terms of $J$ at different indices vanish by the nested edge records.
+For $D$, the adjacent terms are
+$-2t^{n+1}(a_{n+1}+\langle W_{n+1},m_{n+1}\rangle)$ since
+$bDJh_n=\nu(h_{n+1}+W_{n+1})$. At greater distances the terms vanish by
+conditioning, giving \eqref{cross}.
+
+Using $\|C h_n\|^2=G_n+3c_n/4$ we have
+\[
+ \|W_{n+1}\|^2=\rho\|e_n\|^2-\rho\delta(G_n+\tfrac34c_n)+\delta G_{n+1}.
+\]
+Insert this and \eqref{cross} into \eqref{gap}, shifting the last sum by one index.
+The result is
+\begin{equation}\label{beforebound}
+\begin{aligned}
+ \alpha F+\delta G_0+\alpha'\sum t^nG_n
+ &\le \omega^2+k\nu\sum t^n\|e_n\|^2\\
+ &\quad+\ell\left[A_0+\sum t^n(-\langle Y_n,m_n\rangle-b'c_n)\right].
+\end{aligned}
+\end{equation}
+
+Take bounds $G_-\le G_0\le G_+$, $U=\min(1,G_+/u)$, and let
+$0<\mathcal B\le .001$ be any upper budget on $\sum L_n$.
+For $0<z<1$ put
+\[
+ P_z=\sqrt{\mathcal B/(1-z^2)},\qquad
+ D_* = 2\sqrt B\sqrt{(1-G_-/u)_+}.
+\]
+The following finite quantities give bounds for the whole series.
+\begin{align}
+ N&=\max\left(G_-,\frac{G_--tu(D_*P_t+B\mathcal B/(1-t))}{1-t}\right)
+              \le \sum_{n\ge0} t^n G_n,\notag\\
+ V_z&=\frac{\min(1,U+D_*zP_z)}{1-z}\ \ge\sum_{n\ge0}z^n G_n/u,\notag\\
+ V_z^*&=\frac{z\min(1,U+D_*P_z+B\mathcal B)}{1-z}\
+                         \ge\sum_{n\ge1} z^n G_n/u .\label{normseries}
+\end{align}
+Indeed let $v_n=\sqrt{1-G_n/u}$. By \eqref{transportbound},
+$\sum (v_{n+1}-v_n)^2\le B\mathcal B$.
+Telescoping and Cauchy--Schwarz give
+$|\sum z^n(v_n-v_0)|\le \sqrt B\,zP_z/(1-z)$.
+Also $(v_n-v_0)^2\le nB\mathcal B$.
+Expand $1-v_n^2$ around $v_0$ and use the trivial bounds between zero and one.
+For the last sum subtract the actual initial term before inserting $U$.
+The additional $B\mathcal B$ in $V_z^*$ is harmless.
+
+Now use $z=t^2$, $A_*=2q/\ell$, $C_*=1+A_*\delta$.
+For $n\ge1$, $\|Y_n\|\le C_*\sqrt{G_n}+A_*\rho\|e_{n-1}\|$.
+Squaring, using $\sqrt{G_n}\le K$ in the cross term, and summing gives
+\[
+ \sum z^n\|Y_n\|^2/u\le H_*=
+ \frac{\|Y_0\|^2}{u}+C_*^2 V_z^*+
+ 2A_* C_*\rho\sqrt B\,zP_z+A_*^2\rho^2 B z\mathcal B .
+\]
+Choose $\theta>0$ with $4b'\theta<1$ and put $\eta_n=\theta t^n$.
+Apply Lemma~\ref{covbound} with $v=b'\eta_n$. Since
+$\|m_n\|^2=u\E\|m\|^2/d$, completing the square yields
+\begin{align*}
+ -\langle Y_n,m_n\rangle-b'c_n
+ &\le u\left[\frac{L_n}{d\eta_n}
+   +r(b')^2\eta_n\min(1,G_n/u+24L_n+7b'\eta_n)\right]
+              +\frac{\eta_n\|Y_n\|^2}{1-4b'\eta_n}.
+\end{align*}
+It follows from \eqref{beforebound} and \eqref{transportbound} that necessarily
+\begin{equation}\label{spectest}
+\boxed{\displaystyle
+ \alpha F+\delta G_-+\alpha' N
+ \ \le\ \omega^2+k\nu B u\mathcal B+
+ \ell\left[A_0+u\left(
+  \frac{\mathcal B}{d\theta}+
+    \theta\left(r(b')^2 V+\frac{H_*}{1-4b'\theta}\right)
+                      \right)\right] }
+\end{equation}
+where $V=\min(1/(1-z),V_z+24\mathcal B+7b'\theta/(1-t^3))$.
+The test uses $\nu=2b+(1-2b)\cdot .1$ and
+$\theta=1.02\sqrt{\mathcal B(1-z)/(d(1+4(b')^2))}$, interpreting decimal trial
+parameters as the nearest binary64 numbers. All domain and sign conditions
+are checked. Only upper bounds are needed on $\omega^2,\|Y_0\|$ and $A_0$,
+and a lower bound on $F$. An upper bound on the required scale serves as $K$
+itself, since one can always add independent Gaussian noise to the attached variable.
+
+\section{Verifying the remaining region}\label{sectorapp}
+We now apply \eqref{spectest} in \eqref{narrow}. The numerical task is to bound
+the choice of an initial vector and its scale \emph{uniformly} on a box of
+frequencies. A reference table bounds the departure of any possible table
+from that reference. This lets us verify the inequalities without subdividing
+a simplex of star probabilities.
+
+\subsection{Coordinates and the third symbol}\label{ports}
+Return to $s$ for guard density. For each fixed group let $e_i$ be its
+unique-sender mass, and use $a=a_3$, $r_3$ for the third group.
+Write
+\[
+ b_i=P_{i0}=P_{0i}=r_i+e_i/5,\quad P_{ii}=a_i-r_i-2e_i/5,\quad
+ \lambda=P_{13}+P_{23},\qquad U=P_{12}+\lambda .
+\]
+There are no forest parameters in this appendix.
+By \eqref{simplemass}, $3b_i/4\le r_i\le b_i$ and $b_i\le4a_i/5$.
+Exchange symbols 1 and 2 as necessary to have
+$\xi=((a_1+r_1)-(a_2+r_2))/2\ge0$. Since $\sum(a_i+r_i)=1-R$,
+\begin{align*}
+ P_{00}&=R-2U,\\
+ P_{11}&=(1-R)/2+\xi-2b_1-(a+r_3)/2,\\
+ P_{22}&=(1-R)/2-\xi-2b_2-(a+r_3)/2 .
+\end{align*}
+The second subdivision uses $(R,\xi,b_1,b_2,U)$ in
+\[
+     [.0899,.1601]\times[0,.15]\times[0,.289]^2\times[0,.081].
+\]
+Indeed $2\xi\le1.6(.36)-.277$ and $U\le R/2$.
+In addition to nonnegativity and the above bounds, the filters use
+\[
+ \begin{aligned}
+ R+\tfrac34(b_1+b_2)&\le.41,& R+b_1+b_2&\ge.333,\\
+ 5b_i+10U&\ge.3538,& \tfrac34 b_i&\le1.5b_j+.0019+4U,\quad \{i,j\}=\{1,2\}.
+ \end{aligned}
+\]
+The first line uses $1-R=\sum(a_i+r_i)$. The total density of $X$ vertices
+is at most $10U$, that of any $X_i$ at most $5U$ by reversal of the marks.
+So $C\ge .18-5U$. At most $3a$ of the $C$ mass involves symbol 3
+since $5r_3\le3a$. The others have two or three contacts with each of 1 and 2.
+This gives $5b_i\ge2(.18-5U-3a)$. For the last inequality bound $5r_i$ by
+$1.5\cdot 5r_j+9a+4\cdot5U$, since conflicts involving 3 have at most
+three contacts of type $i$. The implementation rounds these ranges outwards.
+
+\subsection{A budget for the test}\label{sectorloss}
+Call a star ordinary if no port mentions symbol 3. There are 21 possibilities,
+using nine states $00,01,02,10,20,11,22,12,21$. Indeed there are two $Z$,
+three $C$, six $X$ and ten fixed words up to port order.
+Let $\bar j$ reverse a state, $n_{tj}$ count its appearances in word $t$,
+and $\gamma_t$ be the contribution in Lemma~\ref{rec}.
+For positive state prices $z_j$ and $0<\eta\le1$ put
+\[
+ W_t=M_t\eta^{2\gamma_t}\prod_j z_j^{n_{tj}},\qquad
+ Z=\sum_{t\ {\rm ordinary}} W_t,\qquad q_t=W_t/Z .
+\]
+The $q_t$ form our reference distribution, with no consistency conditions imposed.
+Choose $0<k_0\le8$ and put price $k_0 a$ on exterior $03$ contacts.
+
+Include the $A_3$ words and the pairing terms for $33,30,03$, subtracting
+the log price $5r_3\log(k_0 a)$ for exterior $03$ contacts.
+This part is at most $J(a;k_0a)+5r_3/2$ by Appendix~\ref{fixed} with zero forest
+parameters. It is zero at $a=0$. Given $0<a\le A\le .00101$, put
+$l_0=1-5k_0^2 A/4$, $D(l)=1+l+l^2+l^3+l^4$. Then
+\[
+ J(a;k_0a)/a\le j(A)=
+       \log\frac{256}{k_0^3D(l_0)^3}-(l_0+l_0^2+l_0^3)/2 .
+\]
+Indeed at the optimum in \eqref{plainfixed},
+$k_0^2a=(1-l)(D(l)-l^4)/D(l)$ gives $l\ge l_0$,
+the exact factor inside the logarithm is
+$(D(l)-l^4)^4/(k_0^3 D(l)^3)$, and $D(l)\le5$.
+
+For $U>0$ set $\nu=\lambda/U$.
+Scale both $z_{12}$ and $z_{21}$ by $\sqrt{1-\nu}$, and for $i=1,2$
+use $z_{i3}z_{3i}=z_{12}z_{21}P_{i3}/U$, with the original prices on the right.
+The mark pairing contribution minus the log prices is now
+$5U\log(U/(z_{12}z_{21}))$. At zero masses take limits, using $\nu=0$
+when $U=0$. The total weight of $Z$ words with two marks is unchanged.
+For the $X$ words define
+\begin{align*}
+ L(t)&=t^2(5t^2+20t z_{00}+30z_{00}^2),\\
+ X_*&=\eta(z_{12} L(z_{01})+z_{21} L(z_{02}))/Z,\\
+ V(A)&=\frac{2 k_0\eta}{Z}
+  \sqrt{z_{12}z_{21}(L(z_{01})+L(z_{02}))
+      (5(k_0 A)^2+20k_0 A z_{00}+30z_{00}^2)} .
+\end{align*}
+For each pair involving 3, choose the ratio of the two prices to equalize the
+two endpoint weights while keeping their product fixed. Each pair then contributes
+twice the geometric mean. Cauchy--Schwarz over the two pairs gives a total
+at most $a V(A)\sqrt\nu$ after division by $Z$. The ordinary endpoint terms
+contribute $X_*\sqrt{1-\nu}$. Let $C(A)$ be the sum of weights of $C$
+words involving 3 at price $k_0A$, divided by $AZ$. This is the part containing
+the third variable in the polynomial $C_*$ of Appendix~\ref{exterior}, with
+$u=z_{00}$, $(z_1,z_2,z_3)=(z_{01},z_{02},k_0A)$, all $b_{ij}=1$ and the
+factor $\eta^2/(AZ)$. At $a\le A$ the normalized sum is at most $a C(A)$
+since every term contains at least one such contact.
+
+For a box take the expression
+\[
+             \log Z - 2H\log\eta +
+              \tfrac52\sum_{j}\widetilde P_j
+                       \log\frac{\widetilde P_j}{z_j z_{\bar j}},
+\]
+where $\widetilde P$ uses $U$ in place of each of $P_{12},P_{21}$ and the
+actual $P_{11},P_{22}$. Take secants of the nine convex terms on intervals
+containing the feasible frequencies, including possible zeros.
+For the two diagonal frequencies allow the subtracted $(a+r_3)/2$
+to range from zero to $.8\cdot .00101$. Set that quantity to zero
+\emph{after} taking secants and maximize the resulting affine function over
+the box, obtaining $\widehat B$. If $\alpha$ is the mean of the two diagonal
+secant slopes before the factor $5/2$, the bound at the actual frequencies
+must include $-\tfrac52\alpha(a+r_3)$.
+
+For each remaining star of raw weight $W'$ use
+$p\log(W'/(Zp))\le W'/Z-p$. The remaining stars have mass $1-a$ and
+guard contribution at most $H$. Thus normalization and the linear mass terms
+give $a(1-\log Z)$ beyond the baseline. Combining this with the bound on $J$
+and $r_3\le3a/5$ gives
+\begin{equation}\label{firstsector}
+ \begin{aligned}
+ D_A&=j(A)+1-\log Z-\tfrac52\alpha+\tfrac32(1-\alpha)_+ + C(A),\\
+ E &\le \widehat B+aD_A+X_*(\sqrt{1-\nu}-1)+aV(A)\sqrt\nu\\
+   &\le \widehat B+a\left(D_A+A V(A)^2/(2X_*)\right).
+ \end{aligned}
+\end{equation}
+The last step uses $\sqrt{X_*^2+a^2 V^2}\le X_*+a^2 V^2/(2X_*)$.
+This can exclude a whole box. If the coefficient of $a$ is negative then
+$E\ge0$ also gives an upper bound on $a$, so one can decrease $A$ and repeat.
+
+For the next step require $U\ge U_*>0$ throughout the box.
+Exclude $\nu\ge1/8$ by checking $\widehat B+A(D_A)_++A V(A)-X_*/16<0$
+in the first line for $E$ in \eqref{firstsector}. Now retain the full
+ordinary divergence term at the original $q_t$,
+\[
+           D=\sum_{t\ {\rm ordinary}}\left(p_t\log(p_t/q_t)-p_t+q_t\right)\ge0 .
+\]
+The correction for scaling the ordinary marks is
+$5(U-\lambda)\log(1-\nu)\le-4.375\lambda$.
+The new $Z$ words contribute at most $z_*\lambda/U_*$, with
+$z_*=20 z_{00}^3 z_{12}z_{21}/Z$.
+Write $x$ for the total mass of $X_i$ receiving 3, equal to the mass of
+$X_3$ receiving $i$ summed over $i=1,2$. Multiply the weights of the former
+alone by 2 before equalizing the two endpoint weights. This allows subtraction
+of $x\log2$ from the bound. The new endpoint weight is at most
+\[
+             \sqrt2 a V(A)\sqrt{\lambda/U_*}
+                \le .7\lambda+2a A V(A)^2/(2.8 U_*).
+\]
+Consequently
+\begin{equation}\label{jointbudget}
+ \begin{gathered}
+ E+D+c_a a+c_\lambda\lambda+c_x x\le\widehat B,\\
+ c_a=-D_A-\frac{2 A V(A)^2}{2.8 U_*},\qquad
+ c_\lambda=4.375-z_*/U_*-.7,\qquad c_x=\log2 .
+ \end{gathered}
+\end{equation}
+We use this test only with positive lower bounds on all three coefficients.
+The use of unordered stars above is conservative because of \eqref{unordered}.
+
+\subsection{Controlling all ordinary words at once}\label{ordinary}
+Suppose $\widehat B\in(0,.001]$. On the ordinary words write
+$\delta_t=p_t-q_t$. Integrating the second derivative of the divergence
+twice and applying convexity of $1/x$ yields
+\[
+  p\log(p/q)-p+q
+   = \delta^2\int_0^1\frac{1-u}{q+u\delta}\,du
+   \ \ge\ \frac{\delta^2}{2(q+\delta/3)} .
+\]
+Use continuous limits at $p=0$. Solving the resulting quadratic for the largest
+possible positive displacement of each coordinate gives
+\begin{equation}\label{ellipsoid}
+ \sum_t\frac{\delta_t^2}{w_t}\le2D,\qquad
+ w_t=q_t+\tfrac13\left(\widehat B/3+
+                   \sqrt{2q_t\widehat B+(\widehat B/3)^2}\right).
+\end{equation}
+Use $T_*$ as an upper bound on $D+c_a a+c_\lambda\lambda+c_x x$.
+
+For an upper bound on the expectation of a statistic of all stars,
+first average the statistic over the uniform incident port, giving $u_t$.
+Subtract any linear combination of the constant and the reversal differences
+$n_{01}-n_{10},n_{02}-n_{20},n_{12}-n_{21}$ (suppressing $t$ in these
+subscripts), adding back only the constant coefficient. One can also subtract
+a nonnegative multiple of $\gamma_t$ and add back that multiple of $H$.
+For the resulting residuals $u'_t$, the ordinary contribution is at most
+\[
+       \sum q_t u'_t+\sqrt{2D S},\qquad S=\sum w_t (u'_t)^2
+\]
+by \eqref{ellipsoid}. Use the following bounds on the rest, including zero
+in every maximum.
+\begin{itemize}
+\item For $A_3$ take $a$ times the maximum residual. For conflicts involving 3
+take $3a$ times the maximum residual per contact of type 3.
+\item Pair $X_i$ receiving 3 with $X_3$ receiving $i$ and use $x$ times the
+maximum sum of the two residuals. For $Z$ involving 3 take $5\lambda$ times
+the maximum residual, since their total mass is $5\lambda-x$.
+\end{itemize}
+Thus these terms are at most $R_*(T_*-D)$, where $R_*$ is the maximum of
+the three coefficient ratios to $c_a,c_\lambda,c_x$.
+The maximum of $\sqrt{2DS}+R_*(T_*-D)$ for $0\le D\le T_*$
+is $\sqrt{2T_*S}$ when $S\ge2R_*^2T_*$, and $R_*T_*+S/(2R_*)$ otherwise.
+The latter is an upper bound in either case if $R_*>0$.
+Least squares proposes the linear combination, with the angular estimate also
+trying subtraction of $2.625\,\gamma_t$.
+
+\subsection{A conditional Gaussian scale}\label{prefix}
+We explain how to choose $h_0$ and certify the scale in Lemma~\ref{propag}.
+On ordinary stars let $R_{tj}=n_{tj}/5$. An array $g_{tj}$ on these
+occurrences is \emph{reference-centered} if
+$\sum_t q_t R_{tj}g_{tj}=0$ at every state $j$.
+Write $\bar g$ for the array centered within each state at the
+actual ordinary masses $p_t R_{tj}$. Extend both arrays by zero on the
+other stars. To certify a scale for $\bar g$ it suffices to do so on ordinary
+stars conditional on each state. On the other stars we can use an independent
+Gaussian, which gives conditional mean zero.
+
+For a centered finite distribution, order its values decreasingly.
+At every prefix of probability $x$ require the unnormalized first moment to
+be at most $K\psi(x)$ where $\psi(x)=\phi(\Phi^{-1}(x))$ and $\Phi$ is
+the standard normal distribution function, with $\psi(0)=\psi(1)=0$.
+This suffices for scale $K$. Indeed, consider the set of possible vectors of
+first moments over bins of a centered normal of variance $K^2$, at prescribed
+bin probabilities and allowing fractional allocations. It is convex and compact
+by weak compactness of the allocations in $L^2$. Its support function at any
+coefficient vector is obtained by assigning the highest quantiles to the largest
+coefficients. The top partial moment of the Gaussian of mass $x$ is $K\psi(x)$.
+The tests imply the inequality at all masses by linear interpolation and
+concavity of $\psi$. Thus summation by parts after sorting the coefficients gives
+all the support inequalities for the proposed vector of bin moments.
+Separation yields the required allocation, giving a kernel with the specified
+conditional means.
+
+Fix a state, suppress $j$, let $R_t=R_{tj}$ and write
+\[
+ v=\sum p_tR_t,\qquad v_0=\sum q_tR_t,\qquad
+ v_{\min}=v_0-\sqrt{2\widehat B\sum w_t R_t^2}.
+\]
+Test only when $v_{\min}>0$, so $v_{\min}\le v\le2v_0-v_{\min}$.
+For a prefix indicator $\pi_t$ in decreasing order of $g_t$ put
+$x=\sum p_tR_t\pi_t/v$, $x_0=\sum q_tR_t\pi_t/v_0$. Then
+\[
+     |x-x_0|\le\sqrt{2T_*\sum w_tR_t^2(\pi_t-x_0)^2}/v_{\min}
+\]
+by \eqref{ellipsoid}. Intersect this interval with $[0,1]$.
+Take a chord $c+lx$ below $\psi$ on it, using certified lower values
+at its two endpoints. To obtain these values take a polygon with knots
+at normal deviates $0,1/64,\ldots,3$ on the lower half, reflect across $1/2$
+and include both endpoints. On the lower half round knot probabilities upwards
+and densities downwards to keep the polygon below the concave diagram.
+The code encloses $\pi$ by Machin's formula and alternating series,
+then uses the Taylor polynomial through odd degree 49 for $\exp(-y)$
+and its integral with $y=z^2/2$. The omitted remainders are nonnegative.
+
+We require $\sum p_tR_tg_t(\pi_t-x)\le K\sum p_tR_t(c+l\pi_t)$.
+Put
+\[
+ B_0=\sum q_t R_t(c+l\pi_t),\quad K_0=\sum q_t R_t g_t\pi_t/B_0,
+ \qquad B_-=B_0-\sqrt{2T_*\sum w_tR_t^2(c+l\pi_t)^2}.
+\]
+Require $B_->0$. At $K_0$ the difference is
+$\sum\delta_tR_t[g_t(\pi_t-x)-K_0(c+l\pi_t)]$ by reference centering.
+Its upper bound is
+\[
+        L_*=\sqrt{2T_*\max_{x}\sum w_tR_t^2
+                      [g_t(\pi_t-x)-K_0(c+l\pi_t)]^2},
+\]
+using just the two interval endpoints by convexity.
+Order by the lower bounds of the $g_t$ enclosures and let $\epsilon$ bound
+their widths. Take the maximum of $K_0+(L_*+4\epsilon)/B_-$ over
+proper nonempty prefixes and all states. This absorbs ordering ambiguity.
+In fact the difference between the optimal conditional partial moment and the
+interpolant in the chosen order is at most $\epsilon\min(x,1-x)$, by matching
+equal masses of omitted and added terms. Each inversion is worth at most
+$\epsilon$ per unit mass. The buffer $4\epsilon$ at each interior knot before
+division by $v\le1$ suffices between the knots by concavity. On the first and
+last intervals it interpolates to zero at the respective endpoints and still
+dominates the error. A state with only one supported value has no scale cost.
+
+\subsection{The initial functions and residual}\label{innov}
+Choose a trial function $f^0$ of the state, vanishing on $00$ and on states
+mentioning 3. Use its centered version $f=f^0-\mu$, $\mu=\E f^0$.
+With $D_{\rm op}$ now denoting the operator summing the other four values,
+put $Y=(J-bD_{\rm op})f^0$. In star coordinates
+\[
+ Y_{tj}=f^0(\bar j)-b\left(\sum_i n_{ti} f^0(i)- f^0(j)\right).
+\]
+Use Appendix~\ref{ordinary} to bound both signs of $\mu$ and the expectations
+needed for
+\[
+         F=\E[(f^0)^2]-\mu^2,\qquad A_0=\E[f^0Y]+(4b-1)\mu^2 .
+\]
+Here the identity for $A_0$ uses that the constant is an eigenfunction of
+$J-bD_{\rm op}$ with eigenvalue $1-4b$.
+
+For any reference-centered array $a$ on ordinary stars define
+\[
+ \mathcal Q(a)=\max_j \frac{\sum_t w_t R_{tj}a_{tj}^2}{v_{\min,j}}.
+\]
+For $D$ in \eqref{jointbudget} we have $\|\bar a-a\|^2\le2D\mathcal Q(a)$.
+The loss at $j$ is
+$(\sum_t \delta_t R_{tj}a_{tj})^2/v_j$.
+Cauchy--Schwarz bounds this by $\mathcal Q(a)\sum_t\delta_t^2R_{tj}/w_t$.
+Sum over states and use \eqref{ellipsoid}.
+There is one factor $R_{tj}$ in $\mathcal Q$, whereas the prefix
+probability estimate in Appendix~\ref{prefix} involves its square.
+
+Let $y_j$ be the reference mean of $Y$ within state $j$ and put $a^0=Y-y_j$
+on ordinary stars. Take any other reference-centered array $a^1$ there and
+extend both by zero on the other stars. Define
+\[
+ z=a^0-a^1,\quad h_0=\bar a^1,\quad
+ w_*=(J-bD_{\rm op})f-\bar a^0,\qquad w=w_*+\bar z.
+\]
+The two summands in $w$ are orthogonal since the first is constant within
+each state on ordinary stars. To bound $\|w_*\|$, use any common constant
+$c$, bounding the variance of $Y-\bar a^0$ by its second moment about $c$.
+Put
+\[
+ O^2=\sum_j(2v_{0,j}-v_{\min,j})(y_j-c)^2,\qquad
+ \Omega=O+\sqrt{2D\mathcal Q(a^0)+R'(T_*-D)} .
+\]
+Here $R'$ is a maximum ratio as in Appendix~\ref{ordinary} for $(Y-c)^2$
+on the other stars. In the calculation one can charge the $X_3$ term $c^2$
+together with the $Z$ terms, since together they have mass $5\lambda$.
+On ordinary stars use the triangle inequality and the centering bound,
+then combine the two parts in Euclidean norm to obtain $\|w_*\|\le\Omega$.
+
+Check the Gaussian scale on $a^1$ as in Appendix~\ref{prefix}.
+By orthogonal projection,
+\begin{align*}
+ \E[(a^1)^2]-2D\mathcal Q(a^1)&\le G_0\le \E[(a^1)^2],\\
+                   \omega^2&\le \Omega^2+\E[z^2].
+\end{align*}
+For $Q=bD_{\rm op}-\ell I$ as in Appendix~\ref{radial}, define
+$Z_*=\E[(a^1-2Qz/\ell)^2]$. From $Y_0=h_0-2Qw/\ell$ we have
+\[
+ \|Y_0\|\le \sqrt{Z_*}+\sqrt{2D\mathcal Q(a^1)}
+              +\frac{2q}{\ell}\left(\Omega+\sqrt{2D\mathcal Q(z)}\right).
+\]
+All three expectations are linear statistics of stars.
+For $Z_*$ the operator on $z$ sums the other slots of the same star.
+We keep the normalization and reversal identities when bounding the
+expectations even though these arrays vanish off the ordinary stars.
+
+\paragraph{Choice of proposals and subdivisions.}
+Power iteration on the matrix of conditional expected counts of the other
+states after reversal at the reference table proposes $f^0$ and $b$.
+For $a^1$, in decreasing order of $a^0$ within each state, take consecutive
+increments of the Gaussian partial mean with trial scale $.58b/.443$
+at the cumulative reference probabilities. Divide by the individual
+probabilities and subtract the original values. Pool adjacent blocks of
+corrections while a left block has larger mean than the next one, taking
+probability-weighted means. Apply the corrections and recenter at the
+reference masses. This can lower the required scale at the expense of
+a new residual. No optimality claim about the proposals is used.
+
+Partition the allowance outside the neighborhood budget in \eqref{jointbudget}
+into intervals $[l,i]\widehat B/128$, using larger intervals when possible.
+Take $\mathcal B=(1-l/128)\widehat B$ in \eqref{spectest} and
+$T_*=i\widehat B/128$ for the remaining terms.
+Recompute the Gaussian scale and linear bounds with this allowance.
+Split $D/T_*$ into subintervals $[a,b]/32$ with integer endpoints.
+On each one, use $D\le bT_*/32$ and bound the other costs
+$c_a a_3+c_\lambda\lambda+c_x x$ by $(1-a/32)T_*$
+in the residuals and angular estimate. Here $a,b$ are just subdivision indices.
+If a whole interval passes already, its children need no further check.
+The spectral test requires strict violation of \eqref{spectest} in every part.
+A failed trial can only lead to further subdivision or failure of the verifier.
+This proves the second assertion of Proposition~\ref{exclusion} with the
+calculation in Section~\ref{replay}.

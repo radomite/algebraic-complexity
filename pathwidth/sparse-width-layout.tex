@@ -1,0 +1,723 @@
+\section{Pricing neighboring stars}\label{responseapp}
+This appendix proves the reduction used for the mixed degrees in
+Proposition~\ref{uppercalc}. All expectations in this appendix are conditional
+on the degree tree when the scores are integrated. The argument permits arbitrary
+dependence between degrees. The only identity involving the law of the tree is
+exchange of endpoints in a sum over directed edges.
+
+\subsection{Comparison with attainable steps}\label{steps}
+Use the signed probability coordinates of Section~\ref{partial}.
+An array is attainable if it is obtained by partial steps from all negative.
+The proof of \eqref{gradient} permits one to take different steps at each threshold.
+The difficulty in mixtures of degrees is that even the response to a table
+depending just on the two endpoint degrees and scores can depend on all neighbor
+degrees. Iterating this calculation directly would bring in more distant degrees.
+
+Fix an attainable array $a$ and any increasing sequence of proposals
+$a=q_0\le q_1\le\cdots\le q_m$ depending only on the two degrees and scores.
+Here $m=2$ or $3$. Take increasing lower responses
+\[
+       a\le u_0\le\cdots\le u_{m-1},\qquad u_j\le\mathcal T(q_j).
+\]
+Each $u_j$ can depend also on all degrees at the sender's star.
+Writing $\wedge$ for coordinatewise minimum, define
+\[
+        c_0=a,\qquad c_j=q_j\wedge u_{j-1}\wedge\mathcal T(c_{j-1}).
+\]
+These are partial steps since $c_{j-1}\le c_j\le\mathcal T(c_{j-1})$
+by induction and monotonicity. Thus $J(p_*)\le J(c_m)$.
+Define the nonnegative displacements
+\[
+ L_j=(q_j-u_{j-1})_+,\quad U_j=(q_j-u_0)_+,\quad E_j=U_j-L_j,
+                 \qquad d_j=q_j-c_j=L_j+\delta_j .
+\]
+Then $\delta_1=0$ and
+\begin{equation}\label{clipping}
+             0\le\delta_j\le E_j,\qquad
+             \delta_j\le\mathcal T(q_{j-1})-\mathcal T(c_{j-1}).
+\end{equation}
+Indeed $\mathcal T(c_{j-1})\ge\mathcal T(a)\ge u_0$ and
+$q_j\wedge u_{j-1}\le\mathcal T(q_{j-1})$.
+The $L_j$ and $U_j$ only require one star.
+
+At the last step write
+\[
+ K=R\big(\mathcal T(q_m)-q_m+L_m/2\big),\qquad
+ H=K+RU_m/2,
+\]
+where $R$ exchanges coordinates.
+Integrating \eqref{gradient} along $q_m-sd_m$ for $0\le s\le1$ and using
+monotonicity of the response gives
+\begin{align}
+ J(c_m)-J(q_m)
+ &\le\sum_e d_{m,e}\cdot R\big(\mathcal T(q_m)_{\bar e}-q_{m,\bar e}
+                                      +d_{m,\bar e}/2\big)\notag\\
+ &\le\sum_e\left[L_{m,e}\cdot K_{\bar e}+\delta_{m,e}\cdot H_{\bar e}\right].
+                      \label{defect}
+\end{align}
+For the second inequality expand the quadratic term. The two cross terms
+are equal after edge reversal, and in the remaining quadratic term use
+$R\delta_{m,\bar e}\le R(U_{m,\bar e}-L_{m,\bar e})$.
+
+\subsection{Moving a displacement back one step}\label{movecharge}
+Choose multipliers $\lambda_{j,e}$ in $[0,1]^2$ for $2\le j\le m$,
+depending only on endpoint degrees and scores.
+We construct a nonnegative vector $G_{j,\bar e}$ depending on the star at the
+head of $e$ and the two scores such that
+\begin{equation}\label{oneback}
+ \sum_e\lambda_{j,e}\cdot\delta_{j,e}
+        \le \sum_e d_{j-1,e}\cdot G_{j,\bar e}.
+\end{equation}
+By \eqref{clipping} it suffices to differentiate the response on the segment from
+$c_{j-1}$ to $q_{j-1}$. At a vertex $v$, consider an input from neighbor $i$
+and an output to another neighbor $l$. Form $A,B,C$ as in \eqref{response}
+on the slots other than $i,l$ at a point of the segment. The matrix of derivatives
+in signed coordinates before integration is
+\[
+    \begin{pmatrix} C & B-C\\ A-C&C\end{pmatrix}
+       \quad\text{at a free vertex},\qquad
+    \begin{pmatrix}0&B\\0&0\end{pmatrix}
+       \quad\text{at a pin}.
+\]
+It is nonnegative with column sums at most one.
+Write $(\lambda_P,\lambda_M)=\lambda_{j,v\to l}$. At a free vertex the weighted
+coefficients of the two input variations are
+\[
+         \lambda_M A+(\lambda_P-\lambda_M)C,\qquad
+         \lambda_P B+(\lambda_M-\lambda_P)C .
+\]
+Upper-bound these by taking positive parts of the differences and bounding the
+three products by products with individual factors
+\begin{equation}\label{envelope}
+      1-P(a),\qquad 1-M(q_{j-1}),\qquad 1-P(a)-M(q_{j-1}),
+\end{equation}
+respectively. This is valid throughout the segment by stochastic order.
+At a pin use just $\lambda_P B$ in the second coordinate and zero in the first.
+Alternatively, for a free vertex, bound both weighted columns by the respective
+first two products times $\max(\lambda_P,\lambda_M)$.
+We use this latter estimate with two steps and the separate multipliers with three.
+
+Sum these upper bounds over $l\ne i$ and condition on the scores at $v,i$ to
+obtain $G_{j,v\to i}$. The displacement on $i\to v$ is determined given these
+scores and the degree tree, so integrating and reversing edges proves \eqref{oneback}.
+We can cap each component of $G_{j,v\to i}$ at $\deg(v)-1$ by the original column sums.
+
+For any coefficient $V_{\bar e}$ of $\delta_{j,e}$,
+\[
+ \delta_{j,e}\cdot V_{\bar e}
+   \le E_{j,e}\cdot(V_{\bar e}-\lambda_{j,e})_+
+                         +\delta_{j,e}\cdot\lambda_{j,e}.
+\]
+Apply this in \eqref{defect}, then use \eqref{oneback} and continue.
+Thus $J(p_*)\le J(q_m)+\sum_e B_e$, where
+\begin{equation}\label{twostars}
+\begin{aligned}
+ B_e={}&L_{m,e}\cdot K_{\bar e}
+       +E_{m,e}\cdot(H_{\bar e}-\lambda_{m,e})_+
+       +L_{1,e}\cdot G_{2,\bar e}\\
+ &+\one_{\{m=3\}}
+       \left[L_{2,e}\cdot G_{3,\bar e}+
+                    E_{2,e}\cdot(G_{3,\bar e}-\lambda_{2,e})_+\right].
+\end{aligned}
+\end{equation}
+Omit the last line when $m=2$. All products now use only the two stars meeting
+on the edge. The first coefficient $K$ can have either sign.
+
+\subsection{The incidence prices}\label{incidence}
+A degree star $A=(i,\mathbf m)$ has center degree $i$ and multiplicities
+$m_j$ of neighbor degrees $j$, with $4\le i,j\le8$ and $\sum m_j=i$.
+There are $\sum_{i=4}^8\binom{i+4}4=1231$ possibilities.
+Let $V(A)$ bound the expected vertex cost of $q_m$. For adjacent stars $A,B$
+of center degrees $i,j$, let $D(A,B)$ bound the expectation of $B_e+B_{\bar e}$
+minus the opposing probability of $q_m$ on that edge. Choose real prices
+$z(A,j)$ for incidences, verifying
+\begin{equation}\label{incidencebound}
+        z(A,j)+z(B,i)\ge D(A,B),\qquad
+        V(A)+\sum_j m_j z(A,j)\le c i/2
+\end{equation}
+for every allowable pair and every star. On summation the first inequality pays for
+the edge terms while the second yields $J(p_*)\le c\,\E\deg(v)/2$.
+For each pair of degrees the verifier enumerates both vectors of remaining
+multiplicities summing to $i-1,j-1$, adding the specified incidence to obtain
+the stars. It proposes prices by repeatedly sharing the largest deficits between
+the two ends and subtracting the current price per incident edge at each star.
+Independently of convergence, the final check rounds the left side of the
+first inequality down and the left side of the second up, using all pairs,
+including equal degrees and diagonal pairs.
+
+\section{Continuous Gaussian bounds and their verification}\label{numapp}
+This appendix specifies the integrals and error bounds in the upper certificates.
+The partial steps are step functions of the scores. Endpoint calculations are
+supplemented by bounds on whole intervals, both in the scores and in time.
+All truncations have an explicit error or use a one-sided comparison.
+
+\subsection{Coordinates and table order}\label{tables}
+At degree $i$ use $T_i=t-s_i$. On a directed edge of degrees $i,j$ write
+the scores as $x+T_i,y+T_j$, so $x,y$ are signed depths.
+The vertex with $x<0$ is pinned and the one with $x>0$ is free.
+Endpoints of cells of zero Gaussian measure can be ignored in integrations.
+By \eqref{gstar} the contrast for the indicated neighbor is
+\[
+           w_{ij}(x,y)=\frac{y+T_j-\rho_{ij}(x+T_i)}{\tau_{ij}}.
+\]
+Given both scores, the other $n=i-1$ contrasts are independent standard
+normals conditioned to sum to $-w_{ij}$. Given only the root score,
+all $i$ contrasts are conditioned to sum to zero.
+With $Z_l^0$ denoting a contrast in the centered zero-sum vector of length
+$n$, the depth for any other slot of degree $l$ is
+\begin{equation}\label{corner}
+       \rho_{il}(x+T_i)-T_l+\tau_{il}(Z_l^0-w_{ij}(x,y)/n).
+\end{equation}
+The input probability for this slot is read with the child as tail and the
+root as head. Each table decreases in stochastic order in tail depth at fixed
+head cell. Expression \eqref{corner} increases with $x$ and decreases with
+$y,t$ for every degree. Thus a lower response on a pair of finite cells throughout
+a time interval takes $x$ largest, $y$ smallest and $t$ at its left endpoint.
+Use the opposite corner for an upper response. Hold the root cell and pin status
+fixed in evaluating the limiting corner. This conclusion comes from coupling
+the input signs and needs no monotonicity of the neutral probability alone.
+For fixed $x,t$ the response increases with the prescribed $w$.
+Beyond $|w|=7$ one can use the value at the nearer endpoint in the allowed
+direction and a trivial bound otherwise.
+
+Use a square of depths $[-L,L]^2$, $3\le L\le4.5$, with a grid denominator
+$P$ a power of two from 16 to 256. In regular graphs $L=4.5$ and the cell
+width is $1/P$. In mixed graphs the positive widths are the smaller of $1/16$
+and $1,2,4,8$ times $1/P$ on the four ranges separated at $.75,1.5,2.5$.
+Truncate at $L$ and reflect. These exact dyadic grids have at most 2304 and
+1536 cells per axis respectively. The sign probabilities are nonnegative
+multiples of $2^{-20}$, with exact round trips where binary32 storage is used.
+The order always refers to $(P,-M)$ for sign probabilities, with $P$ here
+distinguished from a grid denominator by its argument or context.
+
+Start the tables with plus probability zero and minus probability
+$\one_{\{x\ge0\}}$. This is the first step from all negative.
+Keep these values throughout if $x\ge L$ or the head is outside the grid.
+For $x<-L$ and head in a finite cell use minus probability zero and a lower
+bound on the probability that all other slots are pinned.
+These slots send no negative message, so a pinned root will send positive.
+For a head cell starting at $y_0$, the standardized cutoff for each other
+contrast at the left endpoint is at least
+\[
+ z=\min_l\left(w_{il}(-L,0)+w_{ij}(-L,y_0)/n\right)
+                    \big/\sqrt{(n-1)/n}.
+\]
+Subtract $10^{-10}$ in the numerator, check $z>1$, and take
+$\max(0,1-n\phi(z)/z)$ rounded down, by the union bound and the normal tail estimate.
+
+At a fixed root cell the three products of \eqref{response} are integrated
+conditionally as above. For regular degrees, use the lower corner results
+directly. For mixed degrees, the first passes take the meet of the incoming
+laws over all possible child degrees at every value of the contrast.
+Later passes group the degrees into $\{4,5\},\{6\},\{7,8\}$, use each group's own
+meet and take a meet after integration over all group multiplicities summing to
+$n$. The corners are taken before these envelopes. Each such envelope is
+monotone in the contrast, so the procedure can be repeated.
+
+Round increases in $P$ down and decreases in $M$ up, retaining any better old
+value by a join. Clipping $M$ to at most $1-P$ is valid since $P$ is already
+a lower bound on the plus response. Weaken the new values in each head column
+by a running meet starting with the negative-depth tail. Since the old values
+had that order they are still dominated. These operations produce partial steps
+valid throughout the time interval. The resulting array is used directly in
+the regular case and as $a$ of Appendix~\ref{steps} in the mixed case.
+
+In mixed degrees the next two or three proposals use mixtures of estimates
+with all other degrees the tail or head degree, with optional damping,
+followed by the same column ordering. Only their validity as probabilities,
+order, and agreement outside the square are needed. Take $u_j$ from the
+lower response to $q_j$ at the actual multiplicities, retaining at least the
+preceding response starting with $a$. Monotonicity justifies this retention.
+No running meet is needed for $u_j$. Take the upper response to $q_m$ for
+the $K,H$ of \eqref{defect}. Outside the square all proposals and lower
+responses equal $a$, so displacements vanish. The multiplier arrays, stored
+at the receiving star, are trial values in $[0,1]^2$ and vanish outside
+the finite square. Their accuracy has no bearing on the proof.
+
+\subsection{The four products for a propagated charge}\label{markedprod}
+To evaluate \eqref{oneback}, each product has one slot occupied by a
+multiplier. At the two corners the other depths are $y_-$ and $y_+$ with
+$y_-\le y\le y_+$ for the actual depth $y$ of that slot. For a root cell of
+width $h$, maximum cell width $h_*$ and time interval length $b_t$ use
+\[
+     y_+-y_-\le\Delta=
+           h+.4 b_t+(1.6h+1.8 h_*+.64 b_t)/n+10^{-9}
+\]
+by \eqref{corner}, since $\rho>.65,\ \tau<1,\ \rho/\tau<1.6,\ 1/\tau<1.8$,
+and $(1-\rho)/\tau<.64$ in the mixed range.
+The padding permits taking the computed binary64 value as an exact upper bound.
+For the three factors of \eqref{envelope} take respectively
+\[
+ 1-P_a(y_+),\qquad 1-M_{q_{j-1}}(y_-),\qquad
+ 1-P_a(y_+)-M_{q_{j-1}}(y_+-\Delta).
+\]
+Here the head cell is held fixed and the subscripts specify the incoming table.
+They are upper bounds by monotonicity in tail depth. The last lies in $[0,1]$
+since $P_a\le P_{q_{j-1}}$ at the same depth.
+In the marked slot take the maximum multiplier over all cells reached by the
+same enlargement $\Delta$ in the appropriate direction, including the exterior.
+Use the low corner for $\lambda_P B$ and the high corner for the other three
+terms of Appendix~\ref{movecharge}, taking the maximum of the required
+nonnegative coefficient in each case. At a pin only $\lambda_P B$ is used.
+For the simpler two-step estimate use the respective first and second factors
+and the larger multiplier at free vertices.
+
+Each enlarged multiplier step vanishes at both infinities.
+Divide it by a common power of two $s\le64$ at least as large as its total
+upward variation, checked directly. It then equals a difference of two
+increasing functions in $[0,1]$. It is a convex mixture of interval indicators
+by allocating upward jumps to later downward jumps, assigning missing mass to
+the empty set. All these probabilities are exact binary fractions.
+In the Fourier calculation below, carry a product and the sum of products with
+one factor replaced by this scaled multiplier. Adjoining factor $f$ with
+replacement $g$ changes $(a,h)$ to $(af,hf+ag)$ at each frequency.
+Divide the sum by $n$ before inversion, then restore $ns$. For $|w|>7$
+the normalized sum can be bounded above by one. With three steps, add
+the two bounds for each coordinate before capping at $n$ as in
+Appendix~\ref{movecharge}.
+
+\subsection{Conditional products by Fourier series}\label{fourier}
+For $3\le n\le14$ the integral needed for each product is
+\[
+ F(w)=\E\left[\prod_{j=1}^n g_j(Z_j)\ \middle|\ \sum_j Z_j=-w\right]
+\]
+for independent standard normals. Every factor is a mixture of interval
+indicators, allowing infinite endpoints and the empty set. This holds for
+monotone $[0,1]$-valued steps. For $1-P-M$ take a uniform $u\in(0,1)$.
+The inequalities $u>P$ and $u\le1-M$ give an intersection of opposite
+half-lines and have joint probability $1-P-M$. The same proof applies to the
+shifted factor in Appendix~\ref{markedprod}. The normalized marked sums
+are averages of products of this form.
+
+Set $D_n(w)=\phi(w/\sqrt n)/\sqrt n$, $\omega_k=2\pi k/32$, and
+$A_j(k)=\int g_j(z)\phi(z)e^{\mathrm i\omega_k z}\,dz$.
+The numerator $D_n(w)F(w)$ is a convolution density at $-w$.
+Periodize it with period 32. Its Fourier series is
+\begin{equation}\label{fourierexpr}
+              \frac1{32}\sum_{k\in\mathbb Z} e^{\mathrm i\omega_k w}
+                                                   \prod_j A_j(k).
+\end{equation}
+This follows by Fubini, continuity by convolution and absolute convergence as below.
+For $|w|\le7$ noncentral translates are bounded by
+$\sum_{l\ge1}2\exp(-(32l-7)^2/(2n))$, below $3\cdot10^{-17}$ for $n\le8$
+and $5\cdot10^{-10}$ for the whole range.
+For an interval indicator times $\phi$ the total variation is at most
+$2\phi(0)$. The same holds for any mixture.
+Integration by parts gives $|A_j(k)|\le a_k=\min(1,.8001/|\omega_k|)$
+with $a_0=1$. The integral test bounds the tail after modes $|k|\le K$ by
+\begin{equation}\label{trunctail}
+                  T(n,K)=\frac{.8001}{\pi(n-1)}
+                    \left(\frac{.8001}{\omega_K}\right)^{n-1}.
+\end{equation}
+
+\paragraph{Coefficient evaluation.}
+Compute the coefficients of a single monotone factor first, using
+$K=512$. Truncate the normal at $\pm9$, costing below $10^{-15}$.
+On each cell of spacing $1/128$ interpolate only the smooth function
+$\phi(z)e^{\mathrm i\omega_k z}$ on the 16 consecutive lattice sites
+numbered $-7,\ldots,8$ relative to the left endpoint.
+Integrate its interpolant against the step function on that cell.
+A jump of size $d$ at fraction $v$ contributes $d\int_v^1 L_j(u)\,du$
+to the weight on node $j$, in addition to the initial value times
+$\int_0^1 L_j(u)\,du$, for the Lagrange basis $L_j$.
+Multiply accumulated nodal weights by the mesh spacing and the normal density.
+A positive-sign transform of length 4096, with indices modulo 4096,
+then gives all the coefficients used in \eqref{fourierexpr}.
+
+The sixteenth derivative has modulus at most $\phi(0)(|\omega_k|+4)^{16}$
+by Fourier inversion and the triangle inequality for the sixteenth moment norm
+of a standard normal, whose sixteenth moment is $15!!<4^{16}$.
+Pairing the nodes equidistant from the midpoint bounds the product of their
+distances divided by $16!$ on a unit cell by
+$\prod_{i=1}^{8}(i-1/2)^2/16!=\binom{16}{8}2^{-32}<.0000031$.
+For complex values project onto the direction of the error at the evaluation
+point before applying the real interpolation bound. Thus the absolute error
+per coefficient, including the arithmetic discussed below, is at most
+\[
+          B_k=18\cdot .4001\cdot .0000031
+                    \left(\frac{|\omega_k|+4}{128}\right)^{16}+3\cdot10^{-10}.
+\]
+Define for $3\le n\le8$
+\[
+ D_n^*=\frac{2}{32}\sum_{k=0}^{512} n B_k(a_k+B_k)^{n-1}
+                           +T(n,512)+2\cdot10^{-10}.
+\]
+This counts the zero frequency twice for convenience.
+
+The factors can require the difference of two monotone coefficient arrays.
+In particular the code integrates $1-P$ as the unrestricted coefficient minus
+that for $P$, and $1-P-M$ as that for $1-M$ minus that for $P$.
+When the neutral factor is shifted, the unrestricted coefficient used in the
+first subtraction cancels on adding the shifted $1-M$ and subtracting one,
+with at most $10^{-14}$ further error per mode. Thus $2.01 B_k$ covers all factors.
+Since $B_k/a_k<.00014$ on the grid, the resulting product error
+$n(2.01 B_k)(a_k+2.01 B_k)^{n-1}$ is at most $2.02$ times the original
+product error through length eight. For $9\le n\le14$ compare with length eight,
+using $a_k\le1$ and $n/8\le1.75$, to obtain a factor below four. The omitted
+tail decreases. Use the density allowance
+\begin{equation}\label{freqerr}
+       \mathcal D_n=
+       \begin{cases}3D_n^*+2\cdot10^{-10}&n\le8,\\
+                     6D_8^*+2\cdot10^{-10}&9\le n\le14 .
+       \end{cases}
+\end{equation}
+The same estimates hold for the mean of marked products.
+For evaluation at sum zero the direct sum with this error is divided by
+$D_n(0)$ in interval arithmetic. The shorter quadrature in
+Appendix~\ref{quadrature} uses $K=256,128,64$ in degrees four, five and at
+least six, respectively, and adds $T(n,K)+2\cdot10^{-10}$ in density.
+
+\subsection{Elementary enclosures and arithmetic costs}\label{rounding}
+Use IEEE binary64 with correctly rounded basic operations and square root,
+round to nearest, no contraction or reassociation, and assertions enabled.
+Endpoint arithmetic expands by adjacent floating-point numbers.
+In the lower test dyadic powers are taken by repeated square roots and
+multiplication. For the logarithm normalize the mantissa to $1\le m<2$ and
+use $2\operatorname{atanh}((m-1)/(m+1))$ through the term of degree 33.
+The remaining tail is at most $2(1/3)^{35}/(35(1-1/9))<2^{-59}$.
+The same series at $1/3$ checks the fixed enclosure of $\log2$.
+For the upper test Machin's formula
+$\pi=16\arctan(1/5)-4\arctan(1/239)$ uses a fixed-point scale $2^{90}$
+through denominator 51. Truncating each term costs at most one unit,
+and 5000 units cover all those errors and both alternating remainders.
+The Gaussian density uses the exponential series through degree 20 at
+$x/64$ with error at most $4\cdot10^{-20}$ for $-41\le x\le6$,
+then six squarings. Below $-40$ the exponential is bounded by $5\cdot10^{-18}$.
+
+For unrounded linear combinations use $u=2^{-53}$.
+Along at most $k$ basic operations per summand, the rounding error is bounded
+by $ku/(1-ku)$ times the sum of absolute contributions, by multiplying the
+individual relative-error factors. Negligible underflows may be covered by
+$10^{-150}$ in the following estimates.
+\begin{itemize}
+\item Geometry constants used for jumps are midpoints of intervals of width
+below $10^{-13}$. Score cell endpoints and midpoints are dyadic.
+At integration nodes the extra offsets are accurate to $10^{-12}$.
+In the mixed range the coefficients of depth are bounded by 1.6 and 1.8,
+and the arguments have magnitude below ten before multiplication.
+In the regular range use $|x|,|y|\le4.5$, $|t|\le1$ and $\tau\ge.5$
+in $(y+(1-\rho)t-\rho x)/\tau$.
+The jump and sum arguments have errors below $5\cdot10^{-12}$.
+A step of variation one with horizontal error $\epsilon$ lies between its
+two translates by $\pm\epsilon$. The same holds after taking envelopes,
+even when nearly coincident jumps are interchanged.
+Thus the integral error from positions is at most $2\epsilon\phi(0)$.
+\item The sum of absolute polynomial coefficients over all 16 Lagrange
+basis polynomials is checked below 40 using integer numerators and
+denominators below $2^{52}$ in magnitude. The antiderivative evaluations
+use at most 36 operations along each term with arguments in $[0,1]$,
+giving a sum of absolute errors below $2\cdot10^{-13}$ per argument.
+The jumps and running values are exact binary fractions.
+For each degree the spacing of contrast jumps is at least $1/256$,
+so there are at most four per integration cell even allowing rounding.
+At most five grids contribute to an envelope. Over all cells the complete-cell
+terms have total absolute contribution at most $18\cdot40$ after multiplication
+by the spacing, and partial corrections at most $80/128$.
+The complete-cell basis evaluations therefore cost less than $4\cdot10^{-12}$.
+Each node receives at most 16 complete-cell terms. For partial terms one can
+first sum within each contributing cell or allow $16\cdot20$ successive
+additions directly. Using total jump variation at most one for each monotone
+calculation and density enclosures of width below $5\cdot10^{-14}$ gives
+an error below $6\cdot10^{-11}$ in the one-norm of the weights after density
+multiplication.
+\item The one-norm of the weights is below 45. Indeed the largest density
+on each lattice stencil sums, after multiplication by the spacing, to at
+most $1+20\phi(0)/128<1.07$ by monotonicity on either side of the mode.
+Multiply by 40 and add $80\phi(0)/128$ for partial corrections.
+The transforms use exact bit reversal and radix-two butterflies.
+Real and imaginary parts of the roots of unity have enclosures of width
+below $5\cdot10^{-14}$ from the degree-26 cosine polynomial on the first
+quadrant, with remainder at most $1.58^{28}/28!<10^{-21}$.
+Each butterfly therefore adds error below $10^{-13}$ times the sum of the
+two input moduli, including its multiplications and additions.
+The error at one output is bounded by $((1+10^{-13})^{12}-1)$ times
+the input one-norm by induction over the stages. For the forward transform
+this is below $6\cdot10^{-11}$. These allowances fit the $3\cdot10^{-10}$
+in $B_k$.
+\item Stored mode values have moduli at most $1.00001$. At most 14 complex
+multiplications are needed in a product, each with absolute error below
+$10^{-15}$ times the product of moduli. For normalized marked sums of at
+most seven terms the error in formation is below $10^{-13}$ per mode.
+The inverse transform uses product coefficients of total one-norm below 1100.
+The butterfly error divided by 32 is below $5\cdot10^{-11}$ in density.
+At sum zero the direct sum with 512 additions costs less than $3\cdot10^{-12}$.
+The final allowances in \eqref{freqerr} cover these errors and noncentral translates.
+\end{itemize}
+
+\subsection{Inverting at nonzero sums}\label{inverse}
+We record derivative bounds for moving the jumps of the factors, also
+needed in quadrature. For independent normals conditioned on a fixed sum,
+let the thresholds translate with absolute speed at most $v$.
+Products of $n$ half-line factors have first and second derivative bounds
+$A_n v,B_n v^2$, where, locally in these formulas,
+\[
+ \sigma_n=\sqrt{(n-1)/n},\qquad A_n=\frac{.4n}{\sigma_n},\qquad
+ B_n=\frac{.243n}{\sigma_n^2}
+                      +\frac{.4^2n^2}{\sigma_n\sigma_{n-1}} .
+\]
+For the first derivative integrate each jump against its marginal.
+For a second derivative the marginal density derivative is bounded by
+$.243/\sigma_n^2$. Conditional on the jumping coordinate the centered
+thresholds of the remaining factors have speed at most $vn/(n-1)$,
+and their conditional marginal standard deviation is $\sigma_{n-1}$.
+Apply the first derivative bound to these factors. For intervals allow
+two endpoints per derivative, giving factors two and four respectively.
+These bounds pass to mixtures. One may smooth the thresholds by small
+independent translations, apply the derivative arguments to the smooth
+products, and pass their Taylor inequalities to the limit by continuity
+of the individual coordinate laws.
+
+For regular graphs use the positive transform of length 4096 on the
+products of \eqref{fourierexpr}, with conjugate negative frequencies and
+zeroes in unused positions. The sum argument spacing is $1/128$.
+On $[-7,7]$ the denominator $D_n(w)$ exceeds $.00005$ and is enclosed
+at the nodes to width below $10^{-12}$. Divide the numerator by the lower
+endpoint with allowance $(\mathcal D_n+2\cdot10^{-12})$ divided by that same
+endpoint, using $0\le D_n(w)F(w)\le D_n(w)$.
+For varying $w$ the speed of the jumps after centering is $1/n$,
+so the second derivative is bounded by $.41$ for half-lines and $1.64$
+for intervals. Linear interpolation adds the corresponding bound times
+$1/(8\cdot128^2)$ and $2\cdot10^{-10}$ for arithmetic and positions.
+
+In mixed degrees a shorter transform interpolates the numerator first.
+For $3\le n\le7$ take
+\[
+             K_n=512/2^{\min(3,n-3)},\qquad S_n=64/2^{\min(3,n-3)}.
+\]
+Use frequencies through $K_n$, transform length $32S_n$ and four consecutive
+nodes spaced $1/S_n$, one beyond each end of the interpolation cell.
+The exact truncated trigonometric polynomial has fourth derivative bounded
+by $2\sum_{k=1}^{K_n}\omega_k^4 a_k^n/32$.
+The product of node distances gives error at most this bound times
+$(9/16)/(24 S_n^4)$. The absolute interpolation weights sum to at most
+$5/4$, since the two negative weights sum to $-x(1-x)/2$ for cell
+fraction $x$. The product error allowance in \eqref{freqerr} already
+covers this factor since $1.25\cdot2.02<3$. Add $T(n,K_n)$, the fourth
+derivative error and $5\cdot10^{-10}$ in density to $\mathcal D_n$.
+
+The derivative in the position variable has magnitude at most
+$2\sum_{k=1}^{512}|\omega_k|a_k^3/32<1$.
+The normal denominator has relative derivative at most $7/3$. Its reciprocal uses the exponential
+calculation below and $\sqrt n/\phi(0)$ enclosed to $10^{-12}$. The four
+numerator values before division are bounded by one in magnitude. Each
+unscaled weight uses at most ten operations on cell fractions with intermediate
+numerator at most six. Even $10^{-12}$ absolute error per unscaled weight
+is covered by the extra density allowance. Each total density error here
+is below $.00004$, with denominator above $.00005$, so the estimated ratio
+before adding the error lies between $-1$ and two. The further allowance
+$5\cdot10^{-10}$ after division covers relative errors and clipping arithmetic.
+These estimates apply also to the normalized marked sums, without any need
+for monotonicity of the multiplier.
+
+\subsection{Vertex and edge integration}\label{quadrature}
+At each endpoint of a time interval evaluate $J(q_m)$ or its regular
+counterpart with the same table in relative coordinates.
+For the vertex term, integrate in root depth $x$ on each cell with weight
+$\phi(x+T_i)$. A tail allowance for either score at degree $i$ is
+\begin{equation}\label{normalout}
+        H_i=\frac{\phi(L-T_i)}{L-T_i}+\frac{\phi(L+T_i)}{L+T_i}.
+\end{equation}
+The composite midpoint rule with physical subpanel width $b=1/(P\cdot
+\text{panels})$ has vertex error within the grid at most
+\[
+      \frac{L b^2}{24}
+        \big(.4\cdot7 B_i v^2+.486\cdot5 A_i v+.8\big),
+                  \qquad v=\max_j\rho_{ij}/\tau_{ij}.
+\]
+This follows by differentiating the density times the price on either half
+of the grid. The first-derivative multipliers for the two halves add to
+$1+1+1+2=5$ and the second-derivative multipliers add to $1+1+1+4=7$.
+The price lies in $[0,1]$.
+
+With a negative panel parameter the mixed calculation uses two-point
+Gaussian quadrature with the absolute panel count per cell.
+In degree four double the count as needed for widths at most $1/64$.
+Set $c_0,\ldots,c_4=(.4,.243,.4,.64,1.2)$, bounding the absolute
+derivatives of $\phi$ from order zero through four. For the first derivative use
+$\phi(1)$ and for orders two through four use absolute normal moments in
+Fourier inversion. For $r\le\min(4,n-1)$ define $D(n,0)=1$ and
+\[
+ D(n,r)=n\sum_{l=0}^{r-1}\binom{r-1}{l}
+  c_l \sigma_n^{-l-1}\left(\frac{n}{n-1}\right)^{r-l-1}
+           D(n-1,r-l-1).
+\]
+This bounds the derivative of order $r$ for a product of half-line factors
+at speed one. Fix the coordinate in the first derivative at its threshold
+and differentiate the density times the remaining product another $r-1$
+times as in Appendix~\ref{inverse}. For intervals allow the factor $2^r$.
+The same smoothing argument justifies the estimate up to the last order,
+using the bound one at order zero even for the final one-variable product.
+
+With $r=\min(4,i-1)$ bound the derivative of order $r$ of the whole integrand
+on each cell by
+\[
+   \sum_{j=0}^r\binom rj c_{r-j} v^j D(i,j)
+      \begin{cases}1&j=0,\\ 2+2^j&j>0.\end{cases}
+\]
+On a subpanel of width $b$ multiply this by $b^4/4320$ for the error in
+the mean when $r=4$, by integrating the Hermite interpolation remainder
+at the two Gaussian nodes. At $r=3$ the quadratic Taylor polynomial at
+the midpoint integrates exactly and the two absolute remainders give
+$b^3(1/32+(1/\sqrt{12})^3)/6<b^3/100$. Multiply by panel lengths and sum.
+For either vertex rule we use the conditional enclosures above, add
+$2\cdot10^{-10}$ before clipping the price to $[0,1]$, then add \eqref{normalout}
+and $10^{-8}$ for accumulation. There are at most $2LP\cdot16$
+nonnegative terms in the midpoint rule and no more in the two-point rows
+used here, with sum at most two.
+
+\paragraph{Edge probabilities.}
+We integrate the opposing probabilities on the finite square, discarding the
+nonpositive contribution to $J$ from the rest of the plane.
+Use three Gaussian nodes in each coordinate of a rectangle with widths at
+most $h=1/16$. On the unit interval the squared monic cubic having those
+roots integrates to $1/2800$. The one-dimensional error in the mean is thus
+at most $h^6/(720\cdot2800)$ times the maximum sixth derivative by Hermite
+interpolation. Either pure sixth derivative of the bivariate density is at
+most $15\cdot .4^2/\sigma_{ij}^7$ by writing a marginal times a conditional
+density and using the sixth normal moment in Fourier inversion. Hence the
+tensor rule has error at most
+\[
+               2\cdot15\cdot .4^2 h^6/(720\cdot2800\,\sigma_{ij}^7)
+                         <1.9\cdot10^{-11}
+\]
+per unit area, since $\sigma_{ij}\ge.5$.
+
+The unit-interval nodes $1/2,1/2\pm\sqrt{3/20}$, normalized weights
+$8/18,5/18,5/18$ and $1/(2\pi)$ have errors below $10^{-16}$.
+Both scores have magnitude at most 5.5. The standardized residual
+$(Y-\rho X)/\sigma$ has magnitude below 21, or below 19 in mixed degrees
+using $|\rho T_i-T_j|<.9$. Substituting parameter errors below $10^{-13}$
+and score argument errors below $3\cdot10^{-15}$ gives residual error below
+$6\cdot10^{-12}$ and exponent error below $1.5\cdot10^{-10}$.
+For nonnegative exponent $a<200$ (checked), expand $\exp(-a/256)$ through
+degree 17 with remainder at most $.782^{18}/18!$, then square eight times.
+The arithmetic bound with 55 operations and sum of magnitudes at most
+$\exp(.782)$ gives absolute error below $1.5\cdot10^{-14}$ before squaring.
+Since the value exceeds $.45$, raising to power 256 including the squarings
+costs relative error below $10^{-11}$. Thus the positive sums for one cell
+have relative error below $2\cdot10^{-10}$ in computing the quadrature.
+Together with the integration error on area at most 81 the sum of absolute
+mass errors is below $2\cdot10^{-9}$. The opposing credit uses allowance
+$10^{-7}$, enough also for at most $2304^2$ additions.
+In regular degrees we use symmetry to integrate one orientation and double
+after the allowance.
+
+\subsection{Between thresholds}\label{time}
+For the comparison table held fixed in relative coordinates, bound
+the second derivative of the \emph{full} integrated price per edge.
+For the vertex term, at fixed relative root depth the child thresholds have
+speed at most $z=\max_j(1-\rho_{ij})/\tau_{ij}$. The three factors of the free
+price give first and second derivative bounds $4A_i z$ and $6B_i z^2$.
+The integrals of the absolute derivatives of the normal density are at most
+$.8$ and $1.415$, by the first absolute moment and Cauchy--Schwarz on
+$X^2-1$. The sum of the two opposing probabilities is at most one.
+On the whole plane, simultaneous translation of the two scores gives an
+absolute integral of the second density derivative at most
+$2\sqrt2/(1+\rho_{ij})$, by the same estimate in the sum coordinate.
+Thus the second derivative of the price per edge is bounded by the maximum over
+degrees $i$ of
+\[
+             \frac2i(6B_i z^2+6.4 A_i z+1.415)+1.72
+\]
+in mixed degrees. Here $2.83/(1+\rho_{ij})<1.72$.
+For the regular calculation use $2.83/(1+\rho_{ii})$ in place of $1.72$.
+Multiply by the squared interval length $b_t^2$ divided by eight for the
+chord error. The endpoint comparison may use different incidence prices
+at opposite ends, since each bounds the actual integrated price for
+every underlying law.
+
+For \eqref{twostars} use constant bounds on the displacements and coefficients
+on each rectangle valid on the entire time interval. Integrate with masses at the
+middle time. If the midpoint scores in the rectangle are $X,Y$ and the widths
+are $a,b$, the log density can change anywhere in this cell under the time shift
+by at most
+\[
+            \epsilon=\big(|X+Y|+(a+b)/2+b_t\big)b_t/(2(1+\rho_{ij})),
+\]
+by integrating the derivative $-(X+Y)/(1+\rho_{ij})$.
+Add $10^{-10}$ to $\epsilon$ and check $\epsilon<1/2$.
+Replace each signed upper coefficient $v$ by
+$v+|v|(\epsilon/(1-\epsilon)+10^{-10})$ since $e^\epsilon\le1/(1-\epsilon)$.
+The displacements are nonnegative. This gives fixed charges at both
+endpoints, so the chord error applies only to $J(q_m)$.
+
+\subsection{Compressing the edge integrals}\label{tiles}
+The terms of \eqref{twostars} separate into products of a column of
+displacements at one star and a column of bounds at the other.
+There are six products per direction for two steps and ten for three.
+Group consecutive score cells into rectangular tiles, using the same middle-time
+mass $m_e$ for a cell $e$ at both ends by putting the pair in canonical order.
+For column $a$ and tile $U$ use
+\[
+  P_U(a)=\frac{\sum_{e\in U}m_e a_e}{\sqrt{\sum_{e\in U}m_e}},
+       \qquad R(a)^2=\sum_e m_e a_e^2-\sum_U P_U(a)^2 .
+\]
+Orthogonal projection onto functions constant on each tile gives
+\[
+           \sum_e m_e a_e b_e\le\sum_U P_U(a)P_U(b)+R(a)R(b)
+\]
+by Cauchy--Schwarz, also for signed columns. Transpose the square of tiles for
+the opposite endpoint. This saves most of the cost of checking all pairs
+of stars at the finest score resolution.
+
+Here are arithmetic details for the stored masses. The block parameter
+is at most 32, so a tile contains at most $128^2$ cells. There are at most
+$128^2$ tiles, checked directly. Every stored mass exceeds $10^{-100}$.
+\begin{itemize}
+\item Displacements are exact binary fractions in $[0,1]$.
+For the other columns regard the padded corner and integral bounds as exact.
+Rounding in clipping, adding contributions, restoring the factor $ns$ and
+applying the density expansion costs below $10^{-10}$ in each final column.
+Here $n\le7$, $s\le64$, each $G$ is capped at $n$ and the density denominator
+is above $1/2$. Allow 60 operations on values of magnitude at most 896
+with the final density factor at most $2+10^{-10}$.
+\item For the stored masses, the error in $P_U(a)$ is at most
+$10^{-11}(\sum_{e\in U}m_e a_e^2)^{1/2}$. Apply the linear
+combination estimate of Appendix~\ref{rounding} and Cauchy--Schwarz to the
+numerator and the positive sum bound to the denominator. The positive
+squared norm is accumulated over at most $1536\cdot128$ groups, each of at
+most 128 cells, with relative error below $3\cdot10^{-11}$.
+The computed sum of squares of tile coefficients has absolute error below
+$3\cdot10^{-11}$ times the squared norm. Flooring a negative difference at
+zero is safe. Adding $2\cdot10^{-10}$ times the computed squared norm plus
+$2\cdot10^{-16}$ before taking the square root suffices also for rounding
+of that root.
+\item For three steps the absolute coefficient bounds after density correction
+sum per direction to at most
+$2.00001(6\cdot7+2\cdot1.5+2\cdot2)<99$.
+The mass sum is at most $1+2\cdot10^{-9}$. Thus the sum of absolute projected
+products with both directions is below 199 by Cauchy--Schwarz.
+With at most $20\cdot16384+100$ operations per summand, the projection and
+dot product errors, including the individual column errors above, cost below
+$2\cdot10^{-7}$. Charge the mass errors to the original sum before projection,
+whose integrand is bounded by 198 in magnitude. The additive $3\cdot10^{-6}$
+per edge in the code covers both errors. With two steps the corresponding
+coefficient bound is $2.00001(2\cdot7+2\cdot1.5+2\cdot2)<43$,
+and $2\cdot10^{-6}$ suffices.
+\end{itemize}
+At each endpoint subtract the opposing credit and use \eqref{incidencebound}.
+Take the larger result plus the chord allowance rounded upwards.
+The output cap is rounded up in units of $10^{-8}$.
+
+\subsection{Both unbounded tails}\label{tails}
+At the left use all negative messages, for which the price per edge is at
+most $\max_i 2\Phi(t-s_i)/i$. In mixed degrees take $t\le-3/4$.
+In degrees at least five, $t-s_i<-5/8$, and in degree four $t-s_4<-25/32$.
+The estimate
+$\Phi(-z)\le1/2-.3989(z-z^3/6)$ at $z=5/8,25/32$ gives less than $.114$.
+For regular degrees use $t\le-7/8$ and zero shift. The same estimate
+gives less than $.4/i$.
+
+For the last row, starting at $t_0$, fix all the partial steps through the
+attainable table $a$ at $t_0$ in \emph{absolute} score coordinates.
+They remain partial steps at any $t\ge t_0$, since adding positive pins can
+only increase the response. This includes the first step from all negative.
+In mixed degrees bound the vertex cost by its value $1-B$ with all vertices
+pinned, since $C\le A$ in \eqref{response}. The opposing credit is unchanged.
+Evaluate this price of $a$ with the same integrals and incidence prices.
+There is no chord error. In regular degrees any conflict must see a negative
+message. A union bound and omission of the opposing credit give a price per
+edge at most $2\E M$, with the marginal taken at a uniform directed edge.
+Integrate in the square and add $2H_i$ to the marginal before doubling.
+This completes the proof of Proposition~\ref{uppercalc} with the interval lists
+of Section~\ref{replay}.

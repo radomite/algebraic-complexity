@@ -1,0 +1,513 @@
+\section{Forests forced by improving moves}\label{forestapp}
+This appendix justifies the second test in Section~\ref{tests}. The extra information
+comes from changes whose size can grow with the graph. A tree as a local limit already
+rules out bounded cycles through a typical vertex. The stronger conclusion here is
+that two specified subgraphs have sublinear \emph{cycle rank}, the number of edges
+minus the number of vertices plus the number of components.
+
+\subsection{A uniform property of the pairing}\label{detour}
+Fix $d,\epsilon,\kappa>0$ with $d$ an integer, and positive integers $a,b$.
+Consider a uniform pairing at $n$ vertices of degrees at most $d$. For a spanning
+subgraph $H'$ let $N_{H'}^a[W]$ be the vertices at distance at most $a$ from $W$
+in the whole of $H'$.
+
+\begin{lemma}\label{detourlem}
+With probability tending to one the following holds simultaneously
+for every spanning subgraph $H'$ leaving at least $\kappa n$ ports unused
+and every vertex set $D$. Suppose $H'-D$ contains a subgraph with at least
+$\epsilon n$ more edges than vertices. Then $H'-D$ contains a connected subgraph
+on a set $W$ of $O_{\epsilon,d}(\log n)$ vertices with strictly more edges than vertices
+such that, for $U=N_{H'}^a[W]$,
+\begin{itemize}
+\item no simple path of length at most $b$ with both endpoints in $U$ uses an edge outside $H'$,
+\item no cycle of length at most $b$ through $U$ uses an edge outside $H'$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+First, whenever excess $\epsilon n/2$ remains, a connected positive-excess
+subgraph of order $O_{\epsilon,d}(\log n)$ exists. We recall the entropy argument
+for the irregular Moore bound~\cite{sparse-babu}, with an extra cycle required here.
+Peel vertices of degree below two. Excess cannot decrease. Start with a uniform
+oriented edge and take a uniform nonbacktracking walk. The current oriented edge
+stays uniform, as is seen by summing over the possible predecessors.
+A positive fraction of the ports lie at vertices of degree at least three, so the
+expected log number of forward choices at every step is bounded below by a
+positive constant depending only on $\epsilon,d$. Over $c\log n$ steps, for
+$c$ large enough, the entropy conditional on the starting edge exceeds $\log(4n)$.
+Some starting edge therefore has over $4n$ walks. In a connected graph with
+at most one cycle, a nonbacktracking walk of prescribed start, endpoint and
+length has at most three possibilities, the two orientations around the cycle
+and the path avoiding it. Thus the union has at least two edges outside a shortest
+path tree from the start. Keep those edges and the tree paths to their endpoints.
+This works also for loops and parallel edges with the port convention.
+
+Fix the set of ports used in $H'$ and fix $D$, at most $2^{(d+1)n}$ choices.
+Condition on those ports being paired among themselves and reveal their entire
+pairing. The remaining pairing is uniform. Given this revelation, select the
+small connected subgraph deterministically. If the lemma fails, record a violating
+path or cycle by a starting vertex in $U$, its length, and port numbers of successive
+departures. This gives $O(\log n)$ choices, with constants allowed to depend on
+all fixed parameters. Reveal just the matches traversed. For the next selection
+exclude, in addition to $D$, all vertices within distance $a+b$ in $H'$ of
+the endpoints of every newly revealed edge outside $H'$. The exclusions
+are reconstructible. Each step removes only boundedly many vertices, costs
+bounded excess, and reveals boundedly many pairs. For some $c_0>0$ the procedure
+can continue for $\lfloor c_0n\rfloor$ steps retaining excess at least
+$\epsilon n/2$ and at least $\kappa n/2$ unrevealed ports. The new choices of $W$
+are still candidates for the original $D$.
+
+At each step at least one match must be fresh. Otherwise the first edge outside
+$H'$ was previously known and reachable from the new $W$ by a walk of length
+at most $a+b$ in $H'$, contrary to the exclusions. For a fixed record guess
+the last fresh departure, at most $b$ choices. Just before revealing its match,
+the mate must lie within distance $b$ of the current $U$ in the already revealed
+graph. The rest of the path or cycle uses only known edges and does not traverse
+this fresh edge again. There are $O(\log n)$ such vertices and the fresh mate is
+uniform over the remaining choices. Summing over the possible records, the
+failure probability is bounded by
+\[
+           2^{(d+1)n}\big(C\log^2(n)/n\big)^{\lfloor c_0 n\rfloor}=o(1).
+\]
+The conditional bound was uniform in the revealed pairing of $H'$, so there
+is no additional sum over its outcomes.
+\end{proof}
+
+\subsection{Changing a small subgraph}\label{attack}
+For fixed $i\ne j$ let $H_{i\mid j}$ be the subdivided graph in the forest test.
+Call an exterior vertex supplying a subdivided edge \emph{critical}. Only the
+two edges to its $A_i$ neighbors are used. A parent edge is directed from the
+vertex with a unique sender to that sender. We call the former vertex a child.
+In the finite approximations retain only edges with consistent endpoint
+types and all the requisite contacts. There are at most $2n$ edges, since each
+parent edge charges a different fixed vertex and each two-edge path a different
+exterior vertex. At least $n$ ports are unused.
+
+\begin{lemma}\label{noexcess}
+Along a sequence as in Section~\ref{typical} satisfying Lemma~\ref{detourlem} for
+all fixed parameters as needed, the cycle rank of $H_{i\mid j}$ is $o(n)$.
+\end{lemma}
+\begin{proof}
+We first give the local facts on the limiting tree. Each child has only finitely
+many descendants almost surely. To see this, cut its edge to its parent. There
+are no nonzero messages entering the child from its other neighbors. With the
+parent given symbol $j$, the unique cheapest choice for the child is $j$,
+since guarding costs an extra unit. An optimal finite change attaining this
+minimum must make the same choice at every child of this vertex, and so on.
+All these vertices originally have label $i$, proving finiteness.
+
+We need two operations at exterior vertices next to $A_i$. In the following
+account the selected fixed neighbors are charged separately.
+\begin{enumerate}
+\item Such an exterior vertex is already a guard or is an $X_i$ labeled $i$.
+In the latter case guard it at net cost zero by adjusting its marked branch.
+Indeed the incoming message there is some $k\ne i$. Its base cost is $-1$,
+since the unchanged branch is optimal under label $i$ and accepting $i$ costs
+one above the base. This adjustment is attained with finite support.
+\item At a critical exterior vertex put label $j$ after its two fixed neighbors
+of type $i$ have become guards or received $j$. This saves one unit.
+At a $C$ the vertex was a guard and all remaining fixed contacts have type $j$.
+At an $X_i$ the marked branch sends $j$ and can attain its base cost with $j$
+at the vertex. This base is zero if the old vertex was guarded and $-1$ if
+it had label $i$. All remaining branches with zero message accommodate $j$
+at zero cost. Indeed, with the old vertex label each unchanged branch was optimal,
+as an improvement there would improve the whole labeling.
+\end{enumerate}
+Neither operation needs to disturb a fixed vertex inside an adjusted branch.
+For the second operation, guarding the exterior vertex instead while making all
+the branch adjustments gives a zero-cost move on the original tree. The first
+operation already has zero cost. A fixed vertex cannot change under either
+zero-cost move by its unique minimizing root choice. Any disconnected part of
+the changes away from the specified endpoint can be dropped, since it is an
+admissible move by itself, and each component of a zero-cost move must have
+cost zero. Thus adjustments away from that endpoint run only through nonfixed
+vertices. Every edge of $H_{i\mid j}$ has a fixed endpoint.
+
+Suppose the cycle rank were at least $\eta n$ along a subsequence with $\eta>0$.
+There are $o(n)$ cyclic components, since fixed-radius neighborhoods converge
+to trees and there are at most $n/k$ components of size exceeding $k$. The union
+of the cyclic components therefore has positive linear excess.
+Fix a cutoff $K$ on the number of vertices in a child's descendant tree,
+including itself, and a radius $B$ for the branch adjustments. Exclude from
+the choice of the small subgraph any starting child whose tree is larger,
+or whose tree, its members' labels and their exterior neighbors fail the
+local checks just described. Require witnesses of the first operation of
+radius at most $B$ at the necessary exterior neighbors of these members,
+and witnesses of the second operation at any selected critical vertex.
+Check consistency of the local types, the labels and boundary contacts,
+including tree neighborhoods for each fixed test. Exclude also a neighborhood
+of the exceptional set in Lemma~\ref{winner} large enough to keep all changes
+away from it.
+
+The excluded density can be made arbitrarily small. First choose $K$ using
+finiteness at a starting child. For that fixed $K$ take $B$ sufficiently large,
+using the finitely many witness tests in the required neighborhoods of each
+starting vertex. This does not require the size cutoff $K$ to hold throughout
+a ball of radius $K$. With both cutoffs fixed, the tests transfer by local
+convergence and the enlarged exceptional set still has density tending to zero.
+Use the finite approximations of Section~\ref{tests}, which converge jointly
+with the labels on every fixed neighborhood. By bounded degree a positive
+linear excess remains after the exclusions.
+
+Apply Lemma~\ref{detourlem} with $a=K+4$, $b=2B+8$. Prune dangling edges
+from the chosen positive-excess subgraph. Every remaining critical vertex now
+has both edges present. Suppress these vertices, retaining the corresponding
+critical edges. The number of selected parent and critical edges exceeds the
+number of remaining fixed vertices, say $|V_0|$. Enlarge $V_0$ to $V_1$ by
+including all descendants of each member that has a parent. Each added vertex
+supplies a new parent edge with both ends present. Recolor every child with
+both ends of its parent edge in $V_1$ to $j$ and guard the other members of
+$V_1$. A recolored child has only its parent and its own children as fixed
+neighbors, all in $V_1$. Perform the second operation on the selected critical
+vertices and the first, as necessary, on the other exterior neighbors of
+recolored children.
+
+For compatibility, the fixed vertices in $V_1$, the selected exterior vertices
+and all their immediate $H_{i\mid j}$ neighbors are in $U$ of Lemma~\ref{detourlem}.
+An adjustment leaving these vertices starts along an edge outside $H_{i\mid j}$.
+For an exterior neighbor reached directly by a noncritical edge, count that
+edge as the start of the adjustment. The remaining paths of changed nonfixed
+vertices use only edges outside $H_{i\mid j}$. If two such adjustments from
+distinct starting vertices met or had adjacent changed vertices, they would give
+a forbidden short path. A return or interaction between branches from the same
+vertex gives a forbidden short cycle. A changed vertex on an excursion cannot
+touch another recolored child via a critical edge, since it would itself then be
+in $U$. Direct critical contacts are consistent by construction. Unchanged
+boundary vertices are covered by the individual witnesses.
+
+The fixed vertices cost at most $|V_1|$ minus the number of internal parent
+edges, since each of those edges saves a distinct child. Each selected critical
+edge saves another unit. The strict excess proves an improvement on
+$O_{\eta,d,K,B}(\log n)$ vertices, away from the exceptional set. This contradicts
+Lemma~\ref{winner}.
+\end{proof}
+
+\subsection{Counting pairings close to a forest}\label{countforests}
+Keep the star words fixed. The $i0$ ports match the $0i$ ports by a uniform
+bijection independent of every other match class. Call the former sockets
+and the latter plugs. A vertex with $k$ sockets and $p$ plugs has type $(k,p)$.
+For the test $i\mid j$ the list is as follows.
+\begin{center}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Source & Type\\
+\midrule
+Fixed vertex with $h\ge2$ mutual contacts & $(5-h,0)$\\
+Fixed vertex with a unique sender & $(4,1)$\\
+Critical exterior vertex & $(0,2)$\\
+Each other exterior plug individually & $(0,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Splitting the last plugs into separate leaves adds only pendant edges.
+Thus Lemma~\ref{noexcess} applies to this pairing. Let $n_{kp}$ be the limiting
+number of vertices of each type divided by the original $n$, and
+$\Lambda=\sum k n_{kp}=\sum p n_{kp}$.
+
+\begin{lemma}\label{forestcount}
+For every $\lambda\ge0$, the upper log probability per original vertex
+that $o(n)$ edge deletions suffice to obtain a forest is at most
+\begin{equation}\label{forestcor}
+  \max_{\substack{x+y=\lambda\\x,y\ge0}}
+       \left\{\sum_{k,p} n_{kp}\log(1+x k+y p)-\Lambda\log(1+\lambda)\right\}.
+\end{equation}
+The statement holds for every sequence of sublinear deletion allowances.
+\end{lemma}
+\begin{proof}
+First consider forests without deletions. If the total density of positive-degree
+vertices is below $\Lambda$, a forest is impossible. Otherwise we may perturb
+the type list by adjoining a small density of isolated one-edge trees and stars
+using types $(3,0),(0,2)$ and suitable leaves. For this perturbation require the
+new ports to be matched internally in these forms, allowing arbitrary matches
+of each specified class to its leaves. The log cost per $n$ tends to zero with
+the perturbation, by the binomial cost of separation and Stirling's formula
+on the new classes. The expression at fixed $\lambda$ is continuous in the
+frequencies. Thus we may assume positive densities of both leaf types,
+$(3,0)$ and $(0,2)$, and strictly more positive-degree vertices than edges.
+
+Minimize \eqref{forestcor} over $\lambda$. Its value tends to infinity by taking
+$x=y=\lambda/2$ at infinity. If its minimum is zero the bound follows from
+probability at most one. Otherwise there is a positive minimizer.
+The split there is unique by strict concavity and has both entries positive.
+Indeed the derivative along $x+y=\lambda$ is
+$\sum(k-p)n_{kp}/(1+xk+yp)$. At $x=0$ it is positive and at $y=0$ it is
+negative, as seen by multiplying by $1+\lambda$ and subtracting
+$\sum(k-p)n_{kp}=0$ using the listed types.
+Both partial derivatives of the objective with $\lambda=x+y$ therefore vanish.
+Write
+\[
+ m_{kp}=\frac{n_{kp}}{1+x k+y p},\quad
+ \widehat\Lambda=\sum k m_{kp}=\sum p m_{kp}=\frac{\Lambda}{1+\lambda}.
+\]
+Putting $M=\sum kp\,m_{kp}$, $K=\sum k(k-1)m_{kp}$,
+$P=\sum p(p-1)m_{kp}$ gives
+$xK+yM=y\widehat\Lambda$ and $xM+yP=x\widehat\Lambda$.
+
+For completeness we enumerate these forests. Set $u=\sqrt{\widehat\Lambda}$,
+$t_{kp}=m_{kp}/u^{k+p}$. Use exponential variables for vertices of each type
+and distinguish their ports. The series for a tree hanging from a socket or
+plug, evaluated at these variables, satisfy
+\[
+ U=\sum p t_{kp}U^k V^{p-1},\qquad V=\sum k t_{kp}U^{k-1}V^p .
+\]
+Omit terms with zero prefactor. The factors $p,k$ choose the port at the
+first vertex. Iteration from zero counts finite trees. The point $(u,u)$
+is a solution and its Jacobian is
+$\left(\begin{smallmatrix}M&P\\K&M\end{smallmatrix}\right)/\widehat\Lambda$,
+with positive eigenvector $(x,y)$ at eigenvalue one.
+The minimal solution equals $(u,u)$. Otherwise the nonzero difference vector
+is nonnegative and bounded by the Jacobian times itself, with strict inequality
+in some coordinate by irreducibility and the quadratic term from $(3,0)$.
+Multiplying by the positive left eigenvector gives a contradiction.
+
+The unrooted tree series has value
+$T=\sum t_{kp}U^k V^p-UV=\sum m_{kp}-\widehat\Lambda$.
+Indeed vertex rooting counts a tree once per vertex and edge rooting once per
+edge, and their difference counts it once. Weight vertices by $n t_{kp}$ and
+edges by $1/n$. The forest series is then $\exp(nT)$ by expansion over the
+unordered collection of tree components. Positivity bounds the number of forests
+with the specified counts by
+\[
+       \exp(nT)\,n^{n\Lambda}\prod_{k,p}
+         \frac{(n n_{kp})!}{(n t_{kp})^{n n_{kp}}}.
+\]
+Here one can use the actual perturbed finite frequencies throughout and omit
+absent types. Divide by $(n\Lambda)!$ and apply Stirling. The resulting log rate is at most
+\[
+ T+\sum n_{kp}\big(\log(n_{kp}/t_{kp})-1\big)-\Lambda\log\Lambda+\Lambda
+  =\sum n_{kp}\log(1+x k+y p)-\Lambda\log(1+\lambda).
+\]
+At the minimizer this implies the assertion at any fixed $\lambda$.
+Pass to the limit at that fixed parameter and then remove the perturbation.
+
+For sublinear deletions choose the two sets of deleted ports in $\exp(o(n))$
+ways. Conditional on their being matched together, the rest is a uniform
+bijection. Split the remaining ports at affected vertices into separate leaves.
+This preserves acyclicity and changes only $o(n)$ types. The same argument
+absorbs vanishingly many erroneous star words by first splitting their ports.
+\end{proof}
+
+For the two tests $1\mid2$ and $2\mid1$ the random bijections are independent
+conditional on the words. Thus \eqref{unordered} plus the two corrections
+\eqref{forestcor}, each maximized over its own split, must be nonnegative
+for any realized limit table. More explicitly, for each fixed negative tolerance
+one excludes all tables whose corrected exponent is below that tolerance by
+the first moment and the polynomial number of tables. The sublinear allowances
+may be handled by first fixing a small positive deletion fraction and then
+sending it to zero. The choice of deleted ports costs a log rate tending to zero,
+and the change in \eqref{forestcor} is uniform at fixed $\lambda$ by continuity.
+This gives the diagonal high-probability statement used in Section~\ref{tests}.
+
+\section{Reducing the count to four variables}\label{priceapp}
+Put $A=\sum_i a_i$, $O=1-A$. Let $r_i$ be the fraction of all ports which are at
+fixed vertices of type $i$ and lead to exterior vertices. Then $R=O-\sum_i r_i$.
+The box variables are $a_1,a_2,a_3,R$. We derive an upper bound on a nonnegative
+rate for each box. The two available tests are
+\begin{itemize}
+\item the convex combination of the marked and erased versions of \eqref{unordered},
+with weight $w\in[0,1]$ on the marked version, or
+\item the marked version with both forest corrections. In this case $w=1$.
+\end{itemize}
+For the latter use a common $\lambda\ge0$ in \eqref{forestcor}, with separate
+splits $x_i+y_i=\lambda$ for $i=1,2$. Always take $\lambda_3=x_3=y_3=0$.
+In the first test all forest parameters are zero.
+
+\subsection{Fixed words}\label{fixed}
+Consider one fixed type, omitting its subscript. Use $a,r$ for its vertex and
+exterior port masses and $e$ for the mass with a unique sender. A port has mutual
+state $ii$ with mass $p=a-r-2e/5$, and each of $i0,0i$ has mass $b=r+e/5$.
+Indeed a vertex with a unique sender uses one plug and all the remaining
+nonmutual fixed ports are sockets. The other fixed vertices have at least two
+mutual contacts. Thus $5p\ge2(a-e)$ and
+\begin{equation}\label{simplemass}
+               0\le e\le 5r/3,\qquad 0\le r\le 3a/5.
+\end{equation}
+To verify the first inequality on $e$, use instead the upper bound
+$5p\le 5(a-e)$ and substitute $p$. The lower bound on $p$ gives
+$5r\le3a$. There are $5r+e$ sockets per original vertex.
+
+Give each matching plug the denominator $1+\lambda$ of \eqref{forestcor}.
+A fixed word with $h\ge2$ mutual contacts then has weight $W_h=1+(5-h)x$,
+and a unique-contact word has weight $Y=1+3x/(1+\lambda)$.
+An exterior plug contributes $(1+y)/(1+\lambda)$, with an additional factor
+$\beta=(1+2y)/(1+y)^2$ at a critical exterior vertex having two such plugs.
+The fixed part of the rate, including the pairing terms for $ii,i0,0i$,
+is at most the maximum over $e$ of
+\begin{equation}\label{elimfixed}
+\begin{aligned}
+ &-e\log(e/(5Y))-(a-e)\log(a-e)
+       +\inf_{z>0}\{(a-e)\log P(z)-5p\log z\}\\
+ &\hspace{35mm}+\tfrac52p\log p+5b\log b,\qquad
+             P(z)=\sum_{h=2}^5 \binom5hW_h z^h .
+\end{aligned}
+\end{equation}
+For fixed $e$ this follows by assigning product weight $z$ to each mutual
+port and maximizing the remaining word entropy. Equality uses probabilities
+proportional to the displayed summands of $P$. The factor 5 at a unique
+contact counts its possible positions.
+
+Here are explicit formulas for this maximum $K(a,r)$. Define
+\[
+\begin{aligned}
+ V&=P'(z)/(5z)=4(1+3x)+6(1+2x)z+4(1+x)z^2+z^3,\\
+ W&=P(z)/z^2-V=6(1+3x)+4(1+2x)z+(1+x)z^2,\\
+ C_0&=V-4Y,\qquad M=C_0V+W(V+Y),\\
+ g&=C_0V/M,\qquad h=W(V-Y)/M,\qquad
+ B=V(g/z^2)^{3/2},\qquad U=\sqrt{ag}\,zW/C_0 .
+\end{aligned}
+\]
+For $0<r<3a/5$ take $z$ with $h=r/a$. Then
+\begin{equation}\label{fixedvalue}
+        K=a\log(a^{3/2}B)+5r\log U,\qquad K_r=5/2+5\log U .
+\end{equation}
+In fact the minimizing $z$ in \eqref{elimfixed} satisfies
+$zP'/P=5p/(a-e)$. The right side increases with $e$, and the left side
+increases with $z$ since its derivative in $\log z$ is a variance.
+At the optimizing $z$, differentiation in $e$ gives $\log(5bY/(eV))$,
+decreasing from positive to negative as $e$ goes from zero to $5r/3$.
+Solving gives $p/a=g$, $b/a=WV/M$ and $e/a=5WY/M$. Substituting these
+relations, with $U=bz/\sqrt p$, proves the value. Differentiating before
+substitution gives $K_r$.
+
+For clarity, $C_0/W$ is increasing and $zW/C_0$ is nondecreasing by
+comparing the ratios of corresponding coefficients in ascending order
+(the derivative of a quotient pairs each two indices).
+Thus $g$ increases, $U$ increases from zero to $(1+x)\sqrt a$ and $e/a$ decreases.
+Also $3-5h=(1-e/a)(zP'/P-2)$ increases from zero to three.
+This proves existence and uniqueness of the odds and concavity in $r$.
+Endpoint values follow by continuity, or by fixing the forced contact counts
+in \eqref{elimfixed}.
+
+For any price $t>0$ define
+\[
+    J(a;t)=\max_{0\le r\le3a/5}\big\{K(a,r)-(5/2+5\log t)r\big\},
+                 \qquad J(0;t)=0.
+\]
+This is convex in $a$, since for each fixed ratio $r/a$ the expression
+is a positive multiple of $a\log a$ plus a linear function.
+For $t\ge(1+x)\sqrt a$, $J=\tfrac32 a\log a$. Otherwise the optimum is
+at $U=t$. The tangent at \emph{any} trial odds gives
+\begin{equation}\label{tangent}
+ J(a;t)\le a\left(\tfrac32\log a+\log B-\tfrac52h+
+                        \tfrac32\max\{0,\log(U^2/t^2)\}\right),
+\end{equation}
+since the last term before maximizing over $h'\in[0,3/5]$ is
+$(5/2)h'\log(U^2/t^2)$. In the unweighted case one may use $l=1/(1+z)$,
+including $l=0$ by continuity, and
+\begin{equation}\label{plainfixed}
+ S=1+l+l^2+l^3,\quad h=\frac{l+l^2+l^3}{S+l^4},\quad
+ U^2/a=\frac{(1-l)S}{S+l^4},\quad B=\frac{S(U^2/a)^{3/2}}{(1-l)^3}.
+\end{equation}
+
+\subsection{Exterior words}\label{exterior}
+Give an exterior port seeing $A_i$ price $t_i>0$ and every remaining exterior
+port price $c>0$. These remaining ports form the pool of mass $R$.
+Let $v^2$ be the unmarked fraction of this pool, and $u_{ij}=u_{ji}$ the
+fraction in each oriented marked state $ij$, so $\sum_{i<j}u_{ij}=(1-v^2)/2$.
+If $R=0$ use $v=1$. Put
+\[
+ z_i=t_i\frac{1+y_i}{1+\lambda_i},\quad u=cv^w,\qquad
+ b_{ij}=\begin{cases}\beta_i&\{i,j\}=\{1,2\},\\1&\text{otherwise}.\end{cases}
+\]
+With a further price $\eta>0$ per half guard, an upper bound on the sum of
+exterior word weights is $G=Z_*+\eta X_*+\eta^2 C_*$, where
+\begin{align*}
+ C_*={}&\sum_{i<j} z_i^2 z_j^2\left[30u b_{ij}b_{ji}
+                     +10(z_i b_{ji}+z_j b_{ij})\right]\\
+    &+z_1 z_2 z_3\left[60u^2+60u\sum_i z_i+20\sum_i z_i^2+30\sum_{i<j}z_i z_j\right],\\
+ F_{i\mid j}={}&c z_i^2\left[5 z_i^2+10\cdot 2^w z_i u+10\cdot3^w b_{ij}u^2\right],\\
+ X_*={}&\left(\sum_i F_i\right)^{1-w}
+         \left[2(1-v^2)\sum_{i<j}F_{i\mid j} F_{j\mid i}\right]^{w/2},\\
+ Z_*={}&c^5\left[v^3(10-9v^2)\right]^w .
+\end{align*}
+Here $F_i$ uses $b_{ij}=1$. Use $z^0=1$, including for $z=0$.
+
+To check the formulas, start with the erased words, in which the fixed
+contacts still distinguish $C,X_i,Z$. These words may have several markings.
+Give unmarked pool ports the factor $v$ and oriented marks factors $d_{ij}$
+with $d_{ij}d_{ji}=u_{ij}$. By reversal the sum of the log factors per vertex is
+\[
+       \tfrac52R\left(v^2\log v^2+2\sum_{i<j}u_{ij}\log u_{ij}\right).
+\]
+This exactly accounts for the change in pairing rate on restoring the marks.
+The conditional entropy of the marking, given an erased word, and these extra
+log factors both have coefficient $w$. Thus one can first sum the marking
+weights and then raise the sum to $w$, using the entropy inequality
+$\HH(p)+\sum p_i\log t_i\le\log\sum t_i$ for probability vectors.
+Forest factors depending on the marking occur only with $w=1$.
+
+The $C$ expression counts two- and three-kind fixed contacts by multinomial
+coefficients. The all-pool word permits no mark or two ordered opposite marks,
+giving $v^5+20v^3\sum_{i<j}u_{ij}$ before the power.
+For $X_i$ mark one of one to three pool positions, giving the factors
+$1,2^w,3^w$. With no forest corrections, H\"older bounds
+$\sum_i F_i(\sum_{j\ne i}d_{ij})^w$ by
+$(\sum_i F_i)^{1-w}(\sum_{i\ne j}F_i d_{ij})^w$.
+In the forest case the last sum uses $F_{i\mid j}$. Choose
+$d_{ij}=\sqrt{u_{ij}F_{j\mid i}/F_{i\mid j}}$ and apply Cauchy--Schwarz to
+$\sum_{i<j}2\sqrt{u_{ij}F_{i\mid j}F_{j\mid i}}$. This proves the claimed $X_*$
+in both cases. Unused states can be omitted or obtained by continuity.
+
+Apply the entropy inequality once more to the exterior words of total mass $O$.
+Subtract the log prices $5\sum_i r_i\log t_i+5R\log c+2s\log\eta$, keeping the
+erased pool pairing term $(5/2)R\log R$. By \eqref{fixedvalue} and the definition
+of $J$, the rate at that split is at most
+\begin{equation}\label{firstbound}
+ \sum_i J(a_i;t_i)+\tfrac52(O-R)+\tfrac52R\log(R/c^2)
+      +O\log(G/O)-2s\log\eta .
+\end{equation}
+The extra $(5/2)(O-R)$ is $(5/2)\sum_i r_i$.
+The forest test requires the maximum over splits.
+
+\subsection{The four-dimensional cover}\label{firstcover}
+The first stage starts with $[0,1]\times[0,1/2]^2\times[0,1]$ in the order
+$a_1,a_2,a_3,R$. Reject infeasible boxes using the order and
+\[
+ \begin{gathered}
+ L\le A\le 1-L,\qquad 5(A+R)+3L\le5,\qquad 8A+5R\ge5,\\
+ 5(A+R)+8H\ge5,\qquad 5(A+R)+4L\le5+3a_3 .
+ \end{gathered}
+\]
+Indeed $3s\le5\sum_i r_i\le3A$ by counting fixed contacts and \eqref{simplemass}.
+Each $C$ has at most five such contacts and every $X$ at most four, whence
+$5\sum_i r_i\le8s$. Only $C$ words seeing all three kinds can have fewer
+than four fixed contacts among $C$ words, so $5\sum_i r_i\ge4s-5r_3\ge4s-3a_3$.
+Fixed vertices are never guards.
+
+Take a trial $v_0\in(0,1)$. In $X_*$ take the upper tangent of the concave function
+$S^{1-w}P^{w/2}$ in its two nonnegative arguments at their values at $v_0$.
+In $Z_*$ take the tangent in the argument of the $w$th power.
+In the remaining terms, extract integer powers of $v$ and bound fractional powers
+by their tangents at $v_0$. These substitutions multiply nonnegative factors,
+possibly including $1-v^2$. The negative term of degree five from $Z_*$ needs no
+such substitution. The resulting polynomial has degree at most six.
+On either interval with endpoints $0,v_0,1$ use the largest Bernstein coefficient
+after affine rescaling to $[0,1]$. This is an upper bound because the basis
+$\binom6j x^j(1-x)^{6-j}$ is nonnegative and sums to one.
+For coefficients $p_l$ in the power basis on $[0,1]$ the Bernstein coefficient
+of index $j$ is $\sum_{l\le j}p_l\binom jl/\binom6l$.
+
+At the resulting upper value of $G$, the terms $5O/2+O\log(G/O)$ are bounded
+by $o+q O$ for any $o>0$, with $q=3/2+\log(G/o)$.
+Thus maximize $J(a_i;t_i)-q a_i$ and $(5/2)(R\log(R/c^2)-R)$ separately
+at the endpoints of each interval, by convexity. Take the endpoint of $[L,H]$
+given by the sign of $\log\eta$, optionally using $s\le O$. Trial odds,
+weights and tangents need no guarantee of optimality.
+
+In the forest test take a grid for each split while keeping $\lambda$ fixed.
+For the actual frequencies, the negative second derivative of the correction
+in $x_i$ on $[l,l+h]$ is bounded above by
+\[
+        \frac{16 a_i}{(1+4l)^2}+10r_i
+               \le \frac{16 a_i}{(1+4l)^2}+8a_i.
+\]
+Indeed the fixed term has $|k-p|/(1+x_i k+y_i p)\le4/(1+4l)$,
+and exterior vertices have at most two plugs with $5r_i$ plugs in total.
+Linear interpolation on the interval can therefore underestimate the correction
+by at most $a_i h^2(2/(1+4l)^2+1)$. Add the two such errors to the largest
+of the four corner bounds. This argument precedes optimization over frequencies,
+so \emph{different} prices may be used at every corner. The implemented subdivisions
+use $\lambda$ in multiples of $1/256$ and split coordinates in multiples of
+$\lambda/1024$. Each box is either excluded by the preceding estimates, transferred
+only if contained in \eqref{narrow} with the ordering understood, or bisected into
+two closed subboxes. The resulting cover proves the first assertion of
+Proposition~\ref{exclusion}.
