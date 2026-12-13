@@ -51,9 +51,11 @@ For hardness it suffices that the regular components have unbounded treewidth, e
 
 ### Parameterized sparse patterns
 
-When counting fixed $k$-vertex pattern on $n$-vertex hosts, explicit bounded-degree expanders have circuit-size exponent at least $(1/\sqrt{2}-\varepsilon)\sqrt{k}$ over every field. For a matching of $m$ edges the lower exponent is $(1/3-o(1))\sqrt{m}$ in characteristic zero and every odd characteristic. The grid contraction from the counting-ETH refutation gives an upper exponent of $O(k/\sqrt{\log k})$ for every pattern with $O(k)$ edges.
+For counting copies of fixed $k$-vertex patterns on $n$-vertex hosts, there are explicit bounded-degree expander families with circuit-size exponent at least $(1/\sqrt{2}-\varepsilon)\sqrt{k}$ over every field. For a matching of $m$ edges the lower exponent is $(1/3-o(1))\sqrt{m}$ in characteristic zero and every odd characteristic. The grid contraction from the counting-ETH refutation gives an upper exponent of $O(k/\sqrt{\log k})$ for every pattern with $O(k)$ edges.
 
-The lower and upper bounds above exhibit quite a gap. Under Weak #ETH, for every sufficiently large even $k$ there is a simple 3-regular expander on $k$ vertices whose circuit-size exponent in characteristic zero is $\Omega_\varepsilon(k/(\log k)^{1+\varepsilon})$ for every fixed $\varepsilon>0$. The same lower bound holds for ordinary $m$-edge matchings with $m$ in place of $k$. [Paper](patterns/sparse-patterns.pdf)
+Under Weak #ETH, for every sufficiently large even $k$ there is a simple 3-regular expander on $k$ vertices whose circuit-size exponent in characteristic zero lies between $\Omega(k/\log k)$ and $O(k/\sqrt{\log k})$. The same assumption gives a lower exponent of $\Omega(m/\log m)$ for ordinary $m$-edge matchings.
+
+The proof uses an unconditional metric inequality. For every power of two $N\ge 2$ there is a graph on $N$ vertices of maximum degree at most four such that the mean distance over all pairs is at most $O(\sqrt{\log N})$ times the mean edge length for every placement in every Hadamard space. [Paper](patterns/sparse-patterns.pdf)
 
 ### Reading graph decompositions from arithmetic circuits
 

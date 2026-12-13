@@ -60,31 +60,38 @@ equivalent to the input-length Satisfiability Hypothesis of Stearns and
 Hunt~\cite{SH90,mit-weak-eth}.
 
 \begin{theorem}[Cubic expanders under Weak $\#$ETH]\label{weak-cubic}
-Assume deterministic Weak $\#$ETH. There is a family of simple $3$-regular
-expanders $H_k$, one on every sufficiently large even number $k$ of vertices,
-with the following property. For every fixed $\varepsilon>0$ and all
-sufficiently large even $k$, over every characteristic-zero field $F$,
+Assume deterministic Weak $\#$ETH. There are absolute constants $c,C>0$
+and a family of simple $3$-regular expanders $H_k$, one on every
+sufficiently large even number $k$ of vertices, such that over every
+characteristic-zero field $F$,
 \[
-   c_\varepsilon\frac{k}{(\log(2k))^{1+\varepsilon}}
+   c\frac{k}{\log(2k)}
    \ \le\ a_F(H_k)\ \le\ \bar a_F(H_k)\
    \le\ C\frac{k}{\sqrt{\log(2k)}} .
 \]
-The family is common to all $\varepsilon$ and has an absolute edge
-expansion constant.
 \end{theorem}
-Thus for any fixed $\delta>0$ even a size bound
-$A(k)n^{O(k/(\log k)^{1+\delta})}$ along an unbounded sequence of these
-orders would contradict Weak $\#$ETH. Take $\varepsilon=\delta/2$ and let
-$n$ grow at fixed $k$ to absorb the host-independent factor $A(k)$.
+Thus a size bound $A(k)n^{o(k/\log k)}$ along any unbounded sequence
+of these orders would contradict Weak $\#$ETH. Letting $n$ grow at
+fixed $k$ absorbs the factor $A(k)$.
 Corollary~\ref{weak-matchings} gives the same lower exponent for ordinary
 $m$-edge matchings, with $m$ in place of $k$. Section~\ref{growing-matchings}
 also shows when the exponent $k/(\log k)^{17/2}$ already applies as the
 pattern and host grow together.
 
 Section~\ref{expanders} proves the unconditional expander bound by placing
-an exterior tensor on each neighborhood. Section~\ref{weak-expander-proof}
-obtains the conditional bound by transposing the indices of a hard tensor
-power on a graph of bounded degree. For matchings, Curticapean and Marx
+an exterior tensor on each neighborhood. For the conditional bound,
+we need to transpose a square array of words on a bounded-degree graph.
+Using OpenAI's tape algorithm~\cite{tape-multiplication} in this
+reduction gives an exponent of $\Omega_\varepsilon(k/(\log k)^{1+\varepsilon})$
+for every fixed $\varepsilon>0$, with an explicit range of host sizes. To reach
+$k/\log k$ in the fixed-pattern limit we use a geometric inequality.
+Section~\ref{sparse-metric} constructs graphs of maximum degree four
+on $N$ vertices for which the mean distance over all pairs is at most
+$O(\sqrt{\log N})$ times the mean edge length in every Hadamard space.
+Section~\ref{weak-expander-proof} turns this unconditional estimate
+into a transpose by local linear maps.
+
+For matchings, Curticapean and Marx
 reduced counting color-prescribed copies of cubic bipartite graphs to
 counting bipartite matchings~\cite[Section~4]{cm}. In Section~\ref{matchsec}
 we use the edge-subgraph approach of Roth, Schmitt and Wellnitz~\cite{roth-schmitt-wellnitz-edgesub} and the vertex-fracture formula of Peyerimhoff et al.~\cite{fractures}, which builds on the homomorphism-basis
@@ -97,12 +104,13 @@ coefficient is a power of two up to sign, so the bound includes characteristic t
 In characteristic two the signs in Iwata's Pfaffian completion for outerplanar matching polynomials~\cite[Lemmas~2.1--2.2 and Theorem~3.1]{iwata-matching-pfaffian} disappear on arbitrary hosts. In this case the polynomial-size construction uses a Pfaffian on an even host with upper entries $1+zX_{ij}$. Each matching has an odd number of perfect completions, so the coefficient of $z^m$ is the ordinary matching sum. For odd host order one adds a vertex whose incident edges have weight zero. Section~\ref{upper} applies the grid contraction of the counting-ETH refutation~\cite{grid-sat} to unlabelled copies, using orders on the pattern vertices to account for automorphisms over every field.
 
 \paragraph{Open questions.}
-Can one prove an unconditional lower exponent growing faster than $\sqrt{k}$
-for an ordinary sparse family over a specified field, or faster than
-$\sqrt m$ for $m$-edge matchings in a specified odd characteristic?
-How large can the matching coefficient be if the growth is of square-root
-order? Under Weak $\#$ETH, does some cubic family reach the endpoint
-$\Omega(k/\log k)$?
+Under Weak $\#$ETH, can a bounded-degree family in characteristic zero
+attain the upper exponent of order $k/\sqrt{\log k}$?
+Can one prove an unconditional lower exponent growing faster than
+$\sqrt{k}$ for an ordinary sparse family over a specified field, or
+faster than $\sqrt m$ for $m$-edge matchings in a specified odd
+characteristic? If the matching exponent has square-root order,
+what is its leading constant?
 
 \section{A three-part circuit inequality}\label{geometry}
 For a fixed graph $G$ with $h\ge3$ vertices, let $Z_{G,q}$ sum over assignments of $q$ labels to its edges the product of one independent table entry per vertex. A table is indexed by the tuple of incident edge labels. Orient the edges, assign vectors $u_e$ of norm at most one, and let $b_v$ be the sum of its outgoing vectors minus the sum of its incoming vectors. Write $b_S=\sum_{v\in S}b_v$. For $b_1+b_2+b_3=0$ define
@@ -222,12 +230,281 @@ Use a singleton class for each base vertex and a data class of size $n$ for each
 For any $k$-vertex pattern $H$ with $m$ edges, the component of degree $\binom{k}{2}$ in its induced-copy polynomial is the ordinary $k$-clique polynomial times $(-1)^{\binom{k}{2}-m} k!/|\operatorname{Aut}H|$. Each $k$-set supports $k!/|\operatorname{Aut}H|$ copies, all with the same sign in this degree. The integer multiplier is nonzero in characteristic zero and can vanish in positive characteristic.
 \end{remark}
 
-\section{Cubic expanders under Weak ETH}\label{weak-expander-proof}
-The two logarithmic losses in Theorem~\ref{weak-cubic} have different
-sources. One occurs in a circuit lower bound for a polynomial of degree
-$d$. The other is the cost of bringing its coefficients together on a
-bounded-degree graph. We give the reduction for the colorful sum first,
-since the same sum will serve as the source for matchings.
+\section{Sparse comparisons for Hadamard spaces}\label{sparse-metric}
+
+How well can the edges of a bounded-degree graph sample the distances
+between all pairs of its vertices? We will need one graph that works
+for every placement in every Hadamard space. For the circuit application
+we pay for distances themselves. A bound for squared distances alone
+could charge too much for a few long edges.
+
+A Hadamard space is a complete geodesic $\operatorname{CAT}(0)$ space.
+Equivalently, in a complete geodesic space we require each midpoint $m$
+of $x,y$ to satisfy
+\[
+  \rho(z,m)^2\le
+  \tfrac12\rho(z,x)^2+\tfrac12\rho(z,y)^2-\tfrac14\rho(x,y)^2 .
+\]
+We use convexity of distance along geodesics and nonexpansiveness of
+nearest-point projection onto closed balls~\cite[Chapter~II.2]{bridson-haefliger}.
+For a placement $f$ of the vertices of a graph $G$ put
+\[
+ A_p(f)=\mathbb E_{x,y}\rho(f(x),f(y))^p,\qquad
+ E_p(f;G)=\frac{1}{|V(G)|}\sum_{xy\in E(G)}\rho(f(x),f(y))^p,
+\]
+where $x,y$ in the first expression are independent uniform vertices.
+We normalize the edge sum by the number of vertices to keep the same
+normalization when adding edges.
+
+\begin{theorem}[Sparse metric comparison]\label{metric}
+For every $n\ge1$ there is a connected simple graph $G_n$ on $2^n$
+vertices of maximum degree at most four such that
+\[
+             A_p(f)^{1/p}\le C\sqrt n\,E_p(f;G_n)^{1/p}
+             \qquad(p=1,2)
+\]
+for every placement in every Hadamard space. The constant $C$ is absolute.
+\end{theorem}
+
+For $N=2^n$ the factors for the first and second moments are thus
+$O(\sqrt{\log N})$ and $O(\log N)$, also if we average over edges.
+For background on nonlinear spectral gaps and graph products see
+Reingold, Vadhan and Wigderson~\cite{rvw-zigzag} and
+Mendel and Naor~\cite{mn-nonlinear,mn-spectral,mendel}.
+OpenAI's logarithmic obstruction~\cite[Theorem~4.2]{circuits} gives
+a lower bound of order $\log N$ for the squared comparison on
+bounded-degree regular graphs for any class of Hadamard spaces
+admitting no common expander family.
+
+We first allow many neighbors. One step adds a random vector from
+a randomly selected subspace. Roughly $\sqrt n$ such subspaces
+suffice to span the whole address space. We then implement the comparison
+inside each coset by a smaller graph. A constant loss at every
+application would accumulate, so the leading constant in the next lemma
+matters. In this section $\log=\log_2$.
+
+\subsection{Translation by a subspace}
+For large $n$ put
+\[
+\begin{gathered}
+ b=\lfloor\sqrt n\rfloor,\quad t=\lfloor(\log b)/8\rfloor,\quad
+ s=2^t,\quad K=2^s,\\
+ D=n-s-t,\quad d=b-t,\quad a=\lceil D/d\rceil,\quad
+ \epsilon=b^{-1/16}.
+\end{gathered}
+\]
+Thus $a\sim b$ and $K$ grows faster than any power of $b$.
+In $V=\mathbb F_2^D$ take $K$ subspaces $U_i$ of dimension $d$
+such that any $a$ span. Indeed, over $\mathbb F_{2^d}$ take the lines
+generated by $(1,z,\ldots,z^{a-1})$ for $K$ distinct $z$. Any $a$ span
+by the Vandermonde determinant. Quotient by a binary subspace of
+dimension $ad-D$ in the last coordinate. The first coordinate ensures
+that each line retains its binary dimension.
+
+For a map $f$ on $V$ put
+\[
+ M_p(f)=\mathbb E_{i\in[K]}\mathbb E_{u\in U_i}\mathbb E_{x\in V}
+                    \rho(f(x),f(x+u))^p .
+\]
+Each choice is uniform. We also use $A_p$ on the set $V$.
+
+\begin{lemma}\label{translations}
+For every such placement in a Hadamard space,
+\[
+      A_2(f)\le aM_2(f),\qquad
+      A_1(f)\le (1+O(\epsilon))\sqrt a\,M_1(f).
+\]
+\end{lemma}
+\begin{proof}
+For any map $g$ on $V$ put $B_g(v)=\mathbb E_x\rho(g(x),g(x+v))^2$.
+The sum of the squared diagonals of a quadrilateral is at most the
+sum of the four squared sides. To see this, apply the midpoint inequality
+to one diagonal with each of the two remaining vertices, then bound the
+other squared diagonal by twice the sum of their squared distances to
+the midpoint. Apply this to the images of $x,x+u,x+u+v,x+v$ and average
+over $x$. Both diagonals contribute $B_g(u+v)$ since $-u=u$. Hence
+\begin{equation}\label{diagonals}
+                       B_g(u+v)\le B_g(u)+B_g(v).
+\end{equation}
+Independent uniform vectors in any $a$ distinct subspaces sum to a
+uniform vector of $V$ by surjectivity of addition. Averaging
+\eqref{diagonals} over a uniform set of $a$ indices proves the
+second-moment bound.
+
+\paragraph{Smoothing the starting point.}
+Write $A=A_1(f)$, $M=M_1(f)$ and $m_v=\mathbb E_x\rho(f(x),f(x+v))$.
+The same uniform sum and the triangle inequality give $A\le aM$.
+We may suppose $M>0$. Let $P$ average scalar functions over the
+steps in $M_p$. The eigenvalue on a character is the fraction of
+subspaces on which the character is trivial. On nonconstant characters
+it is at most $\lambda=(a-1)/K$ by spanning. The corresponding bound
+for any subfamily of size at least $K/2$ is $2\lambda$.
+
+Choose $o$ among the images with $\mathbb E_x r_x\le A$ for
+$r_x=\rho(o,f(x))$. Project onto the closed ball of radius $2A$
+about $o$, obtaining $f_0$. At least half the radii are at most $2A$.
+Counting pairs in both orders gives
+\[
+ \mathbb E_x\rho(f(x),f_0(x))=\mathbb E_x(r_x-2A)_+
+ \le\mathbb E_{x,y}|r_x-r_y|\le M/(1-\lambda)\le2M.
+\]
+Indeed, for each indicator $\mathbf1_{\{r_x>z\}}$ the independent-pair
+mean squared difference is at most $1/(1-\lambda)$ times the mean
+squared difference on a $P$-step. Integrate over $z$ and use
+$|r_x-r_y|\le\rho(f(x),f(y))$.
+
+At each $x$ take the list of $K2^d$ images $f_0(x+u)$ indexed by
+$(i,u)$ with $u\in U_i$. Combine them by midpoints along the same
+balanced binary tree at every $x$, obtaining $g(x)$. By convexity
+$\mathbb E_x\rho(f_0(x),g(x))\le M$. For any $v$, applying convexity to
+two such trees bounds $\rho(g(x),g(x+v))$ pointwise by $(P h_v)(x)$,
+where $h_v(x)=\rho(f_0(x),f_0(x+v))$. Projection is nonexpansive,
+so $h_v$ has mean at most $m_v$ and lies in $[0,4A]$. Applying the
+eigenvalue estimate to its mean-zero part gives
+\begin{equation}\label{smooth-start}
+ B_g(v)^{1/2}\le\|P h_v\|_2\le m_v+4\lambda A,\qquad
+ A\le A_1(g)+6M .
+\end{equation}
+All norms on $V$ use uniform probability.
+
+\paragraph{Choosing short translations.}
+At least a fraction $\epsilon/(1+\epsilon)$ of the pairs $(i,u)$
+satisfy $m_u\le(1+\epsilon)M$. At least $\epsilon K/4$ subspaces
+each have a subset of relative density at least $\epsilon/4$ with
+this property, since otherwise the total fraction would be below
+$\epsilon/2$. Choose $a$ such distinct subspaces and sum one independent
+uniform vector from each of the chosen subsets. The resulting density
+relative to uniform on $V$ is at most $(4/\epsilon)^a$ pointwise.
+Indeed, before conditioning the sum was uniform.
+
+To bring the density close to one, use the subfamily with
+$\mathbb E_{u\in U_i}m_u\le2M$, of size at least $K/2$. For every
+$v$ in such a subspace we have $m_v\le4M$ by averaging
+$m_v\le m_u+m_{v+u}$ there. Add
+\[
+          \ell=\left\lceil 2a\log(4/\epsilon)/s\right\rceil
+                    =O(\epsilon a)
+\]
+independent steps, each uniform in a uniformly chosen member of the subfamily. The initial density
+has squared $L^2$ norm at most $(4/\epsilon)^a$ because its mean is one.
+Thus for the final sum $Z$ the $L^2$ distance of its density from one is
+at most
+\[
+ (2\lambda)^\ell(4/\epsilon)^{a/2}
+ \le 2^{-s\ell/2}(4/\epsilon)^{a/2}\le\epsilon ,
+\]
+using $2\lambda\le2^{-s/2}$ for large $b$.
+
+For each fixed $v$, the mean distance from $g(x)$ to $g(x+v)$ is at
+most $2A_1(g)$ by way of an independent uniform point. The $L^1$
+error of the density is at most $\epsilon$. Use \eqref{diagonals}
+on the summands of $Z$, then \eqref{smooth-start} and $A\le aM$, to get
+\[
+\begin{aligned}
+ (1-2\epsilon)A_1(g)
+  &\le \mathbb E_{x,Z}\rho(g(x),g(x+Z))
+  \le \big(\mathbb E_Z B_g(Z)\big)^{1/2}\\
+  &\le M\sqrt{a(1+\epsilon+4a\lambda)^2+\ell(4+4a\lambda)^2}
+  \le (1+O(\epsilon))\sqrt a\,M .
+\end{aligned}
+\]
+The term $6M$ in \eqref{smooth-start} is absorbed since
+$a^{-1/2}=O(\epsilon)$. This proves the lemma.
+\end{proof}
+
+\subsection{Keeping the degree bounded}
+\begin{proof}[Proof of Theorem~\ref{metric}]
+Keep a spanning path in its linear order at each size. A vertex is
+marked if we have attached edges outside the path to it. Below a
+sufficiently large absolute threshold start with a path and no marks.
+
+For a recursive step write the $2^n$ vertices as
+$(x,i,c)\in V\times[K]\times[s]$. For each $i$ and each coset of $U_i$,
+put a copy of $G_b$ on the vertices over the coset with that $i$.
+There are $2^d s=2^b$ such vertices. In the path order of the copy give
+each $x$ a consecutive group of $s$ vertices. Concatenate all the
+paths, adding the edges joining consecutive paths. No marks are needed
+for these edges.
+
+Identify $[K]$ with the binary strings of length $s$. At each $x$,
+join the groups by the directed binary shift graph, whose steps delete
+the first bit and append a bit. Use two fresh vertices in each group,
+one for its two outgoing ends and one for its two incoming ends.
+Mark them and draw the arcs as undirected edges. Choose these vertices
+away from the two ends of the group and nonconsecutive on its path.
+Thus even a shift from a group to itself creates a new simple edge.
+The two successors are distinct, and the incoming and outgoing vertices
+are distinct, so there are no parallel edges. A marked vertex is
+never chosen again. This bounds the degree by four.
+
+To verify availability, set $s_j=2^{\lfloor(\log j)/8\rfloor}$.
+For $s_j\ge32$ partition the path of $G_j$ from its start into
+intervals of length $s_j$. Maintain a marked fraction at most
+$1/4-4/s_j$ in each interval.
+Choose the threshold so that in a recursive step $s=s_b\ge32$.
+Each group is one interval in a copy of $G_b$, hence contains
+enough unmarked interior vertices for our two choices. Each new
+interval of length $s_n$ is a union of whole groups, since $s_b$
+divides both $2^b$ and $s_n$. After adding two marks per group its
+marked fraction is at most
+\[
+        \tfrac14-4/s_b+2/s_b\le\tfrac14-4/s_n,
+\]
+as $s_n\ge s_b^2$ by $n\ge b^2$. This proves the invariant.
+
+\paragraph{Comparing the energies.}
+Fix $p=1$ or $2$ and a placement $f$ of $G_n$. Write
+$e=E_p(f;G_n)^{1/p}$. We first choose an image $g(x)$ for each $x$
+such that
+\begin{equation}\label{group-spread}
+ \Delta=\big(\mathbb E_{x,i,c}\rho(f(x,i,c),g(x))^p\big)^{1/p}
+                       \le Cs^2 e .
+\end{equation}
+From a uniform vertex go along the group path to the outgoing vertex,
+then take $s$ shift steps with fresh independent bits, moving from the
+incoming to the outgoing vertex after each step. The group index stays
+uniform and its last value is independent of the starting index.
+At a uniform group the whole path length has $L^p$ norm at most $s e$.
+Indeed its $p$th power is at most $s^{p-1}$ times the sum of the
+$p$th powers on the path, and there are $2^n/s$ disjoint groups.
+A uniform shift edge has $L^p$ length at most $(s/2)^{1/p}e$.
+Minkowski's inequality bounds the total $L^p$ length by $Cs^2 e$.
+For each $x$ choose a final outgoing vertex whose mean $p$th power
+of the distance from the start is no larger than the average over the
+independent final index. This gives~\eqref{group-spread}.
+
+Let $B_j$ be the least constant at least one that works in the
+theorem at index $j$ for both powers. Sample $x,i,u$ as in $M_p$ and then independent
+uniform $c,c'$. The vertices $(x,i,c),(x+u,i,c')$ are independent
+uniform vertices conditional on their common copy of $G_b$, which
+is itself uniform among the copies. Apply the comparison on each
+copy and average. All its edges are retained, and the copies partition
+the vertices. With our normalization their mean energy is at most
+$e^p$, with coefficient one. Minkowski's inequality gives
+\[
+ M_p(g)^{1/p}\le B_b\sqrt b\, e+2\Delta,\qquad
+ A_p(f)^{1/p}\le A_p(g)^{1/p}+2\Delta .
+\]
+Apply Lemma~\ref{translations} to $g$. Since
+$\sqrt{ab/n}\le1+O((\log b)/b)$ and $s^2/\sqrt b=O(b^{-1/4})$,
+we may take
+\[
+                 B_n\le (1+Cb^{-1/16}) B_b+Cb^{-1/4}.
+\]
+Along $b=\lfloor\sqrt n\rfloor$ both errors are summable uniformly
+in the starting size, since the indices at least square when read
+backwards. The finitely many starting paths have finite comparison
+constants by the triangle inequality. This proves the theorem.
+\end{proof}
+
+\section{Cubic expanders under Weak \#ETH}\label{weak-expander-proof}
+The logarithm in Theorem~\ref{weak-cubic} comes from two factors of
+$\sqrt{\log d}$. One occurs in the lower bound for a polynomial of
+degree $d$, the other in the cost of transposing its indices.
+Zhou~\cite[Theorem~6.12 and Corollary~6.34]{zhou-spectral-geometry}
+uses the same hard tensors to obtain conditional bounds for complete
+graph tensors. Here we realize the polynomial as a colorful sum on a
+sparse graph. This sum will also serve as the source for matchings.
 
 \subsection{The hard polynomial}
 A tensor with $d$ indices in an alphabet $A$ is an array $T:A^d\to F$.
@@ -243,23 +520,26 @@ Its degree stays $d$ as $h$ grows. Each row supplies a single variable
 indexed by its entire word.
 
 \begin{lemma}[Hard grouped powers under Weak $\#$ETH]\label{weak-tensor}
-Assume deterministic Weak $\#$ETH. For all sufficiently large $d=2^L$
-there is a zero-one tensor $T_d$ with $\log |A|=\Theta(w)$,
-$w=\lceil a d L^{3/2}\rceil$, such that over every characteristic-zero field
-$F$ and for every $h\ge1$,
+Assume deterministic Weak $\#$ETH. There are absolute $a,c>0$ such
+that for all sufficiently large $d=2^L$ there is a zero-one tensor
+$T_d$ with $\log |A|=\Theta(w)$, $w=\lceil a d L^{3/2}\rceil$,
+satisfying, over every characteristic-zero field $F$ and for every $h\ge1$,
 \begin{equation}
  \log(1+\sizeF(f_{T_d,h}))\ \ge\ c h d w/\sqrt L . \label{hard-power-size}
 \end{equation}
-Here $a,c>0$ are absolute constants.
 \end{lemma}
 \begin{proof}
-OpenAI's Theorems~3.1 and~13.1~\cite{circuits} give the following alternative in
-characteristic zero. Either the stated tensors satisfy~\eqref{hard-power-size},
-or a uniform deterministic algorithm exactly contracts bounded-degree
-closed networks of zero-one bit tables in $2^{O(S^{1-\eta})}$ bit operations for
-some $\eta>0$, where $S$ counts vertices and edges. Contraction sums the
-product of the tables over the bit on each edge. The tensor theorem in fact
-bounds the border size of the degree-$d$ component.
+OpenAI's Theorem~3.1~\cite{circuits} gives the stated tensors over
+all fields whose characteristic does not admit ports. It even bounds
+the border size of the degree-$d$ component. Here ports mean that some
+bounded-degree regular graphs of unbounded order have a uniform
+squared-distance comparison for all spectral wire prices over the
+field~\cite[Definition~11.1]{euclid}. If characteristic zero
+admits ports, Theorem~13.1 of~\cite{circuits} gives a uniform
+deterministic algorithm contracting bounded-degree closed networks of
+zero-one bit tables in $2^{O(S^{1-\eta})}$ bit operations for some
+$\eta>0$, where $S$ counts vertices and edges. Contraction sums the
+product of the tables over the bit on each edge.
 
 To count a 3-CNF formula with $v$ variables and $b$ clauses, put the truth
 table of each clause at a vertex. Connect the occurrences of each variable
@@ -278,7 +558,7 @@ rules out the resulting fixed power saving in $v+b$
 \cite[Corollary~2.3]{mit-weak-eth}. This gives~\eqref{hard-power-size}.
 \end{proof}
 
-\subsection{Putting whole coefficients at the outputs of a transpose}
+\subsection{Splitting the rows into packets}\label{packet-split}
 Give each vertex $v$ of a graph $J$ a label set $A_v$. With a table $W_{uv}$
 on each edge, write
 \begin{equation}
@@ -299,11 +579,88 @@ packets, output $j$ has exactly the arguments needed for the weight
 \]
 Multiply these $d$ output weights and all $h$ factors of the coefficient
 in~\eqref{grouped-polynomial} appear once. Give input $i$ the unary
-$Y_{i,\mathbf x_i}$. It suffices to impose the transpose by zero-one tables
-with a unique legal extension of every input.
+$Y_{i,\mathbf x_i}$. We will realize this transpose on $2d$ vertices
+for sufficiently long packets, and on a larger graph for packets of
+any length.
 
-\begin{lemma}[Transpose realization]\label{transpose-pattern}
-For every fixed $\alpha>1/2$ and dyadic $d=2^L$, there is a graph with
+\subsection{Transposing long packets on \texorpdfstring{$2d$}{2d} vertices}
+For sites $u,v$ let $B_{uv}=e_0\otimes e_0+e_1\otimes e_1$ be a
+binary equality wire with trivial factors at the other sites.
+For a graph $J$ let $\mathcal T(J)$ be the tensor product of its wires,
+grouping factors by site. Write $Y\ge X$ if one linear map per site
+takes $Y$ to $X$. Tensor powers also group their factors by site.
+
+\begin{lemma}[Transposing long packets]\label{long-transpose}
+There is an absolute $C$ with the following property.
+Let $K_{d,d}$ join $d=2^L\ge2$ rows to $d$ columns. On these sites
+there is a connected simple graph $J$ of maximum degree at most four
+such that for every field and all sufficiently large $t$ depending
+on $d$ and the field,
+\[
+   \mathcal T(J)^{\otimes Rt}\ \ge\ \mathcal T(K_{d,d})^{\otimes t},
+               \qquad R=\lceil C d\sqrt L\rceil .
+\]
+\end{lemma}
+\begin{proof}
+Take $J=G_{L+1}$ from Theorem~\ref{metric}, partitioned arbitrarily
+into two equal sides. A spectral point $\phi$ on this set of sites is
+a normalized tensor invariant, monotone under restriction, additive on
+direct sums and multiplicative on tensor products. By OpenAI's geodesic
+extension and curvature theorems~\cite[Corollary~3.4 and Theorem~4.3]{euclid},
+the numbers $\rho(u,v)=\log_2\phi(B_{uv})$ are distances of a placement
+in a Hadamard space, allowing coincident sites. Thus
+\[
+ \log_2\phi(\mathcal T(K_{d,d}))
+ =\sum_{u\text{ row},\,v\text{ column}}\rho(u,v)
+ \le 2d^2 A_1
+ \le C_0 d\sqrt L\sum_{uv\in E(J)}\rho(u,v).
+\]
+The last sum is $\log_2\phi(\mathcal T(J))$.
+
+One copy of $\mathcal T(J)$ supplies the common binary diagonal.
+Keep a spanning tree, project unused wires onto a fixed entry and
+at each vertex require all incident tree bits to agree, outputting
+their common value. The diagonal has spectral value two. Consequently
+$R$ can be chosen so that
+$\phi(\mathcal T(J))^{R-1}>\phi(\mathcal T(K_{d,d}))$ everywhere.
+By strict spectral comparison in Strassen's theory~\cite{strassen-spectrum},
+in the form of~\cite[Lemma~2.2]{euclid}, some fixed number $M$ of
+direct-sum copies of $\mathcal T(J)^{\otimes (R-1)t}$ suffices for the
+target at every $t$. The remaining $t$ copies supply a diagonal of
+size $2^t$. Once $2^t\ge M$, restrict this diagonal to $M$ entries.
+Tensoring with it makes precisely the required direct sum.
+\end{proof}
+
+\paragraph{From wires to tables.}
+Use the graph of Lemma~\ref{long-transpose} with $h=dr$ and
+$t=r\lceil\log_2|A|\rceil$. On the right side of the restriction,
+each row has one $t$-bit word for each column. Apply the row covector
+whose entry is $Y_{i,\mathbf x_i}$ for the concatenated packets,
+and the column covector whose entry is the product of $r$ tensor
+entries from Section~\ref{packet-split}. Use zero for invalid encodings.
+Each array of valid packets then contributes its term
+of~\eqref{grouped-polynomial} exactly once.
+
+Compose these covectors with the local maps of the restriction.
+A label at each vertex now lists the $Rt$ bits on each incident edge.
+Each edge tests agreement on its string. The composed unary is a
+linear form in the row variables at a row and a field constant at
+a column. Summing the product of these tables gives $f_{T_d,h}$ by
+linearity, even if different assignments cancel. The number of bits
+per vertex is at most
+\begin{equation}
+                 4Rt=O(wh\sqrt L).                  \label{long-labels}
+\end{equation}
+The graph is fixed before $h$ is chosen. We have no effective threshold
+here for the packet length.
+
+\subsection{Transposes with an explicit host bound}
+For a simultaneous bound on host and pattern sizes we also use the
+following constructions. In these, zero-one tests give each valid
+input a unique extension to all the other vertices.
+
+\begin{lemma}[Transposing packets of any length]\label{transpose-pattern}
+For every fixed $\alpha>1/2$ and sufficiently large dyadic $d=2^L$, there is a graph with
 $O_\alpha(dL^\alpha)$ vertices and maximum degree $O_\alpha(1)$, independent
 of $h$, realizing $f_{T_d,h}$ by~\eqref{vertex-table-sum} whenever $d\mid h$.
 Each label takes $O_\alpha(wh)$ bits. The case $\alpha=1$ has an elementary
@@ -357,14 +714,23 @@ weights above gives exactly~\eqref{grouped-polynomial}.
 
 \subsection{One cubic family at every even order}
 \begin{proof}[Proof of Theorem~\ref{weak-cubic}]
-Fix a large even $k$. We first fit the constructions for all $\varepsilon$
-into one graph. Replace any vertex of degree $b>3$ by a path of $b$ copies
-of its label, one per incidence. Equality along the path and the old unary
-at one copy preserve the sum. This gives maximum degree three at a cost
-linear in the number of vertices and edges. Parallel tests can be
-multiplied on one edge, and self-tests can be folded into a unary.
+Fix a large even $k$. We will give the same graph both the fixed-order
+bound and the explicit host ranges of Section~\ref{growing-matchings}.
+For any of the constructions, replace a vertex of degree $b>3$ by
+a path of $b$ copies of its label, one per incidence. Equality along
+the path and the old unary at one copy preserve the sum. This gives
+maximum degree three at a cost linear in the number of vertices and
+edges. Parallel tests can be multiplied on one edge and self-tests
+folded into a unary.
 
-Let $t$ be the largest even integer at most $k/7$. For each $j\ge2$ set
+Let $t$ be the largest even integer at most $k/7$. Reserve
+$\lfloor t/4\rfloor$ positions for Lemma~\ref{long-transpose}.
+Take the largest dyadic $d$ with $8d\le\lfloor t/4\rfloor$.
+The $2d$ sites fit even after the path replacements, and
+$d=\Theta(k)$. This is the component we use in the host limit.
+
+For the explicit host ranges we use the remaining positions.
+For each $j\ge2$ set
 $\alpha_j=1/2+1/j$ and assign $\lfloor t/2^j\rfloor$ positions to
 Lemma~\ref{transpose-pattern}. Use the butterfly when $j=2$.
 Take the largest sufficiently large dyadic $d$ whose vertex bound
@@ -376,7 +742,8 @@ each fixed $j$ the chosen order is
              \quad\text{as }k\longrightarrow\infty.       \label{dyadic-order}
 \end{equation}
 Indeed consecutive dyadic choices change the bound by a bounded factor.
-Assign $\lfloor t/4\rfloor$ further positions to the construction in
+Since $\sum_{j\ge2}2^{-j}=1/2$, we can assign
+$\lfloor t/4\rfloor$ further positions to the construction in
 Appendix~\ref{short-host}, which allows every positive $h$. It is used
 only for the shorter host range below. Pad to $t$ positions. When
 evaluating one construction, all positions outside it have a single
@@ -405,31 +772,74 @@ Thus the new edge expansion has a positive lower bound depending only on
 $\lambda,D$. Apply this first with $D=7$ and then with $D=3$. This proves
 the uniform expansion assertion for $H_k$.
 
-Use a host class for every vertex of $H_k$, one host vertex per possible
-label. Place the pair tables on the class pairs. Absorbing unaries into
-edges leaves at most one row variable from each endpoint in any table
-entry. Preparing all entries costs $O(n^2)$ gates. As in
-Theorem~\ref{expbound}, inclusion--exclusion over the $2^k$ subsets of
-classes keeps precisely those copies meeting all classes. Each uses one
-vertex per class and the unique full set of pattern edges on them.
-Isolated host vertices allow padding to any larger $n$. Consequently
-on component $j$, for each positive multiple $h$ of $d$,
-\begin{equation}
-  1+\sizeF(f_{T_d,h})
-   \ \le\ 2^{O(k)}\bigl(1+\sizeF(P_{H_k,n})+n^2\bigr)
-   \qquad\bigl(n\ge k\exp(C_jwh)\bigr).                 \label{ordinary-budget}
-\end{equation}
-For prescribed classes one evaluation suffices.
+\paragraph{From colorful sums to copies.}
+Write $Q_{k,N}$ for~\eqref{vertex-table-sum} on $H_k$ with $N$
+labels at each vertex and a separate variable for every entry of
+every edge table. For $n\ge kN$, give each
+pattern vertex its own class of $N$ host vertices, put the tables on
+the corresponding class pairs and set all other edge weights to zero.
+As in Theorem~\ref{expbound}, inclusion--exclusion over the $2^k$
+subsets of classes keeps precisely the copies meeting all classes.
+Each uses one vertex per class and the unique full set of pattern
+edges on them. Each thus contributes once even in the presence of
+automorphisms. Unused host vertices are isolated. Consequently
+\[
+  1+\sizeF(Q_{k,N})\le 2^{O(k)}(1+\sizeF(P_{H_k,n})) .
+\]
 
-At fixed $k$ choose $h=d\lfloor\log(n/k)/(C_jwd)\rfloor$. For all
-sufficiently large $n$, $wh=\Omega_j(\log n)$. By~\eqref{hard-power-size}
-the left side of~\eqref{ordinary-budget} is at least $n^{c_jd/\sqrt L}$.
-This exponent exceeds two with room to spare as $k$ grows. Taking the
-lower limit in $n$ and using~\eqref{dyadic-order} gives
-$a_F(H_k)\ge c'_jk/(\log(2k))^{1+1/j}$. For any fixed $\varepsilon>0$
-choose $j$ with $1/j\le\varepsilon$. The upper bound is
-Theorem~\ref{main}(\ref{main:upper}) with $m=3k/2$.
+When one component of the construction uses at most $N$ labels at
+each position, pin all other components to a single label. Pad label
+sets with zero weights. In the long-packet construction each unary
+entry is a constant or a linear form in at most $|A|^h$ variables,
+and we take $N\ge |A|^h$. Assign the unaries to distinct incident
+edges. Indeed, add one edge to a spanning tree of the cubic graph,
+orient the resulting cycle cyclically and direct all remaining tree
+edges toward it. Multiply each unary into its outgoing table of
+constants. This gives an affine projection. Forming the $O(kN)$ unary
+entries once and preparing all tables costs $O(kN^2)$ gates. This also suffices for
+the constructions with explicit host ranges, where the nonconstant
+unaries are individual variables. Thus whenever the component
+realizes $f_{T_d,h}$ we have
+\begin{equation}\label{ordinary-budget}
+\begin{aligned}
+ 1+\sizeF(f_{T_d,h})
+ &\le 1+\sizeF(Q_{k,N})+O(kN^2)\\
+ &\le 2^{O(k)}\big(1+\sizeF(P_{H_k,n})+n^2\big)
+           \qquad(n\ge kN).
+\end{aligned}
+\end{equation}
+The substitution works for arbitrary circuits, with no restriction
+on where they use the edge variables.
+
+\paragraph{The host limit.}
+Return to the first component, with $d=\Theta(k)$ and $L=\log_2 d$.
+By~\eqref{long-labels}, $N=\lfloor n/k\rfloor$ suffices whenever
+$\log N\ge C_1 wh\sqrt L$ for a sufficiently large absolute $C_1$
+and $h$ is a sufficiently large multiple of $d$. Take
+\[
+             h=d\left\lfloor\frac{\log N}{C_1wd\sqrt L}\right\rfloor .
+\]
+For fixed $k$ and $F$ this eventually meets the length requirement
+of Lemma~\ref{long-transpose}. Combining the two estimates gives
+\[
+ \log(1+\sizeF(f_{T_d,h}))
+       \ \ge\ c\,\frac{hdw}{\sqrt L}
+       \ \ge\ c'\,\frac{d}{L}\log N .
+\]
+In particular the exponent exceeds two with room to spare for large
+$k$. The first inequality of~\eqref{ordinary-budget} gives a lower
+host exponent $\Omega(k/\log k)$ for $Q_{k,N}$ itself. The second
+gives the same for $P_{H_k,n}$ since $\log N/\log n\to1$.
+The upper bound follows from Theorem~\ref{main}(\ref{main:upper})
+with $m=3k/2$.
 \end{proof}
+
+The fixed-pattern lower bounds for colorful sums and ordinary copies
+use Weak $\#$ETH only in Lemma~\ref{weak-tensor}. They hold over every
+field whose characteristic does not admit ports. The positions reserved
+for shorter hosts can be left unused in this argument. In these cases, $O(b\log(2+b))$ edges suffice for a lower host exponent
+of at least $b$. Choose $k$ of this order with a sufficiently large
+constant and use $|E(H_k)|=3k/2$.
 
 \section{Matchings from sparse graph sums}\label{matchsec}
 Let $\Match_{n,m}$ denote the ordinary $m$-edge matching polynomial of $K_{n,n}$. Its lower host exponent is
@@ -452,37 +862,60 @@ Suppose \(\Delta(H)\le3\), \(b=|E(H)|\le m\), and \(2\) is invertible in \(F\).
 Then \(P_H(W)\) is an \(F\)-linear combination of at most \(5^{|V(H)|}2^m\) evaluations of \(\Match_{n,m}\) with entries from the tables or from \(\{0,1\}\). One may take \(n\le 3\sum_v |A_v|+m\).
 \end{lemma}
 \begin{proof}
-Apply the fracture reduction of Peyerimhoff et al.~\cite[Corollary~4.3 and Lemmas~4.4--4.6]{fractures} to the property of being a matching. A fracture splits each vertex into one copy per block of a partition of its incident edges. Only the partition into singletons at every vertex produces a matching. Thus the coefficient of the color-prescribed homomorphism sum for the original $H$ is
-\[
- c_H=\prod_{v\in V(H)}(-1)^{d_v-1}(d_v-1)!
-      =\pm 2^{|\{v:d_v=3\}|},\qquad d_v=\deg_H(v).
-\]
-Their integer unitriangular system recovers $c_H P_H$ from one sum per fracture over colorful matchings, those using each edge color once. Each query makes one copy of $A_v$ per block at $v$ and retains the edge colors $uv$. The host stays bipartite. There are at most five partitions per vertex and at most three copies of each class. The sole division is by $c_H$.
+We spell out the degree-three case of the fracture reduction of
+Peyerimhoff et al.~\cite[Corollary~4.3 and Lemmas~4.4--4.7]{fractures}.
+Choose labels independently at the two ends of each edge and multiply
+the corresponding table entries. To recover $P_H(W)$ we must require
+all labels at each vertex to agree.
 
-To pass from counts to formal weights, first give each base host edge its own indeterminate and copy that weight into every query. Both sides are multiaffine because each term uses one edge per color. The counting identity on all $0/1$ assignments therefore implies the polynomial identity, and we can substitute the entries of $W$. Finally add $m-b$ disjoint unit edges of fresh colors. Inclusion--exclusion over the resulting $m$ colors~\cite[Lemma~4.7]{fractures} gives $2^m$ ordinary $\Match_{n,m}$ evaluations per fracture. Padding the shores with isolated vertices gives the stated $n$.
+Number the incidences at a vertex. Write $D_{ij}$ for the indicator
+that labels $i,j$ differ and $D_{123}$ for the indicator that all three
+differ. The indicator of agreement is $1$ in degree one, $1-D_{12}$ in
+degree two, and in degree three it is
+\[
+             \tfrac12(2-D_{12}-D_{13}-D_{23}+D_{123}).
+\]
+Indeed, when exactly two labels agree, exactly two of the pair tests
+succeed. The cases of three equal and three distinct labels give one
+and zero, respectively. This is the only division needed.
+
+Expand the product of these indicators. Each term prescribes a
+partition of the incidences at each vertex, requiring distinct labels
+within each block. A constant term uses singleton blocks. Make one
+copy of $A_v$ per block, and for each edge $uv$ put its table between
+the two corresponding copies, giving the edges of that table color
+$uv$. The choices for this term are exactly the matchings using every
+color once, with the same weights. The graph stays bipartite, with at
+most three copies of each class. There are at most $5^{|V(H)|}$ terms.
+Add $m-b$ disjoint unit edges of fresh colors and pad both shores with
+isolated vertices. Inclusion--exclusion over the $m$ colors gives the
+claimed evaluations of $\Match_{n,m}$.
 \end{proof}
 
 \begin{corollary}[Matchings under Weak $\#$ETH]\label{weak-matchings}
 Assume deterministic Weak $\#$ETH. For every characteristic-zero field
-$F$ and every fixed $\varepsilon>0$, at all sufficiently large orders $m$,
+$F$ and every sufficiently large $m$,
 \[
-    a_F(mK_2)\ \ge\ \beta_F(m)\
-       \ge\ c_\varepsilon\,m/(\log(2m))^{1+\varepsilon}.
+    a_F(mK_2)\ \ge\ \beta_F(m)\ \ge\ c\,m/\log(2m).
 \]
+More generally, the bound holds whenever $\operatorname{char}F\ne2$
+and the characteristic does not admit ports.
 \end{corollary}
 \begin{proof}
-Let $p$ be the largest even integer at most $m/3$ and take the colorful
-sum on $H_p$ in the proof of Theorem~\ref{weak-cubic}. Subdivide each
-edge once. For an old table $W(x,y)$ the subdivision vertex stores a
-copy $z$ of the first endpoint label. Its new tables are $1[x=z]$ and
-$W(z,y)$, so summation over $z$ recovers the old sum. The subdivision
-is bipartite, has maximum degree three and has exactly $3p\le m$ edges.
-Lemma~\ref{split} recovers the sum from $2^{O(m)}$ evaluations of
-$\Match_{n,m}$, including the padding to exactly $m$ edges. There are
-$O(m)\exp(C_jwh)$ vertices per shore and the entries cost $O(n^2)$ gates
-to prepare. Since $p=\Theta(m)$, the calculation in~\eqref{ordinary-budget}
-gives the bound for $\beta_F(m)$. Zeroing the within-shore edges gives
-the bound on general hosts.
+Let $p$ be the largest even integer at most $m/3$ and take $Q_{p,N}$
+from the proof of Theorem~\ref{weak-cubic}. Subdivide each edge of
+$H_p$ once. For an old table $W(x,y)$ the subdivision vertex stores
+a copy $z$ of the first endpoint label. Its new tables are $1[x=z]$
+and $W(z,y)$, so summation over $z$ recovers the old sum. The
+subdivision is bipartite, has maximum degree three and has exactly
+$3p\le m$ edges and $5p/2$ vertices. By Lemma~\ref{split},
+\[
+ 1+\sizeF(Q_{p,N})\le 2^{O(m)}(1+\sizeF(\Match_{n,m}))
+                \qquad\big(n\ge (15p/2)N+m\big).
+\]
+Take $N=\lfloor(n-m)/(8p)\rfloor$. At fixed $m$ we have
+$\log N/\log n\to1$. The colorful lower bound and $p=\Theta(m)$
+give the claim.
 \end{proof}
 
 Over $\mathbb C$ both conditional lower bounds also hold for the
@@ -634,9 +1067,15 @@ Butterfly & $r/\ell^{3/2}$ & $\log n\ge B r^2/\sqrt\ell$\\
 Tape transpose, $j\ge3$ & $r/\ell^{1+1/j}$ & $\log n\ge B_j r^2\ell^{1/2-2/j}$
 \end{tabular}
 \end{center}
-For the last two rows $h$ must be a multiple of $d$. The choice after
-\eqref{ordinary-budget} gives $wh=\Omega_j(\log n)$ as soon as
-$\log n\ge B_jdw$, and~\eqref{dyadic-order} gives
+The estimate~\eqref{long-labels} requires an unspecified packet
+length, so we use the other components of the same $H_r$ for the
+table. For matchings take $H_p$ with $p$ the largest even integer
+at most $r/3$ as in Corollary~\ref{weak-matchings}.
+In the last two rows $h$ must be a multiple of $d$.
+Use~\eqref{ordinary-budget} with labels of $O_j(wh)$ bits and take
+$h=d\lfloor\log(n/(C r))/(C_jwd)\rfloor$ with $C,C_j$ sufficiently large.
+This gives $wh=\Omega_j(\log n)$ as soon as $\log n\ge B_jdw$,
+and~\eqref{dyadic-order} gives
 $dw=\Theta_j(r^2\ell^{1/2-2/j})$. The first row permits every $h\ge1$,
 so $\log n\ge Bw$ suffices, with $w=\Theta(r/\ell^{13/2})$. For each
 row $e(r)\log n$ dominates $r$ and $2\log n$ in its stated range. This
@@ -751,8 +1190,9 @@ every $h\ge1$. Each label uses $O(wh)$ bits. The tables may use constants
 in an algebraically closed extension $K$ of the characteristic-zero field $F$.
 \end{lemma}
 \begin{proof}
-In the hard case of the alternative in Lemma~\ref{weak-tensor}, the
-proof of Theorem~3.1 of~\cite{circuits} establishes~\eqref{hard-power-size}
+In characteristic zero the hypothesis excludes ports by the proof of
+Lemma~\ref{weak-tensor}. The proof of Theorem~3.1 of~\cite{circuits}
+establishes~\eqref{hard-power-size}
 over $K$ already for the following tensor $U$, before passing to the
 binary tensor $T_d$. We use its formula from Section~11 of that paper.
 Put $q=\lceil w/L^2\rceil$, $u=dq$ and $b=L^3$. Give each row $q$
@@ -824,13 +1264,16 @@ and use a single variable $Y_{i,\mathbf x_i}$ at the first position of
 each row. The resulting sum is $f_{U,h}$.
 \end{proof}
 
-Within the $t/4$ positions in Theorem~\ref{weak-cubic}, take the largest
+Within the $\lfloor t/4\rfloor$ positions reserved for this construction
+in Theorem~\ref{weak-cubic}, take the largest
 eligible dyadic $d$ whose bound $C dL^8$ fits after reducing degrees.
 Then $d=\Theta(k/(\log(2k))^8)$ and $w=\Theta(k/(\log(2k))^{13/2})$.
 An $F$-circuit for the host polynomial also works over $K$, so
 \eqref{ordinary-budget} applies with $\operatorname{size}_K(f_{U,h})$
-on the left. Taking $h=\lfloor\log(n/k)/(Cw)\rfloor$ proves the first
-row of the host-size table in Section~\ref{growing-matchings}.
+on the left. Taking $h=\lfloor\log(n/(Ck))/(Cw)\rfloor$ with $C$
+sufficiently large proves the first row of the host-size table in
+Section~\ref{growing-matchings}, including the constant-factor
+increase in host size for matchings.
 
 \bibliographystyle{../linkedtitles}
 \bibliography{../references}
