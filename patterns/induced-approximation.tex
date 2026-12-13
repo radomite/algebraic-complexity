@@ -1,0 +1,1421 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=.96in]{geometry}
+\usepackage{xcolor,tikz,booktabs,enumitem}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{123D60}
+\definecolor{accent}{HTML}{006666}
+\definecolor{warm}{HTML}{AE481C}
+\definecolor{pale}{HTML}{E7F4F2}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=accent]{hyperref}
+\hypersetup{pdftitle={An obstruction to a dichotomy for approximating induced subgraph counts}}
+\setlength{\emergencystretch}{1.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cl}{\textnormal{\textsc{Clique}}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\AstraVersion}{6.3}
+\input{../page-notice.tex}
+\begin{document}
+\vspace*{1.15em}
+\begin{center}
+  {\LARGE An obstruction to a dichotomy for approximating\\[2pt]
+  induced subgraph counts\par}
+\end{center}
+\vspace{.55em}
+
+\begingroup
+\linespread{1.05}\selectfont
+\setlength{\parskip}{.40em}
+\section{The question}\label{sec:model}
+
+How many sets of $k$ vertices of a graph $G$ induce a connected
+graph? We can approximate this number in randomized fixed-parameter
+time~\cite{JM}. If we ask instead for sets inducing
+a complete graph, even a factor-two estimate would decide whether $G$ has a $k$-clique. Is there always
+either an approximation scheme or a reduction from $\cl$?
+
+Fix a computable isomorphism-invariant Boolean property $\Phi$ of
+finite simple graphs. Given an arbitrary graph $G$ and an integer
+$k\ge1$, with parameter $k$, we seek a relative estimate of
+\[
+  C_\Phi(G,k)=\big|\{S\subseteq V(G): |S|=k,\ \Phi(G[S])=1\}\big|.
+\]
+For $0<\xi,\gamma<1$, a fixed-parameter tractable randomized
+approximation scheme (FPTRAS) returns $\widehat C$ with
+\[
+  \Pr\big[(1-\xi)C_\Phi\le\widehat C\le(1+\xi)C_\Phi\big]\ge 1-\gamma
+\]
+in time $f(k)\poly(|G|,1/\xi,\log(1/\gamma))$, for a computable
+$f$. A factor-two estimator aims for $[C_\Phi/2,2C_\Phi]$ with
+probability at least $2/3$. Both guarantees require the exact
+answer at zero. Randomized FPT means bounded error in worst-case
+time $f(k)|G|^{O(1)}$. Our source of hardness is the
+$\mathsf{W[1]}$-complete decision problem $\cl$, parameterized
+by clique size.
+
+\begin{theorem}\label{thm:answer}
+There is a single polynomial-time graph property $\Phi_\star$
+for which either of the following would put $\cl$ in randomized FPT.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item A randomized FPT factor-two estimator for $C_{\Phi_\star}$.
+\item A randomized FPT Turing reduction from $\cl$ to relative
+estimates of $C_{\Phi_\star}$ in the model below.
+\end{enumerate}
+Testing $C_{\Phi_\star}(G,k)>0$ takes deterministic polynomial time
+even with $k$ as part of the input.
+\end{theorem}
+
+Unless $\cl$ is in randomized FPT, the count is therefore
+\emph{intermediate}. In fact the proposed dichotomy holds if and
+only if $\cl$ is in randomized FPT, in which case every computable
+$\Phi$ admits an FPTRAS.
+
+For each fixed $k$, exhaustive search takes polynomial time. The
+issue is uniformity. A single exponent must work for all $k$,
+and the cost depending on $k$ must have a computable bound.
+
+The difficulty is that $\Phi$ sees only the selected vertices.
+It cannot distinguish a copy in a host of order $10^3$ from the
+same copy in a host of order $10^{100}$. We will encode a computation
+in the way many such copies can coexist. A single local check
+sees only a bounded part of the computation, yet a halt changes
+the exponent in a bound on the number of copies.
+\endgroup
+\newpage
+
+\paragraph{Reductions.}
+A query $(G,k,\xi)$ asks for a rational estimate of $C_\Phi$
+with relative error $\xi$. Queries may be adaptive. The running
+time, including bit costs and the sum of the inverse tolerances,
+must be FPT in the $\cl$ instance. Query orders $k$ are bounded
+by a computable function of the requested clique size. Success
+probability must be at least $2/3$ for every consistent choice of
+valid replies. We allow the reduction to assume replies are
+multiples of $2^{-b}$ in $[0,\binom{|V(G)|}{k}]$, where
+$b=\lceil\log_2(16/\xi)\rceil$. The exact count is always allowed.
+Identical queries get identical replies.
+
+To simulate the oracle by an FPTRAS, request error $\xi/2$, clip
+and round to the grid, caching replies. Rounding costs at most
+$\xi/16$ in absolute error and preserves zero. For the analysis,
+assign independent tapes to all possible queries, replacing each
+invalid answer by the exact count. This defines a valid oracle
+independent of the reduction's tape. By amplification and the query
+bound, the actual run disagrees with this simulation with probability
+at most $1/20$. Enforce the clock even on such runs. Independent
+repetition restores success probability $2/3$.
+
+\paragraph{Colourful decision and the converse.}
+Given $k$ disjoint vertex classes, does an accepted set meet
+each class once? FPT decision suffices for an FPTRAS by Dell,
+Lapinskas and Meeks~\cite[Theorem 1.1]{DLM} applied to the
+$k$-uniform hypergraph of accepted sets. The overhead is FPT since
+$(k\log n)^{O(k)}\le f(k)(n+1)$. Amplify randomized calls and sum
+their errors over the query bound. This works also for sets in
+finite relational structures.
+
+If $\cl$ is in randomized FPT, enumerate the accepted labelled
+graphs on $[k]$. For each template, make a $k$-partite graph on
+the given classes by keeping a cross pair precisely when its
+adjacency in $G$ agrees with the template, including nonedges.
+A $k$-clique realizes exactly this template. Enumeration costs
+a computable function of $k$, proving the converse. Detection
+in Theorem~\ref{thm:answer} is \emph{uncoloured}.
+
+\paragraph{Context.}
+Jerrum and Meeks studied relative approximation in this family
+for connectedness, monotone properties with bounded-treewidth
+minimal witnesses, and edge parity~\cite{JM,JMpar}.
+Our argument follows the strategy of Ladner~\cite{Ladner} and
+its parameterized counterpart due to Downey and
+Fellows~\cite[Theorem 4.1]{DFintermediate}. Roth and
+Wellnitz~\cite{RW} proved universality results for finding and
+counting homomorphisms when both input graphs can be restricted.
+Here the host is unrestricted and one fixed rule on induced
+subgraphs must defeat both algorithms and reductions.
+
+\section{Diagonalization over the orders}\label{sec:diag}
+
+Asking for a clique at a sparse infinite computable list of
+orders would fail. To find a $t$-clique, search for a listed
+$r\ge t$ and add $r-t$ universal vertices forming a clique.
+The search cost depends only on $t$. We make the availability of
+a gap at arbitrarily large host sizes depend on a computation.
+
+\begin{proposition}\label{prop:switch}
+Given a total program producing descriptions of deterministic
+blank-tape machines $P_i$, $i\ge1$, one can effectively construct
+a computable graph property with strictly increasing computable
+orders $k_i$. It rejects all other orders.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $P_i$ stops after $h$ steps, there is a uniform FPTRAS
+at order $k_i$ given $i,h$, with parameter factor computable
+in $i,h$.
+\item If $P_i$ runs forever, a uniform construction on an
+$n$-vertex instance of $(i+2)$-Clique produces a host and a
+positive scale $Y$ in time $f(i)(n+1)^c$. At order $k_i$
+the count is at least $Y$ on yes instances and at most $Y/8$
+on no instances.
+\end{enumerate}
+All polynomial exponents are absolute. If the descriptions are
+producible in polynomial time in $i$, recognition and uncoloured
+detection are polynomial-time problems.
+\end{proposition}
+
+The property uses the machine descriptions only. It never waits
+for a machine to stop. We first prove the theorem from this
+proposition and then construct the property.
+
+\paragraph{Testing candidates.}
+Enumerate in one priority list all putative randomized FPT
+factor-two estimators and reductions of Section~\ref{sec:model}.
+Each comes with an integer exponent and a possibly partial
+program for one positive integer bound majorizing the parameter
+factors, including the bound on query orders. Use success
+probability $2/3$ for both kinds.
+
+For each candidate check longer and longer finite prefixes.
+At prefix $s$ compute the proposed bound on $1,\ldots,s$ and on
+all parameter values occurring in inputs of description length
+at most $s$. For every such input check the time and parameter
+bounds and the success probability by exhaustion. Try all random
+tapes up to the clock length. For reductions try every assignment
+of valid grid replies to queries within the clock, using the
+same assignment across all tapes. Exact counts are computable
+by enumeration. Emit one signal after each successful prefix.
+A failed check stops the signals and a divergent bound computation
+can stall the check forever. Thus infinitely many signals are
+equivalent to validity with total bounds.
+
+\paragraph{Scheduling the machines.}
+Dovetail these checks in finite stages, eventually processing every
+signal. Smaller priority numbers take precedence. Once a machine
+is stopped it stays stopped.
+\begin{itemize}
+\item An estimator signal reserves a fresh index for that estimator
+larger than the stage and every previously used index.
+\item A reduction signal stops every index through the current stage
+except those reserved by higher-priority estimators.
+\end{itemize}
+Machine $P_i$ simulates this schedule until index $i$ is stopped.
+
+The checks refer to the property for these very machines.
+Use the specialization behind Kleene's recursion
+theorem~\cite[Section 6]{Kleene}. Let $D(a,i)$ write a program
+simulating code $a$ on $(a,i)$. Write a program $B(a,i)$ running
+the schedule for index $i$, using $j\mapsto D(a,j)$ as the
+description list in the checks. For the code $b$ of $B$ set
+$P_i=D(b,i)$. The list used by the checks is now the actual list.
+Producing a description merely writes an initialization for the
+constant $b$ and unary $i$ followed by a fixed interpreter. This
+takes polynomial time in $i$. Each stage simulates finitely many
+machine steps, even when a candidate itself simulates the schedule.
+
+\begin{proof}[Proof of Theorem~\ref{thm:answer} assuming Proposition~\ref{prop:switch}]
+If any candidate works, let $j$ be the first to signal infinitely
+often. Earlier candidates act only finitely often.
+
+If $j$ is an estimator, all machines it reserves after the
+last higher-priority action run forever. The number of initial
+reservations to skip is a constant we may hardwire. For input parameter $t$, wait for such a reservation with
+$i+2\ge t$. This total search has cost computable in $t$. Pad
+the graph to clique size $i+2$ as above. The estimator separates
+answers at least $Y/2$ from answers at most $Y/4$, solving $\cl$
+in randomized FPT.
+
+If $j$ is a reduction, its signals stop all but finitely many
+indices, since earlier estimators made only finitely many
+reservations. Hardwire the exceptions and count exhaustively on
+those finitely many orders, with a fixed polynomial exponent.
+At every other active order simulate $P_i$ until it stops and use
+part (i). The waiting time with the exceptions skipped is a
+computable parameter cost. We obtain one FPTRAS, so simulating the
+successful reduction again solves $\cl$ in randomized FPT.
+\end{proof}
+
+\section{How a computation changes the count}\label{sec:inc}
+
+A tempting rule at order $k_i$ is to ask for a clique only if
+$P_i$ survives the first $\lceil\log n\rceil$ steps, where $n$
+is the host size. If it stops, only bounded hosts need a clique
+search. Of course $n$ is unavailable to the rule. We replace this
+test by counting the number of ways to extend a clique.
+
+A set witnessing a clique will also have to contain $R$ disjoint
+\emph{records}. If $P_i$ keeps running, an explicit construction
+provides many records. If it stops, every sufficiently large valid
+structure loses a fixed power of its size in the record count.
+Requiring $R$ records amplifies the loss enough for other,
+easily counted sets to dominate. On invalid hosts the error itself
+will certify many accepted sets.
+
+\paragraph{The incidence bound.}
+
+Write $[q]=\{1,\ldots,q\}$ and take all logarithms to base two. Fix $\alpha=10^{-3}$ and
+$\epsilon=10^{-8}$, so $\epsilon=10^{-5}\alpha$. We use four
+disjoint finite sets $X,A,B,Z$ of sizes $N_X,N_A,N_B,N_Z$.
+In the intended example $z=ax+b$ describes an incidence of point
+$(x,z)$ and line $(a,b)$. We also choose one auxiliary summand
+each for $x$ and $a$. Formally a record consists of
+\[
+  (x,a,b,z)\in E,\qquad
+  (x,y,w)\in\Sigma_X,\qquad (a,d',f)\in\Sigma_A ,
+\]
+where $E\subseteq X\times A\times B\times Z$ and
+$\Sigma_D\subseteq D^3$ is a partial addition on $D=X,A$.
+The first two entries determine the third in each addition. In $E$,
+$(x,a,b)$ determines $z$ and $(x,a,z)$ determines $b$.
+Hence the number $M$ of records satisfies
+\[
+                  M\le F:=N_X^2N_A^2N_B .
+\]
+
+\begin{theorem}[Incidence bound]\label{thm:main}
+From a deterministic blank-tape machine $P$ one can compute a
+finite list of universal constraints, including the functional
+conditions above, with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $P$ runs forever, then for every positive integer $q$
+the grid
+\[
+ X=A=[q],\quad B=[q^2],\quad Z=[2q^2],\qquad
+ z=ax+b,\quad w=x+y-1,\quad f=a+d'-1
+\]
+on separate copies of the displayed intervals, with all in-range
+tuples, extends to a valid structure. It has $M\ge F/4$.
+Constructing this extension takes polynomial time in $q$ up to
+a computable factor in $P$ and needs only the first
+$10+4\lceil\log(q+1)\rceil$ steps without halting.
+\item If $P$ stops, for all sufficiently large $n$ every valid
+structure with
+\begin{equation}\label{eq:size}
+ n^\alpha\le N_X,N_A\le n,\qquad 1\le N_B,N_Z\le n,\qquad
+ N_Z\le n^\epsilon N_B
+\end{equation}
+satisfies $M<n^{-\epsilon}F$. A cutoff is computable given
+$P$ and its stopping time.
+\end{enumerate}
+\end{theorem}
+
+We prove the theorem in Sections~\ref{sec:local}--\ref{sec:extract}.
+The exponent $\epsilon$ is independent of the stopping time.
+This is essential since the rule has to choose $R$ before it
+knows when, or whether, $P$ will stop.
+
+The key identity concerns two lines meeting at abscissa $x'$.
+At abscissa $x$ the distance between their heights is
+$|x-x'|\cdot|a-a'|$. Taking logarithms turns the product into
+a sum up to one bit. This lets us enforce the same local rules
+first on points and then on their distance levels.
+
+\paragraph{What a violation can use.}
+Each constraint forbids a configuration on an absolutely bounded
+number of points. Violations use only \emph{present} tuples of
+$E,\Sigma_X,\Sigma_A$. The other data are a fixed list of Boolean
+predicates and machine symbols, each on at most twelve points.
+A symbol is encoded by a prefix of ones followed by zeros. Two
+bits witness a failure of monotonicity or, in a monotone word,
+certify a particular prefix length by its boundary. Thus even
+with a growing alphabet each violation uses only constantly many
+bit values at specified positions. Section~\ref{sec:local}
+verifies these bounds.
+
+\section{Reading the constraints from binary relations}\label{sec:bin}
+
+We now work with induced substructures in a fixed signature of
+unary and binary predicates. A missing tuple of $E$ or an addition
+can only remove records. Missing comparisons or computation
+symbols are more dangerous. A host might omit precisely the
+comparisons exposing a false computation. We encode these bits
+so that many records force a large region where all comparisons
+can be read.
+
+\subsection{Objects and checks}
+
+Unary predicates partition the universe into sorts. Let $n$ be
+the total number of objects. We use typed binary pointers, each
+with at most one target per source. Only pointers of the indicated
+types matter.
+\begin{itemize}
+\item Keep the four point sorts. For each of $E,\Sigma_X,\Sigma_A$
+use a sort of tuple objects, with one pointer per argument.
+Only complete objects define tuples. Require uniqueness for each
+complete tuple and the functional conditions above.
+\item Use three path sorts, for markers, data and records.
+Each has a successor relation of indegree and outdegree at most
+one, and a start tag allowed only at indegree zero. A path of
+length $\ell$ means $\ell$ distinct objects beginning at a tagged
+start and following successors. It is determined by its start,
+and paths from distinct starts are disjoint. Two distinct data
+starts are adjacent if a designated relation holds in both directions.
+\item There are $m$ labels, $p$ keys and a sort of slots.
+Each slot points to a point or marker $u$, a label $r$ and a key.
+Require at most one complete slot for $(u,r)$, and denote its
+key by $K(u,r)$. Give the points and markers together a strict
+total order.
+\item A record start can point to three tuple objects, one of
+each kind, and a label. At most one start specifies a given
+complete quadruple.
+\end{itemize}
+All requirements so far have violations witnessed by constantly
+many objects. Incomplete pointers are allowed. Once present,
+a violation persists under induced extensions.
+
+At index $i$ a marker path of length $b_i$ supplies the positions
+in the symbol code for $P_i$. Take $b_i$ strictly increasing
+and sufficiently large to code its alphabet, forbidding unused
+lengths. Bit $j$ of a symbol has the $j$-th marker as one
+extra argument. We now have a fixed number of predicates of arity
+at most $d=13$. Take $b_i\ge d$.
+
+\subsection{Two labels certify a table}
+
+For $d$ distinct points or markers $u_1<\cdots<u_d$ a certificate
+consists of distinct labels $r,r'$ with
+\begin{equation}\label{eq:key}
+ K(u_j,r)=K(u_j,r')\quad\text{defined for every }j\in[d],
+\end{equation}
+together with the slots and keys witnessing these equalities.
+The ordered pair $(r,r')$ carries a fixed table of bits in
+binary predicates. For each predicate of arity $a$ and each map
+$\rho:[a]\to[d]$, the corresponding bit gives its value on
+$(u_{\rho(1)},\ldots,u_{\rho(a)})$. This permits repeated arguments
+and padding to $d$ objects. Require two readings of the same bit on
+the same arguments to agree, even with different padding, maps or
+orientations. This and the preceding requirements are the
+\emph{basic checks}.
+
+A \emph{local violation} consists of the marker path and a failed
+constraint for $P_i$, with all required bits certified and all
+required tuples witnessed by complete objects. This includes
+invalid symbol codes. At most an absolute constant $c_0$ objects
+outside the marker path are needed. Both kinds of violation persist
+under induced extensions.
+
+If neither kind occurs and every $d$-set on some points and the
+marker path has a certificate, these points carry a valid structure.
+Read the bits by padding and restrict the three partial relations
+of the full host to these points, even when their tuple objects
+lie elsewhere. The readings are total and consistent. Any failed
+constraint would give a local violation in the full host, since it
+uses only present tuples of the partial relations.
+
+\paragraph{Writing any prescribed tables.}
+For a prime $p$ larger than the combined point and marker domain,
+give its objects distinct coordinates in $\mathbb F_p$. Use
+the field as keys and all $m=p^{d+1}$ polynomials of degree at most
+$d$ as labels. Fill every slot by evaluation. Every $d$-set has a
+certificate since it gives only $p^d$ possible evaluation vectors.
+Conversely two distinct polynomials agree at most $d$ times.
+A certifying label pair therefore determines its entire sorted
+$d$-set, so we can write all prescribed bits without conflict. Set bits on unused
+arguments consistently to zero.
+
+\subsection{Recovering complete information}
+
+Fix a marker path in a host passing all checks. A label
+\emph{supports} a record if its slots are complete at all eight
+points of the record and all markers on the path. Write $W$ for
+the number of records with a supporting label specified, allowing
+repetitions of points. Always $W\le mF$.
+
+Put $s=20000$ and $\eta=10^{-15}$. We use $s\alpha=20>d+2$
+and $s\eta<\epsilon/4$.
+
+\begin{lemma}\label{lem:decr}
+Assume the machine $P_i$ stops. For sufficiently large $n$,
+under the conditions
+\begin{equation}\label{eq:normal}
+ \begin{split}
+ & N_X,N_A,N_B\ge n^{2\alpha},\qquad 1\le N_Z\le n^{\epsilon/2}N_B,\\
+ & p\ge1,\qquad m\ge p^d n^\alpha ,
+ \end{split}
+\end{equation}
+we have $W<mF n^{-\eta}$. The cutoff is computable given the
+stopping time.
+\end{lemma}
+
+\begin{proof}
+Suppose otherwise. Choose $s$ independent uniform labels with
+replacement and retain all points and markers with complete slots
+at every chosen label. Count the ordinary records on the retained
+points with all the markers of the fixed path retained, using zero
+if any such marker was lost. Write $Y$ for this count. If a record
+has $a$ supporting labels, its survival probability is $(a/m)^s$.
+Sum over the at most $F$ ordinary records, padding by zeros.
+Convexity gives
+\[
+        \E Y\ge F (W/(mF))^s\ge F n^{-s\eta}.
+\]
+This is a form of dependent random choice~\cite{DRC}.
+
+A $d$-set with at most $p^d$ common labels survives with probability
+at most $n^{-\alpha s}$. There are at most $n^d$ such sets.
+Since $Y\le F$, we may choose an outcome with no such surviving
+set and $Y\ge F n^{-s\eta}/2$. Every surviving $d$-set now has
+a certificate by pigeonhole applied to the vector of its $d$ keys.
+In particular the marker path survived, and with it we can decode
+the retained points as above.
+
+Write $N'_D$ for the retained sizes. There are exactly $Y$ records
+in this decoded structure, so
+$(N'_X)^2(N'_A)^2 N'_B\ge Y$.
+Each of $N'_X,N'_A,N'_B$ is at least $n^{-s\eta}/2$ times its
+old size. Since $Y>0$ the retained $Z$ is nonempty.
+Equation~\eqref{eq:normal} gives $N'_X,N'_A\ge n^\alpha$ and
+$N'_Z\le n^\epsilon N'_B$ for large $n$. Apply
+Theorem~\ref{thm:main} to obtain $Y<n^{-\epsilon}F$, a contradiction.
+\end{proof}
+
+\section{The accepted sets}\label{sec:rules}
+
+We want a clique to contribute heavily only when many records
+can coexist. A long path lets us fill many positions at the cost
+of choosing just its start. We use this to give sets containing a
+clique and their competitors the same order.
+
+\paragraph{Sizes.}
+At index $i$ put $t=i+2$. Choose $R$ to amplify the saving
+$n^{-\eta}$ enough to absorb the $n^t$ possible ordered clique
+choices. We use the integers
+\[
+ R=10^{22}t,\qquad h=\eta R/4=2500000t,\qquad w_i=28+2b_i.
+\]
+A supported record uses eight distinct points, three tuple objects,
+one label, and one slot and key for each point and each marker.
+This accounts for $8+3+1+2(8+b_i)=w_i$ positions outside the
+marker path. Give each record a path of length $D$ and each
+data vertex a path of length $L$, where
+\[
+ D=R(w_i+1)+1,\qquad C=R(D+w_i+1),\qquad L=C+1.
+\]
+The active binary order is $k_i^{\rm bin}=b_i+K$ with $K=tL+C$.
+Take $b_i$ at least $c_0$ and the sizes of all basic checks.
+All other orders reject.
+
+\paragraph{The rule.}
+First accept any set witnessing a basic or local violation.
+Otherwise require a marker path of length $b_i$ and $t$ full
+data paths of length $L$. Fill the remaining $C$ positions
+in any of the following three ways.
+\begin{description}[leftmargin=1em]
+\item[Clique.] The $t$ data starts form a clique. Take $R$
+supported records, each with a full record path of length $D$
+pointing from its start to the record's three tuple objects and
+label. Add $R$ unrestricted positions.
+\item[Row.] Choose one row of Table~\ref{tab:compete}. If its
+entries sum to $a$, take the indicated objects, $R$ additional
+unrestricted positions and one more data path of length $C-R-a$.
+\item[Extra path.] Take $R$ full record paths and one more of
+length $D-1$. This uses $RD+D-1=C$ positions.
+\end{description}
+In these three alternatives the marker path is shared by all
+records. All positions are distinct and together exhaust the set. A shorter path can be a prefix of a longer one.
+Only the clique alternative constrains adjacency or requires
+records to be specified by the record starts. A set counts once,
+regardless of how many descriptions it has.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}crrrrrrrl@{}}
+\toprule
+ & $X$ & $A$ & $B$ & $Z$ & Labels & Keys & Free & Used when\\
+\midrule
+1 & $2R$ & $2R$ & $R$ & 0 & $R-h$ & 0 & 0 & \eqref{eq:normal} holds\\
+2 & $R$ & $2R$ & $R$ & 0 & $R$ & 0 & $R/200$ & $N_X<n^{2\alpha}$\\
+3 & $2R$ & $R$ & $R$ & 0 & $R$ & 0 & $R/200$ & $N_A<n^{2\alpha}$\\
+4 & $2R$ & $2R$ & 0 & 0 & $R$ & 0 & $R/200$ & $N_B<n^{2\alpha}$\\
+5 & $2R$ & $2R$ & $R$ & 0 & 0 & $dR$ & $R/200$ & $m<p^d n^\alpha$\\
+6 & $2R$ & $2R$ & 0 & $R$ & $R-h$ & 0 & 0 & $N_Z>n^{\epsilon/2}N_B$\\
+\bottomrule
+\end{tabular}
+\caption{Each row specifies numbers of positions, with free
+positions unrestricted. The last column is used only in the proof.
+The rule permits every row without inspecting the host sizes.}
+\label{tab:compete}
+\end{table}
+
+The row lengths satisfy $0<a<Rw_i$ and $0<C-R-a<L$.
+The first row nearly realizes $(mF)^R$ choices, sacrificing
+$h$ labels. A stopping computation costs the clique alternative
+a larger factor. The other rows compensate when the sizes needed
+for Lemma~\ref{lem:decr} fail. The extra path will let us decide
+positivity in polynomial time.
+
+\subsection{If the machine stops}\label{sec:stop}
+
+We first estimate within a factor $f(i,\text{stopping time})(n+1)^c$
+for an absolute $c$. We call such an estimate \emph{rough}.
+Lemma~\ref{lem:boost} below upgrades it to an FPTRAS.
+Assume $n\ge2k_i^{\rm bin}$ and that $n$ exceeds the cutoff in
+Lemma~\ref{lem:decr}, counting directly on smaller hosts.
+
+\paragraph{Violations.}
+A basic violation on $c'$ objects can be found by enumeration.
+Every extension counts, so the total number of sets is a rough
+estimate, within a parameter factor times $n^{c'}$. Otherwise
+there are at most $n$ marker paths. For each, look for a local
+violation by enumerating at most $c_0$ additional objects and
+parameter-bounded choices of bit positions. If one occurs,
+the count lies between
+\[
+ \binom{n-b_i-c_0}{K-c_0}
+ \quad\text{and}\quad n\binom{n-b_i}{K}.
+\]
+Indeed the violation extends freely and every accepted set needs
+a marker path. The ratio has an absolute polynomial exponent.
+Return zero if there is no marker path. Henceforth no induced
+substructure can have a violation.
+
+\paragraph{Colourful tests.}
+The union of the row and extra path alternatives has an FPTRAS
+by colourful decision. Try all assignments of the $k_i^{\rm bin}$
+colours to the positions. Each path can be checked separately by
+enumerating its start, as can each single position of prescribed
+sort. Distinct colours guarantee disjointness.
+
+If the host has at most $t$ full data paths, the same method works
+for the whole rule. A clique witness must use exactly $t$ such
+paths, so check the forced starts for a clique. Try every marker
+path. For a fixed colour assignment each supported record can now
+be tested independently by enumerating the start of its record
+path. Its pointers determine the tuple objects and label, hence
+the points and all required slots and keys. These tests have an
+absolute polynomial exponent.
+
+\paragraph{At least $t+1$ full data paths.}
+Let $Y$ count the union of the row and extra path alternatives.
+We bound the number of clique witnesses by a parameter factor
+times $Y$, so a factor-two estimate of $Y$ suffices. Assume some
+clique witness exists. It supplies enough objects for every row,
+including at least $(8+b_i)R\ge dR$ keys and $R$ labels.
+
+Fix a marker path. There are at most $W^R n^{t+R}$ clique
+descriptions since a record with its label determines at most one
+record start. For a row, fix $t+1$ full data paths, using the
+required prefix of the last. Up to parameter factors the number
+of descriptions is at least the product of the indicated powers
+of the sort sizes, using $n$ for every free position including
+the extra $R$. Indeed we choose without replacement and at least
+$n/2$ objects remain for the unrestricted choices. Each set has
+at most $(k_i^{\rm bin})!$ descriptions for a fixed alternative
+and row even after summing over marker paths.
+
+In units of $(mF)^R n^R$, the clique upper bound is at most
+$n^t$. If \eqref{eq:normal} holds, Lemma~\ref{lem:decr} lowers
+this to $n^{t-\eta R}$ and row 1 gives at least $m^{-h}\ge n^{-h}$
+up to a parameter factor. Otherwise use the indicated row in
+Table~\ref{tab:compete}. The respective lower bounds in the same
+units, again suppressing parameter factors, are
+\[
+\begin{array}{ll}
+\text{rows 2--4} & n^{(1/200-2\alpha)R},\\
+\text{row 5}     & (p^d/m)^R n^{R/200}\ge n^{(1/200-\alpha)R},\\
+\text{row 6}     & (N_Z/N_B)^R m^{-h}\ge n^{\epsilon R/2-h}.
+\end{array}
+\]
+Here $p,N_Z\ge1$ by the assumed witness. All three exponents
+exceed $t$, and $\eta R-h>t$. This proves the rough bound.
+
+\subsection{If the machine runs forever}\label{sec:grid}
+
+Let the input for $t$-Clique have $v$ vertices. Set $q=v+q_0(i)$,
+where the offset will be sufficiently large and computable.
+Use the grid of Theorem~\ref{thm:main}, one marker
+path of length $b_i$ and one length-$L$ data path per input
+vertex. Encode the input graph on the starts. Take one tuple
+object per tuple of each partial relation. Choose a prime
+$q^3<p\le2q^3$ by Bertrand's postulate, using trial division.
+For large $q$ the point and marker domain has size
+$2q+3q^2+b_i<p$. Use all polynomial labels and slots as in
+Section~\ref{sec:bin}. For every ordinary record, including ones
+with repeated arguments, and every label, add one full record path.
+Its start points to the record's three tuple objects and the label.
+These quadruples are distinct.
+
+The construction is valid if $P_i$ runs forever. All basic and local
+checks pass. The number of record paths is between $mF/4$ and $mF$,
+so the size of the binary host satisfies
+\[
+ m=p^{14}=\Theta(q^{42}),\qquad F=q^6,\qquad
+ q^{48}/4\le n\le f(i)q^{48}.
+\]
+Indeed there are also $(2q+3q^2+b_i)m$ slots, $O(q^4)$ tuple objects,
+and the other sorts meet the bound. Writing even all binary tables
+takes time $f'(i)(v+1)^{O(1)}$. There is no need to test whether
+$P_i$ ever stops. Only a computably bounded prefix of its computation
+is used for this host.
+
+\paragraph{With a clique.}
+Fix the corresponding data paths. There are at least $c_R q^{6R}$
+ways to take $R$ ordered disjoint ordinary records with all eight
+positions distinct in each. Indeed $w=x+y-1$, $f=a+d'-1$ in the
+two auxiliary sums and $z=ax+b$ in the grid, where $d'$ denotes
+the second summand of $a$. A positive constant fraction of the
+$q^6$ choices is in range. An internal equality on one sort, or
+hitting any one previously used point in any position, removes
+at most $O(q^5)$ choices by these equations. For instance, fixing $z$
+determines $b$ once $x,a$ are chosen. For sufficiently large $q$
+at least $q^6/8$ choices therefore remain at each of the $R$ steps.
+
+Choose independent uniform polynomial labels for these records.
+At any two distinct evaluation points the two values of a random
+polynomial are independent uniform field elements, by its constant
+and linear coefficients. For different records the choices are
+independent even on the same marker. The probability of any repeated
+key or any repeated label is at most
+\[
+       \binom{(8+b_i)R}{2}/p+\binom R2/m .
+\]
+This is at most $1/2$ for large $q$. Every remaining choice gives
+all required distinct objects, including the record paths.
+The $R$ unrestricted positions have at least $(n/2)^R$ ordered
+choices for large $q$. After allowing for the at most
+$(k^{\rm bin}_i)!$ ordered descriptions, the count from the clique alternative is
+at least
+\[
+  Y:=c_i q^{48R} n^R,\qquad
+  c_i=\frac{1}{2\cdot 16^R (k_i^{\rm bin})!}.
+\]
+
+\paragraph{Without a clique.}
+Only the row and extra path alternatives remain. In the table itself the number of
+ordered choices in rows 1 and 6 is at most $f(i)q^{48R-42h}$.
+Rows 2 and 3 each save at least $(1-48/200)R$ in the exponent
+relative to $48R$, row 4 saves $(2-48/200)R$, and row 5 saves
+$(3-48/200)R$ since $p^{13}=O(q^{39})$. Each saving exceeds
+$42h$. The data padding costs at most $q^{t+1}$. The row alternative
+therefore gives at most $f'(i)q^{48R-42h+t+1} n^R$.
+
+The extra path alternative uses at most $q^t(mF)^{R+1}$ choices. This is at most
+$f''(i)q^{48R+48+t}$, which also meets the preceding bound up
+to a parameter factor, since $n\ge q^{48}/4$ and
+$48<48R-42h$. Since $42h>t+1$, the total is smaller than
+one eighth of the yes lower bound after increasing $q_0(i)$.
+All constants can be computed using the explicit sort sizes,
+the union bound above, and a factorial for the ordered descriptions.
+This gives the required gap at scale $Y$.
+
+\section{One property of uncoloured graphs}\label{sec:graph}
+
+Represent an object by a packet with $b$ roles, one centre and
+$b-1$ ports. For each binary predicate reserve a separate ordered
+pair of distinct ports. Its bit on $(u,v)$ is the edge from the
+first port of $u$ to the second of $v$, so both directions and
+diagonal values can be stored. Unary bits use separate pairs
+within the packet. The signature is fixed, hence $b$ is constant.
+
+\paragraph{The anchor.}
+Choose a constant $a>b+3$ with $\binom a2\ge b$.
+An anchor consists of an ordered clique $c_1,\ldots,c_a$ together
+with $j$ leaves attached to $c_j$ for each $1\le j\le a$.
+Use the induced graph on these positions, so the leaves are
+independent and have just their indicated neighbour in the clique.
+Write $a_0=a+a(a+1)/2$ for the number of anchor positions.
+Assign the roles distinct two-element subsets of the clique indices.
+For a fixed anchor a vertex outside it has a given role if its
+neighbourhood in the clique is exactly that subset. Unassigned
+vertices will be ignored.
+
+\paragraph{Packets.}
+For each port role require that the graph of its edges to the
+centres has maximum degree one on both sides. A violation is
+witnessed by the anchor and three further vertices. Each centre
+having one such neighbour in every port role then specifies a
+complete packet. Complete packets are disjoint. They form the
+universe of the binary structure for this anchor, using the port
+rules above. An induced subset containing the anchor cannot create
+a new packet if the full host passes the degree checks. In
+particular a union of packets with the anchor decodes to exactly
+the corresponding induced binary substructure.
+
+\begin{center}
+\begin{tikzpicture}[x=1.08cm,y=.72cm,
+  c/.style={circle,draw,fill=gray!12,minimum size=13pt},
+  p/.style={circle,draw=accent,fill=pale,inner sep=2pt}]
+\foreach \x/\name in {0/u,5/v}{
+  \node[c] (c\name) at (\x,0) {$\name$};
+  \foreach \y/\j in {-1.5/1,-.5/2,.5/3,1.5/4}{
+    \ifnum\x=0 \def\shift{1.35}\else\def\shift{-1.35}\fi
+    \node[p] (\name\j) at (\x+\shift,\y) {};
+    \draw[gray] (c\name)--(\name\j);
+  }
+}
+\draw[very thick,accent] (u4)--(v3);
+\draw[very thick,ink] (u3)--(v4);
+\draw[thick] (u1)--(u2);
+\node[left=2pt] at (0,-1.05) {\small unary bit};
+\draw[gray,->] (0,-1.05)--(1.22,-1.05);
+\node[accent] at (2.5,2.1) {\small $R(u,v)$};
+\node[ink] at (2.5,.03) {\small $R(v,u)$};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Acceptance.}
+Use graph orders
+\[
+                 k_i=a_0+b k^{\rm bin}_i .
+\]
+Reject at every other order. Accept if an anchor exhibits a
+degree-check violation. Otherwise accept if some anchor together
+with complete packets exhausts the set, and their decoded binary
+structure satisfies the rule at $k^{\rm bin}_i$. This is a fixed
+computable isomorphism-invariant Boolean property. In particular
+the definition does not use a supplied partition of any input.
+One can generate the active orders until reaching or passing
+the order of the graph being tested.
+
+\paragraph{Arbitrary hosts.}
+Enumerate the anchors in polynomial time with a constant exponent.
+If a degree-check violation exists, free extension gives a
+polynomial-factor estimate just as in Section~\ref{sec:stop}.
+Otherwise, for each anchor compute a rough estimate of the binary
+count there at a certified stopping index. The sum of the actual
+binary counts is between the graph count and $k_i!$ times that
+count. Every represented set contains the anchor, and its complete
+packets are uniquely determined for that anchor. All estimates
+can be made simultaneously good by a union bound, using independent
+medians with logarithmic overhead. Apply Lemma~\ref{lem:boost}
+to the resulting rough estimator on graphs.
+
+\paragraph{Intended hosts.}
+Conversely represent any of the binary structures in
+Section~\ref{sec:grid} by one anchor and one packet per object.
+Use just the described edges and no edges between vertices of
+the same role. Every clique outside the anchor clique and its leaves
+has order at most $b$. Each role vertex sees just two anchor clique
+vertices. Each leaf has degree one. Consequently the designated
+clique is the only $a$-clique. The distinct numbers of leaves,
+which are the only vertices with just one neighbour in this clique,
+force its order and the full anchor set. The only possible
+variation permutes leaves of a given kind. There are no degree-check
+violations. Thus accepted graph sets at $k_i$ correspond bijectively
+to accepted binary sets at $k_i^{\rm bin}$, with no counting
+multiplicity from permutations of anchor leaves. This transfers the gap without loss.
+
+\subsection{Polynomial-time detection}\label{sec:polynomial}
+
+Suppose the descriptions of $P_i$ are produced in polynomial
+time in $i$. Use cumulative sums of the required code lengths
+and fixed test bounds for $b_i$. They grow at most polynomially.
+Reject $k>|V(G)|$ and generate active orders up to the first one
+reaching or passing $k$. This takes polynomial time since $k_i$
+are strictly increasing and polynomial in $i$.
+
+Enumerate the possible anchors of Section~\ref{sec:graph} and
+test for degree violations. If none occur, solve the binary
+positivity problem for each anchor with enough complete packets.
+Basic and local violations can be found in polynomial time.
+After the basic checks a marker path is specified by its start,
+and outside it each test needs an absolute constant number of
+objects and bit positions. The transition table is explicit.
+Any violation has room for a free extension at the target order.
+
+Suppose the binary host has enough objects and passes all checks.
+Require at least one marker path. Test each row separately.
+Check the prescribed sort counts, the existence of at least $t$
+full data paths and at least $t+1$ data starts supplying paths
+of the shorter length. These conditions suffice since the paths
+are disjoint and the other positions are unrestricted. Similarly
+the extra path alternative tests for $t$ full data paths, $R$ full record paths
+and $R+1$ record starts supplying paths of length $D-1$.
+
+If both tests fail, a clique witness is possible only when the numbers
+of full data and full record paths are \emph{exactly} $t$ and
+$R$. Fewer cannot suffice. More full data paths
+would allow row 1 using the sort counts of a clique
+witness, while more full record paths would allow the extra path alternative.
+Consequently all the required paths except the marker are
+forced. Check the clique on the data starts. For each possible
+marker path read the records specified by the record starts,
+checking all requirements, including disjointness. The remaining
+$R$ positions are unrestricted. This is polynomial time and
+does not use a stopping-time bound. Applying detection when the
+whole graph has order $k$ proves polynomial recognition as well.
+
+\subsection{Upgrading a rough estimate}\label{sec:boost}
+
+We finish the algorithm using self-reducibility, in the spirit of
+Sinclair and Jerrum~\cite{SJ}. We include the argument to track
+the exponent in the host size.
+
+\begin{lemma}\label{lem:boost}
+For induced counts suppose there is a uniform randomized
+algorithm obtaining a factor $F=f(k)(n+1)^c\ge1$ estimate on every
+$n$-element host with success probability at least $3/4$, in FPT time, with $f$ computable and $c$ absolute. Then there is an FPTRAS. Extra fixed parameter information,
+such as a certified stopping time, can be included in $f$ and in
+the running-time bound.
+\end{lemma}
+
+\begin{proof}
+The goal is to sample a manageable number of paths through
+a deletion tree. Rough estimates guide the sampling, but the
+terminal values use exact counts.
+
+Assume $n>k$, handling smaller hosts directly. Root the tree at
+the input. Each child deletes a single element. Retain the history
+and stop at order $k$. At a node $x$ with $u$ remaining
+elements the number $L(x)$ of accepting descendant leaves is
+$(u-k)!$ times its induced count. Use a single random tape for
+amplified rough estimates on canonical representations of all
+induced subhosts. Give each failure probability at most $2^{-n}/100$
+by medians. A union bound shows that with probability at least
+$0.99$ every estimate is valid, although we evaluate only those
+needed. Condition on such a tape. Multiply by the corresponding
+factorials to get weights $w(x)$ satisfying
+$L(x)/F\le w(x)\le F L(x)$, using exact weights at leaves
+by evaluating the property in time depending only on $k$.
+If the root weight $w_0$ is zero, return zero.
+
+Write $L_0$ for the root mass. Set
+$Q=\lceil 200(n+1)F^2/\xi^2\rceil$ and let $p(x)=Q w(x)/w_0$
+except that $p$ is one at the root. Start with one root copy.
+For each copy of a node $x$ and each positive-weight child $y$
+make, independently, a randomly rounded number of child copies of
+mean $p(y)/p(x)$. Round to the two adjacent integers with this
+mean, with variance at most the mean. By induction each node has expected
+multiplicity $p(x)$. Since $\sum_{y\text{ child of } x}L(y)=L(x)$,
+the sum of $L(x)/p(x)$ over the current
+copies is a martingale starting at $L_0$. By independence and the
+mean multiplicities the variance contribution of a layer is at most
+\[
+  \sum_{y\text{ in layer},\,L(y)>0}L(y)^2/p(y)
+  \le Fw_0\sum_y L(y)/Q\le F^2L_0^2/Q .
+\]
+Thus the terminal value, computable since positive leaves have
+mass one, divided by $(n-k)!$ has relative error at most $\xi$
+except with probability at most $1/200$ by Chebyshev.
+
+Summing $p(x)$ over a layer gives expected size at most $QF^2$
+since the masses $L(x)$ there sum to $L_0$. Abort when a layer
+would exceed $200(n+1)QF^2$ or a weight is invalid in format.
+Markov's inequality and a union bound give at most $1/200$ extra
+failure on a good tape. Rational rounding can use uniform integers
+by rejection from the next power of two, aborting after enough
+attempts per draw to lose at most $1/100$ over the work cap.
+All numbers have FPT bit lengths, and the work has polynomial
+dependence on $1/\xi$ with absolute exponent. Use independent
+medians for the desired failure probability.
+\end{proof}
+
+This proves Proposition~\ref{prop:switch} subject to the incidence
+bound. Only the proof of that bound remains.
+
+\section{The local constraints}\label{sec:local}
+
+We now prove Theorem~\ref{thm:main}. In the grid a level will be
+the integer part of the logarithm of a distance. In an arbitrary
+structure levels need only obey local comparisons. A marked step
+between levels allows one step of computation. After a halt, all
+runs of such steps are short, so we can merge each run and obtain
+a tree with bounded branching. The same argument will apply to
+the levels themselves.
+
+\subsection{Two systems of levels}
+
+Give $X,A,Z$ separate total orders. All unordered distinct pairs
+within one of these sorts share a total preorder of levels. Denote
+the level of a pair by $L(u,v)$ and the ordered set of levels by
+$\cR$. We give the formal meaning of this shorthand below. Distances
+between equal points are denoted by $\bot$, below every level and
+never a member of $\cR$.
+
+There is a marked step relation on $\cR$. A step $r\to s$ may occur
+only if $r<s$ with no represented level strictly between. A step
+is not required between consecutive levels. For each of the three
+sorts, whenever $u<v<w$, put
+$p=L(u,v)$, $q=L(v,w)$, $r=L(u,w)$. Require
+\begin{equation}\label{eq:split}
+  r\ge\max(p,q),\qquad
+  r>\max(p,q)\ \Longrightarrow\ \max(p,q)\to r,\qquad
+  p=q\ \Longrightarrow\ r>p.
+\end{equation}
+Repeat this construction with $\cR$ itself as a single ordered sort.
+The levels of pairs of distinct members of $\cR$ form a second ordered
+set $\cD$, with its own marked steps. Impose \eqref{eq:split} on
+$\cR$ using these second levels. Again use $\bot$ for equality.
+
+Here is a rule for a partial addition on three ordered sorts with
+a common level system. For two of its triples $(u,v,w),(u',v',w')$
+put $p=L(u,u')$, $q=L(v,v')$, $r=L(w,w')$, using the corresponding
+level system. Demand
+\begin{align}
+ &p=q=\bot\ \Longrightarrow\ r=\bot,\nonumber\\
+ &r>\max(p,q)\ \Longrightarrow\
+       \max(p,q)\ne\bot\ \text{ and }\ \max(p,q)\to r,
+       \label{eq:add}\\
+ &u\le u',\ v\le v'\ \Longrightarrow\
+       w\le w'\ \text{ and }\ r\ge\max(p,q).\nonumber
+\end{align}
+Also require
+\begin{equation}\label{eq:dom}
+ p>q,\ u<u'\ \Longrightarrow\
+ (q\to p)\ \text{ or }\
+ \left[w<w'\text{ and }(r\ge p\text{ or }r\to p)\right],
+\end{equation}
+and the same with inputs exchanged. A step involving $\bot$ is
+always false. Use \eqref{eq:add} and \eqref{eq:dom} for both
+$\Sigma_X$ and $\Sigma_A$ in the first system.
+
+\subsection{Crossings produce sums in the second system}
+
+Require that $(x,a,b)$ determines at most one $z$ in $E$, and
+$(x,a,z)$ determines at most one $b$. Consider every configuration
+\begin{equation}\label{eq:fork}
+  (x,a,b,z),\quad (x',a,b,z_0),\quad
+  (x',a',b',z_0),\quad (x,a',b',\widetilde z)
+       \quad\text{in }E,\qquad x\ne x',\quad a\ne a'.
+\end{equation}
+Require $z\ne\widetilde z$. Give this ordered configuration one bit
+of colour. For each fixed colour the resulting triples of ranks
+\begin{equation}\label{eq:rankop}
+  U=L(x,x'),\qquad V=L(a,a'),\qquad W=L(z,\widetilde z)
+\end{equation}
+must satisfy \eqref{eq:add} and \eqref{eq:dom} for the \emph{second} system. This is
+imposed by comparing any two configurations of that colour.
+
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=.72cm]
+\draw[gray,dashed] (-1,-.2)--(-1,3.8) (2,-.2)--(2,3.8);
+\draw[accent,thick] (-1.6,1.35)--(2.6,3.45);
+\draw[ink,thick] (-1.6,1.95)--(2.6,-.15);
+\fill (-1,1.65) circle (2pt) node[left=20pt] {$(x',z_0)$};
+\fill (2,3.15) circle (2pt) node[right=7pt] {$(x,z)$};
+\fill (2,.15) circle (2pt) node[right=7pt] {$(x,\widetilde z)$};
+\node at (.3,3.1) {$(a,b)$};
+\node at (.3,.3) {$(a',b')$};
+\end{tikzpicture}
+\end{center}
+The drawing shows the intended model. Only the four incidences and
+the indicated comparisons are used as constraints.
+
+\subsection{Bounding runs of marked steps}
+
+For each of the two systems separately, use one tableau symbol for
+each triple $(o,i,j)$ of levels of that system with $i,j\ge o$.
+These three coordinates mean origin, time and tape position.
+Take a standard deterministic machine with one semi-infinite tape,
+a left boundary, and head initially at its first cell. A cell symbol
+specifies the tape letter and optionally the machine state. Exclude
+a halting state. For $i=o$ require initial blank symbols, with the head
+in the initial state at $j=o$. For $i\to i'$ require the next symbol
+at $(o,i',j)$ to be the deterministic local update whenever
+both neighbour cells are present via marked steps
+$j^-\to j\to j^+$ with $j^-\ge o$. At $j=o$ use the left boundary rule
+with only $j\to j^+$ required. These local updates use the scanned
+letter and head state in a cell and its two neighbours. They can be
+specified arbitrarily on impossible triples of symbols.
+
+If the machine stops in $h$ steps, a chain of $2h+3$ consecutive
+levels linked by steps is impossible. Use its first level as origin.
+The initial row is forced. Inductively the $i$-th row, indexed from
+zero within the chain, agrees through position $2h+2-i$ with the
+actual run. At time $h$ this includes the halting head, a
+contradiction. The argument works even though a structure can omit
+all step links across many gaps. In what follows write $H=2h+3$.
+
+All these requirements are genuinely universal. The ranks in $\cR$
+are equivalence classes of pairs, and the ranks in $\cD$ are classes
+of pairs of such pairs. Use relation symbols on representatives,
+with axioms for total preorders, symmetry and invariance under
+equivalence of representatives. For example a tableau symbol on
+$\cD^3$ uses at most twelve original positions. Use finitely many
+predicates with exactly one true, or bits with a test that the word
+is valid. Prohibiting an intervening level on a marked step is a
+universal condition on three representatives. All comparisons,
+including those for two configurations in \eqref{eq:fork}, use a
+bounded number of positions. There is no axiom requiring a new point
+or a representative that has not already been supplied.
+
+\subsection{Integer realizations}
+
+Take $X,A=[q]$, $B=[q^2]$, $Z=[2q^2]$, where $[m]=\{1,\ldots,m\}$.
+Take $z=ax+b$ and the auxiliary sums $w=x+y-1$, $f=a+d'-1$
+whenever in range. Each auxiliary
+sum admits $q(q+1)/2$ input pairs independently of $b$. This proves
+the record lower bound. The upper bound for arbitrary structures
+follows by the functional requirements.
+
+Take levels $\lfloor\log |u-v|\rfloor$ at both stages and mark steps
+when the integer levels differ by one. The triangle inequality and
+addition of equally directed differences give \eqref{eq:split} and
+\eqref{eq:add}. For \eqref{eq:dom} a difference of level $p$ minus a difference
+of level $q\le p-2$ is positive and of level at least $p-1$.
+For $q=p-1$ we mark $q\to p$. For $q=\bot$ the output difference
+is unchanged. At a crossing,
+\[
+ |z-\widetilde z|=|x-x'|\cdot |a-a'|,
+\]
+so the bit $W-U-V$ is zero or one and both sum rules hold at the
+second stage for each bit separately. For each origin use the true
+computation at the time and space offsets of the corresponding integer
+ranks. All first levels lie between $0$ and $\lfloor\log(2q^2)\rfloor$
+and second levels are bounded by the same quantity. The offsets
+are therefore within the stated time bound. Tabulating all predicates on tuples of bounded arity
+proves the time bound in part (i) of Theorem~\ref{thm:main}.
+
+\section{A counting bound on ordered trees}\label{sec:trees}
+
+Assume $P$ stops. Collapse each connected run of marked steps to
+one level, separately in both systems. Each collapsed level contains
+at most $H$ original levels. Within a sort, the equivalence classes
+at a cutoff consist of points at collapsed distance at most that
+cutoff, where equality is always allowed. Equation~\eqref{eq:split}
+says that for three increasing points the collapsed outside distance
+is exactly the maximum of the two others. This proves transitivity
+and convexity of the classes. They give a tree of successive interval
+partitions, starting with the entire sort and ending with singletons.
+Use a common list of cutoffs on sorts sharing a system, retaining
+nodes with a single child if needed.
+
+Every node has at most $J=2^{H+1}$ children. Indeed choose one
+representative of each child in increasing order. All distances
+between representatives belong to the same run of at most $H$
+original levels. For consecutive intervals of representatives with
+at least $2^d$ gaps, the distance between the outside points is
+at least $d$ levels above the lowest available one. Induct by
+splitting into two intervals, each with at least $2^{d-1}$ gaps.
+If the two resulting distances are equal, \eqref{eq:split} gives a
+strict increase. If they differ, the larger is already high enough.
+
+On the trees, \eqref{eq:add} implies that the output node is
+determined by the two input nodes at every common cutoff. Indeed the
+output distance after collapse is at most the maximum of the two
+input distances. Conditional on the parent nodes of the two inputs,
+the output child is a strictly increasing partial operation on their
+ordered child lists, in the following sense. For comparable pairs
+of child indices, with at least one strict inequality, their outputs
+increase strictly. When both input children increase, this follows
+from the last line of \eqref{eq:add}. If the first child increases
+and the other stays fixed, $p$ is strictly higher than $q$ even
+after collapse. The first alternative of \eqref{eq:dom} is then
+impossible, so the output increases and its collapsed distance is
+at least that of the first input. The symmetric argument covers a
+strict increase in the other child alone.
+In particular the map is injective in each coordinate separately.
+
+\subsection{An inequality at a single split}
+
+For a parent triple, the used child triples form the graph $T$
+of a strictly increasing partial operation. Write their indices as
+$i,j,k$. Every two indices determine the third. For example, in
+a fixed row $i$ the output $k$ increases strictly with $j$.
+Take three probability vectors $p,q,r$ on the child lists, each
+of length at most $J$, and put
+\[
+  \Lambda_a(T)=\sum_{(i,j,k)\in T}(p_i q_j r_k)^a .
+\]
+We will improve the exponent $2/3$ in two ways. A small
+improvement at every split will rule out dense sums of levels.
+A larger improvement when one child carries nearly all the mass
+will force many balanced splits in $X$ and $A$. For $J\ge2$ set
+\[
+ \zeta=(8J^2)^{-5},\qquad \kappa=\zeta^4,\qquad
+ \nu=\kappa/(1000J^7).
+\]
+
+\begin{lemma}\label{lem:gain}
+For every such $T$ we have $\Lambda_{2/3}\le1$.
+If $\max_i p_i\ge1-\kappa$, then even $\Lambda_{3/5}\le1$.
+In all cases $\Lambda_{2/3-\nu}\le1$.
+\end{lemma}
+
+\begin{proof}
+For each triple apply the arithmetic-geometric mean inequality to
+the three numbers $p_i q_j,p_i r_k,q_j r_k$. The sum of each kind
+is at most one by injectivity of the pair projections. This proves
+the first bound.
+
+Suppose $p_{i_0}\ge1-\kappa$. If $\max q_j\le1-\zeta$, row $i_0$
+at exponent $3/5$ contributes at most
+\[
+ (1-\zeta)^{1/10}
+ \sum_{(i_0,j,k)\in T}\sqrt{q_j r_k}
+ \le (1-\zeta)^{1/10}\le1-\zeta/10
+\]
+by Cauchy--Schwarz. The same holds if $\max r_k\le1-\zeta$.
+All other rows together contribute at most
+$J^2\kappa^{3/5}\le\zeta/10$.
+
+Otherwise let $\delta$ be the largest of the three deficits of
+the maximum entries from one. Then $\delta\le\zeta$. If the
+triple of maxima is absent, every term is at most $\delta^{3/5}$
+and $J^2\zeta^{3/5}<1$. If present, every other triple differs
+in at least two entries. Hence
+\[
+ \Lambda_{3/5}\le(1-\delta)^{3/5}+J^2\delta^{6/5}
+ \le 1-3\delta/5+\delta/8\le1 .
+\]
+This proves the second bound.
+
+For the last bound we may now assume $\max_i p_i\le1-\kappa$.
+There are two rows $i_0<i_1$ with $p_{i_l}\ge\kappa/J$.
+We claim that
+\begin{equation}\label{eq:deficit}
+         1-\Lambda_{2/3}\ \ge\ \kappa/(100J^5).
+\end{equation}
+The left side includes one third of every missing pair mass,
+such as $p_i q_j$ if there is no entry in row $i$ at $j$.
+It also includes at least
+\[
+             \tfrac13 p_i(\sqrt{q_j}-\sqrt{r_k})^2
+\]
+at every present triple. Indeed for any nonnegative $a,b,c$,
+$a+b+c-3(abc)^{1/3}\ge(\sqrt a-\sqrt b)^2$ by applying
+the same arithmetic-geometric mean inequality to
+$\sqrt{ab},\sqrt{ab},c$.
+
+If \eqref{eq:deficit} fails, in either of the two indicated rows
+every column and every output of mass at least $1/(4J^2)$ is used.
+Indeed a missing one costs at least $\kappa/(12J^3)$.
+Also each entry there has
+$|\sqrt{q_j}-\sqrt{r_k}|<1/(4J^2)$, as a larger or equal
+discrepancy costs at least $\kappa/(48J^5)$.
+Start at a column $j$ of mass at least $1/J$. Follow row $i_1$
+to its output $k$, then look for that same output in row $i_0$.
+Its column must be strictly larger than $j$, by strict increase
+on comparable pairs. Repeat. All $2J$ moves are possible since
+the square root of the current mass stays at least
+$1/J-2J/(4J^2)=1/(2J)$.
+This would give $J+1$ distinct columns, a contradiction.
+
+Finally, lowering the exponent from $2/3$ by $\nu$ increases
+any one term by at most $2\nu$. Indeed for $x\ge0$, weighted
+arithmetic-geometric mean gives
+\[
+  x^{2/3-\nu}=(x^{2/3})^{1-3\nu/2}
+      \le (1-3\nu/2)x^{2/3}+3\nu/2.
+\]
+There are at most $J^2$ terms, so \eqref{eq:deficit} suffices.
+\end{proof}
+
+\subsection{Multiplying the split inequalities}
+
+Take any set of leaf triples obeying the partial operation rules.
+Put a probability distribution on each of the three leaf sets.
+At each depth use the three conditional child distributions
+of the current parent triple. We work with positive-mass leaves,
+so zero-mass parents can be ignored. Choose a permitted exponent
+from Lemma~\ref{lem:gain} separately at each parent triple, and
+give each child triple factor $(p_i q_j r_k)^a$ at that step.
+Starting at mass one at the root, multiply by these factors down
+the tree. The sum of the resulting leaf triple weights is at most
+one, by induction on the depth. For a common exponent $a$, the
+weight at a leaf triple is simply the product of the three
+leaf probabilities raised to $a$.
+
+\begin{corollary}\label{cor:density}
+Fix the branching bound $J$ and a constant $K$. In the second
+system there cannot be $m^2/K$ distinct input pairs of a single
+partial sum operation, all three projections of which have size
+at most $Km$, for arbitrarily large $m$. The cutoff is effective.
+\end{corollary}
+
+\begin{proof}
+Give each projection its uniform distribution and use the common
+exponent $2/3-\nu$. Every triple has weight at least
+$(Km)^{-2+3\nu}$. There are at most $(Km)^{2-3\nu}$ triples,
+so $m^{3\nu}\le K^{3-3\nu}$ would be necessary.
+\end{proof}
+
+\subsection{Many useful splits in the first system}
+
+Put $D=X$ or $A$, $N=|D|$, and $m=\log n$. Call a node
+good for a measure if, conditional on that node, no child has
+probability greater than $1-\kappa$. A globally good node uses
+the uniform measure on all $D$. Every root-to-leaf path has at most
+$C m$ globally good nodes, where $C=1/(-\log(1-\kappa))$.
+Indeed multiply the retained fractions of leaves along the path.
+
+\begin{lemma}\label{lem:splits}
+Let $\pi$ be any probability distribution on $D$ such that each $u$
+in its support has at least $N n^{-2\epsilon}$ partners in $\Sigma_D$.
+Write $\Delta(\pi)=\E_{u\sim\pi}\log(N\pi(u))$. If $g(u)$ counts
+ancestors of $u$ good both globally and for $\pi$, then
+\begin{equation}\label{eq:useful}
+       \E_\pi g(u)\log J
+       \ \ge\ \log N-21\Delta(\pi)-60\epsilon m .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Whenever positive weights $w(u)$ on the support sum to at most
+one, Jensen's inequality gives $\E_\pi\log(w(u)/\pi(u))\le0$.
+We use this observation three times.
+
+Take $r=\lceil Nn^{-2\epsilon}\rceil$ partners per $u$ in the
+support and the corresponding triples of the sum relation. Use
+the uniform law on $D$ for the second input and output. For the
+first input take a measure $\mu$, either the global uniform law or
+$\pi$. Write $B_\mu(u)$ for the sum of $\log(1/p)$ at nodes on
+the path to $u$ bad for $\mu$, where $p$ is the conditional mass
+of the child containing $u$. Use exponent $3/5$ at those nodes
+and $2/3$ elsewhere. Summing the weights of the $r$ triples
+starting at $u$ gives at least
+\[
+          r\big(\mu(u)N^{-2}\big)^{2/3}2^{B_\mu(u)/15}.
+\]
+Indeed the exponent decrease of $1/15$ gains at least the displayed
+factor from the first input alone. These lower bounds sum to at
+most one by the tree inequality. Thus for the global law and
+for $\pi$, respectively,
+\begin{align*}
+ \E_\pi B_{\rm global}/15
+   &\le \log(N/r)+\Delta(\pi),\\
+ \E_\pi B_\pi/15
+   &\le \log(N/r)+\tfrac13\Delta(\pi).
+\end{align*}
+
+Finally give $u$ weight $2^{-B_{\rm global}(u)-B_\pi(u)}J^{-g(u)}$.
+These weights too sum to at most one. At a node good for both
+measures each child has factor $1/J$. At other nodes use the
+child probability for each measure for which the node is bad,
+multiplying the probabilities if both are bad. In each case the
+factors sum to at most one. Thus
+\[
+ \E_\pi g(u)\log J \ge
+   \log N-\Delta(\pi)-\E_\pi(B_{\rm global}+B_\pi).
+\]
+Using $\log(N/r)\le2\epsilon m$ gives \eqref{eq:useful}.
+\end{proof}
+
+\section{Many incidences force too many sums of levels}\label{sec:extract}
+
+We prove part (ii) of Theorem~\ref{thm:main}.
+The plan is to choose two abscissae on a line and then two slopes
+through one of the resulting points. We weight the choices so
+that some incidence sees $\Omega((\log n)^2)$ pairs of
+input levels but only $O(\log n)$ possible output levels.
+Corollary~\ref{cor:density} will then apply.
+
+Suppose
+$M\ge n^{-\epsilon}N_X^2N_A^2N_B$. All implicit constants here
+are computable in $H$ and the fixed $\alpha,\epsilon$. Assume $n$
+sufficiently large. Discard incidences at $x$ or $a$ with fewer
+than an $n^{-2\epsilon}$ fraction of auxiliary summands. This costs
+at most $2n^{-2\epsilon}N_X^2N_A^2N_B$ records. The remaining
+incidence set has at least $\tfrac12 n^{-\epsilon}N_XN_AN_B$
+members. Discard all lines $\lambda=(a,b)$ with fewer than
+$n^{-2\epsilon}N_X$ remaining $x$ coordinates. Let $\mathcal I$
+consist of the surviving incidences and put $I=|\mathcal I|$. Thus
+\begin{equation}\label{eq:I}
+ I\ge n^{-2\epsilon}N_X N_A N_B.
+\end{equation}
+For each retained line let $S_\lambda$ denote its set of $x$
+coordinates. Each $x\in S_\lambda$ specifies one $z$.
+
+\subsection{Choosing the two abscissae}
+
+On each line $\lambda$, take every node $v$ of the $X$ tree good
+both globally and for the uniform law on $S_\lambda$. The latter
+law has $\Delta\le2\epsilon m$. By Lemma~\ref{lem:splits} a random
+$x\in S_\lambda$ has at least $\alpha m/(2\log J)$ such ancestors
+on average. Write $d_v$ for the number of leaves below $v$ and
+$d_{\lambda v}$ for the number there in $S_\lambda$.
+
+Take all ordered pairs $x,x'\in S_\lambda$ below $v$ in distinct
+children. Give the choice $e=(\lambda,x,x')$ weight
+$w_e=1/d_{\lambda v}$. The split $v$ is uniquely determined by $x,x'$.
+For fixed $\lambda,v$ and $x\in S_\lambda$ below $v$ the sum over $x'$ lies between $\kappa$
+and one, by goodness for $S_\lambda$. Thus the total weight $T$ satisfies, with $c=\kappa\alpha/(2\log J)$,
+\begin{equation}\label{eq:T}
+               T=\sum_e w_e\ge c I m .
+\end{equation}
+
+\subsection{Controlling the distribution of slopes}
+
+Let $z_0$ be the coordinate on $\lambda$ at $x'$. Group the choices
+by $G=(x,x',z_0)$ and write $W_G=\sum_{e\in G}w_e$. In each group
+the lines are indexed injectively by $a$, since $(x',a,z_0)$
+determines $b$. Use the law $\pi_G(a)=w_e/W_G$ on these slopes.
+
+We need a bound on the weighted average of $\Delta(\pi_G)$.
+Take $e$ with probability $w_e/T$ and use its group $G$ and split $v$.
+The following factorization separates the numbers of possible
+groups and possible lines.
+\[
+  \sum_G\frac{W_G}{T}\Delta(\pi_G)
+    = \E_e\log\frac{N_A w_e}{W_G}
+    = \E_e\log\frac{N_A}{d_v W_G}+\E_e\log(d_v w_e).
+\]
+We bound the two expectations using
+\begin{align*}
+ \sum_G 1/d_v &\le N_Z C m N_X,\\
+ \sum_e d_v w_e^2 &\le N_A N_B C m N_X .
+\end{align*}
+Indeed there are at most $d_v^2 N_Z$ groups using a split $v$,
+and at most $d_{\lambda v}^2$ choices for a fixed $\lambda,v$.
+Also $\sum_{v\text{ globally good}}d_v\le C m N_X$ by the path
+bound. Apply Jensen separately to the two logarithms and use
+\eqref{eq:I}, \eqref{eq:T} and $N_Z\le n^\epsilon N_B$. This gives
+\[
+ \sum_G\frac{W_G}{T}\Delta(\pi_G)
+   \le \log\frac{N_A N_Z C m N_X}{T}
+     + \log\frac{N_A N_B C m N_X}{T}
+   \le 5\epsilon m + 2\log(C/c).
+\]
+Every slope in these groups has enough auxiliary summands.
+Lemma~\ref{lem:splits} now gives at least $\alpha m/(2\log J)$
+jointly good slope ancestors in expectation over $e$, for sufficiently
+large $n$. Here we use $\alpha-165\epsilon>\alpha/2$.
+
+\subsection{Choosing the two slopes}
+
+Within each group take each node $u$ on the $A$ tree good both
+globally and for $\pi_G$. Write $W_{Gu}$ for the weight in $G$
+below $u$. Take every ordered pair $e,e'$ there with slopes in
+different children, and give it weight
+\[
+                      \frac{w_e w_{e'}}{W_{Gu}}.
+\]
+It specifies a configuration of the form \eqref{eq:fork}.
+For fixed $e,u$ the sum over $e'$ lies between $\kappa w_e$
+and $w_e$. Thus the total weight is at least $c m T\ge c^2 I m^2$.
+
+At the $Z$ split of $z,\widetilde z$, at least one of their two
+children has at most half the leaves of the parent. Call an
+orientation light if its first output $z$ belongs to such a child.
+Keep light orientations. Reversing the ordered lines stays in the
+same group, preserves weight and exchanges the two outputs.
+Hence at least half the weight remains.
+
+\newpage
+\subsection{Fixing one incidence}
+
+Fix a first incidence $(x,a,b,z)$. For any fixed pair of nodes
+$v,u$ in the two choices its total weight is at most one. For each
+$x'$ there is only one possible group, and summing over its $e'$
+costs at most $w_e$. Now sum $1/d_{\lambda v}$ over $x'$.
+Consequently some root incidence uses at least $c^2m^2/2$ distinct
+pairs of split nodes. The first ranks $U,V$ belong to the respective
+runs of those nodes. Distinct nodes on a path come from distinct
+runs. There are at most $HCm$ possible first ranks on globally good
+nodes on each such input path. On the path to $z$ at most $m$
+splits can use a child of at most half the parent mass, so there
+are at most $Hm$ possible output ranks $W$ in light orientations.
+
+Choose one configuration per used pair of split nodes, and then
+retain the more frequent of the two bits of colour. This gives
+at least $c^2m^2/4$ distinct pairs of input ranks, with all three
+projections bounded by $H(C+1)m$. They obey a single partial
+addition in the second level system, contradicting
+Corollary~\ref{cor:density}. To see effectivity directly, one may
+take $K=4/c^2+H(C+1)$ there. The only other size requirements
+are $n^\epsilon\ge 4$ in pruning and
+$(\alpha/2-165\epsilon)m\ge 42\log(C/c)$ in the slope bound.
+This proves Theorem~\ref{thm:main}, completing the construction
+of Proposition~\ref{prop:switch} and the proof of
+Theorem~\ref{thm:answer}.\hfill$\square$
+
+\small
+\bibliographystyle{../linkedtitles}
+\bibliography{../references}
+\end{document}
