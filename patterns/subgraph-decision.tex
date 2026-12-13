@@ -1,0 +1,2211 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=.96in]{geometry}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{123D60}
+\definecolor{accent}{HTML}{006666}
+\definecolor{warm}{HTML}{AE481C}
+\definecolor{pale}{HTML}{E7F4F2}
+\tikzset{
+ dot/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=5.5pt},
+ piece/.style={rectangle,draw=accent,fill=pale,inner sep=0pt,minimum size=8pt},
+ sel/.style={circle,fill=accent,draw=accent,text=white,font=\sffamily\scriptsize\bfseries,inner sep=0pt,minimum size=12pt},
+ mainline/.style={draw=ink,line width=.85pt},
+ pin/.style={draw=warm,densely dashed,line width=.9pt},
+ txt/.style={font=\small\sffamily,text=ink},
+ desc/.style={font=\sffamily\footnotesize,text=ink}}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=accent]{hyperref}
+\hypersetup{pdftitle={Subgraph detection for regular patterns}}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\theenumi}{(\roman{enumi})}
+\renewcommand{\labelenumi}{\theenumi}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\Emb}{\operatorname{Emb}}
+\newcommand{\Cli}{\textnormal{\textsc{Clique}}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\W}{\textnormal{W[1]}}
+\newcommand{\into}{\hookrightarrow}
+\newcommand{\N}{\mathrm N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\ex}{\mathbb E}
+\newcommand{\AstraVersion}{6.3}
+\input{../page-notice.tex}
+\begin{document}
+\vspace*{1.15em}
+\begin{center}
+  {\LARGE Subgraph detection for regular patterns\par}
+\end{center}
+\vspace{.55em}
+
+\begingroup
+\linespread{1.05}\selectfont
+\setlength{\parskip}{.45em}
+\section{The dichotomy}\label{sec:intro}
+
+A matching, a cycle and a clique are all regular graphs. Finding a
+matching of a given size takes polynomial time. Finding a cycle of
+a given length is fixed-parameter tractable by color coding
+\cite{detect-ayz}. Finding a clique of a given order is the standard
+$\W$-complete problem. What happens if we fix an arbitrary family of
+regular patterns, say an infinite sequence of cubic graphs?
+
+All graphs are finite, simple and undirected. Write $|H|=|V(H)|$ and
+$H\into G$ if there is an injection $\varphi:V(H)\to V(G)$ with
+\[
+  uv\in E(H)\quad\Longrightarrow\quad
+  \varphi(u)\varphi(v)\in E(G).
+\]
+Thus extra edges in the host are allowed. For a fixed class $\cH$,
+the problem $\Emb(\cH)$ asks, given $H\in\cH$ and an arbitrary graph
+$G$, whether $H\into G$. The parameter is $|H|$. Membership of $H$
+in $\cH$ is a promise.
+
+
+\begin{theorem}\label{thm:main}
+Let $\cH$ be a recursively enumerable class of regular graphs.
+\begin{enumerate}
+\item If $\cH$ has bounded treewidth, then $\Emb(\cH)$ is
+fixed-parameter tractable.
+\item If $\cH$ has unbounded treewidth, then $\Emb(\cH)$ is
+$\W$-complete.
+\end{enumerate}
+\end{theorem}
+
+The patterns may be disconnected, and their degrees may vary without
+bound. If $(H_i)$ is any computable sequence of cubic graphs whose
+treewidth tends to infinity, hardness holds even for the subsequence
+$H_2,H_4,H_8,\ldots$ or any other infinite computable subsequence.
+
+To see how regularity enters the proof, replace each vertex of an
+$r$-regular pattern by a set of possible representatives. Put edges
+only between sets representing adjacent vertices. If a representative
+has at most one neighbor in each of the $r$ neighboring sets, any
+copy using it must take all $r$ edges. We use these forced edges to
+recover a clique even when the copy skips some sets entirely.
+\endgroup
+
+\paragraph{Previous work.}
+The dichotomy conjecture for embeddings asks whether
+Theorem~\ref{thm:main} holds for every recursively enumerable class
+of graphs. See Grohe \cite{detect-grohe} and Chen, Grohe and Lin
+\cite{detect-cgl}. Lin \cite{detect-lin} proved hardness for complete
+bipartite graphs. Chen, Grohe and Lin proved hardness for grids and
+walls. A grid minor in the pattern does not by itself give a
+reduction. Even if the pattern contains a large grid as a subgraph,
+the input promise may forbid asking about that grid.
+
+For homomorphisms the corresponding parameter is the treewidth of
+the cores \cite{detect-grohe}. All bipartite graphs with an edge
+have the same core $K_2$. For induced embeddings there is a separate
+classification due to Chen, Thurley and Weyer \cite{detect-ctw}.
+For exact counting, the expansion of Curticapean, Dell and Marx
+\cite{cdm} allows one to extract homomorphism counts by taking linear
+combinations of answers. An existence test loses the multiplicities
+needed in that argument. For example, counting $k$-edge matchings
+is $\#\W$-hard \cite{curticapean-matchings-2013}.
+
+\paragraph{More general patterns.}
+For a graph $P$ let $\delta(P)$, $\Delta(P)$ and $\mu(P)$ denote the
+minimum degree, maximum degree and maximum number of common neighbors
+of two distinct vertices, respectively. We set $\mu(K_1)=0$.
+A surface triangulation means the graph of a finite simplicial
+triangulation of a connected closed surface, possibly nonorientable.
+
+\begin{theorem}\label{thm:ordinary}
+Let $\cH$ be a recursively enumerable class of graphs. Fix constants
+$\Delta$ and $g$. Consider the connected components $P$ occurring in
+members of $\cH$ that meet at least one of the following conditions.
+\begin{enumerate}
+\item\label{it:regular} $P$ is regular.
+\item\label{it:incidence} $P$ is bipartite, $\Delta(P)\le\Delta$ and
+$\delta(P)\ge\mu(P)+3$. For $\mu(P)>3$ require
+$\delta(P)\ge\mu(P)+4$.
+\item\label{it:cycles} $P$ is obtained from a cubic graph by keeping
+a spanning $2$-factor with cycles of length at least four and replacing
+each remaining edge by a path of length at least four. All new path
+interiors are disjoint.
+\item\label{it:surface} $P$ is a surface triangulation of Euler genus
+at most $g$ with $\Delta(P)\le\Delta$.
+\end{enumerate}
+If these components have unbounded treewidth, then $\Emb(\cH)$ is
+$\W$-complete. The same conclusion holds if there are bipartite
+components with side sizes $h\le m$, where $h\to\infty$ and
+$|E(P)|/(hm)=h^{-o(1)}$.
+\end{theorem}
+
+For instance, condition~\ref{it:incidence} includes bipartite graphs
+without four-cycles and with degrees between four and $\Delta$.
+In~\ref{it:cycles} the lengths can be chosen independently, with
+arbitrarily large ratios. The density condition includes any positive
+constant density, even when the ratio of the two side sizes is unbounded.
+All reductions in this note are deterministic FPT many-one reductions.
+
+\paragraph{Proof plan.}
+We first prove~\ref{it:regular}. An ordinary copy might use several
+representatives of one vertex and skip others. Section~\ref{sec:double}
+turns such a repetition into a larger set of vertices with almost
+identical neighborhoods in the pattern itself. When many such vertices
+already exist, we use Lin's common-neighbor construction. Either it
+gives the reduction directly or its failure supplies a bipartite
+subgraph inside the pattern. Sections~\ref{sec:gap}
+and~\ref{sec:lists} use this subgraph to bound the number of repeated
+values by a constant and show why this suffices.
+
+Section~\ref{sec:dense} uses the same common-neighbor result for
+dense bipartite graphs. The other cases use different information
+about a copy. We count missing neighborhoods in
+Section~\ref{sec:incidence}, account for the lengths of paths in
+Section~\ref{sec:cycles}, and allow repeated vertices throughout the
+reduction for surfaces in Section~\ref{sec:surface}.
+Section~\ref{sec:transfer} gives ways of passing to larger patterns.
+We return to the role of prescribed vertex classes in
+Section~\ref{sec:cover}.
+
+\section{Encoding a clique}\label{sec:prelim}
+
+A tree decomposition has one bag of vertices at each node of a tree.
+The bags containing a given vertex form a nonempty subtree, and some
+bag contains both ends of each edge. The treewidth $\tw$ is the
+minimum largest bag size minus one. We use treewidth zero for the
+empty graph. Treewidth is minor monotone, and a graph of treewidth
+$w$ is $w$-degenerate. In particular its chromatic number is at most
+$w+1$.
+
+\paragraph{Coloring a small set.}
+On $N$ objects we can realize every assignment of $a$ colors to any
+$t$ distinct objects by a family of at most $f(t,a)(N+1)$ colorings.
+Number the objects in binary. Try all sequences of at most
+$\binom t2$ bit positions and all functions of the selected bits into
+$[a]=\{1,\ldots,a\}$. One distinguishing bit per pair suffices. For
+each $d$, the ratio $(1+\log(N+1))^d/(N+1)$ has a computable bound
+in terms of $d$ alone.
+
+This gives the usual color-coding algorithm \cite{detect-ayz}. Give
+the host $|H|$ colors and try all bijections of pattern vertices to
+colors. A homomorphism respecting the colors is injective. For each
+bag of a width-$w$ decomposition of $H$, store the assignments to the
+bag that extend over its subtree. Test agreement on the intersections
+with the child bags. There are at most $(|G|+1)^{w+1}$ states per bag,
+and one may find the decomposition by exhaustive search on $H$.
+This proves Theorem~\ref{thm:main}(i). For membership in $\W$, take
+one vertex per possible assignment of a pattern vertex to a host
+vertex. Two assignments are adjacent if they use different vertices
+in both graphs and respect the edge condition. A clique of order $|H|$
+is exactly an embedding.
+
+\paragraph{Using the allowed pattern.}
+For any graphs $A,B,J$ we have
+\begin{equation}\label{eq:cancel}
+ A\sqcup J\into B\sqcup J\quad\Longleftrightarrow\quad A\into B.
+\end{equation}
+For the forward implication identify the two copies of $J$ and
+iterate the injection from each vertex of $A$ as long as it lands in
+$J$. Injectivity and finiteness give disjoint paths ending in $B$.
+Adjacent vertices of $A$ reach $B$ at the same step, since each step
+preserves the edge and there are no edges between summands. The
+reverse implication uses the identity on $J$.
+
+In a reduction from $\Cli$ with parameter $k\ge2$ we enumerate $H$
+in the given class until a component $P$ and suitable finite data in
+$P$ have been found. For a test graph $D$ for $P$ we output $H$ and
+$D\sqcup(H-P)$. Multiple alternative tests for $P$ may be joined by
+disjoint union since $P$ is connected. All searches on the pattern
+side depend on $k$ alone. Once termination is proved, their time and
+the order of the pattern are bounded by computable functions of $k$.
+We need no algorithm for deciding membership in the class.
+
+\paragraph{The grid.}
+A binary constraint problem on a graph gives a domain to each vertex
+and a relation on the two domains to each edge. For a $\Cli$ input
+$X$ on $n$ vertices use a $k$ by $k$ grid. A diagonal site takes a
+pair $(u,u)$ with $u\in V(X)$, and an off-diagonal site takes a pair
+$(u,v)$ with $uv\in E(X)$. Horizontal edges require equal first
+coordinates, vertical edges equal second coordinates. The diagonal
+identifies the row choices with the column choices, so the grid is
+feasible exactly when $X$ has a $k$-clique. In a graph containing a
+grid minor, impose equalities on a spanning tree of each branch set,
+use one edge per required contact and leave other edges unrestricted.
+Unused vertices can have singleton domains.
+
+We use the grid minor theorem of Robertson and Seymour
+\cite{modsub-grid}. Every fixed planar graph is a minor of a sufficiently
+large square grid. It is also an \emph{induced minor} of a finer
+grid. Keep a once-subdivided grid by taking the even rows and even
+columns, then delete unused vertices and the midpoints of unused
+edges of a minor model. An induced minor model consists of disjoint
+nonempty connected sets, with edges between different sets exactly
+for adjacent nodes of the modeled graph. By Korhonen's theorem
+\cite[Theorem~1]{detect-korhonen}, bounded-degree graphs of sufficiently
+large treewidth contain any fixed grid as an induced minor.
+
+\paragraph{Cores.}
+We record the easy use of the homomorphism criterion
+\cite{detect-grohe}. A core $K$ of $P$ is the induced graph on a
+smallest image of an endomorphism of $P$. Every endomorphism of $K$
+is an automorphism, since otherwise composing would shrink the
+image. Taking a power gives a retraction $P\to K$ fixing $K$.
+
+If the cores of the selected components have unbounded treewidth,
+put the grid constraints on such a $K$. Make a graph with one vertex
+per variable and possible value, joining allowed pairs over edges
+of $K$. A homomorphism from $K$ projects to an automorphism of $K$
+and hence gives a solution by reindexing. A solution gives a
+homomorphism from $P$ by retraction. Replace each host vertex by
+$|P|$ independent copies, with all edges between copies of adjacent
+vertices. Every homomorphism of $P$ lifts to an embedding, and an
+embedding gives a homomorphism on $K$ by restriction and projection.
+This proves hardness directly. In particular we may assume a fixed
+upper bound $c\ge2$ on the chromatic numbers of the selected
+components whenever needed, since $P$ and $K$ have the same chromatic
+number.
+
+\section{Doubling the number of terminals}\label{sec:double}
+
+Fix a connected $r$-regular component $P$, with $r\ge3$. We give
+the first reduction using only an induced minor of $P$ and an upper
+bound on how many vertices can have $r-1$ neighbors in common.
+The terminals are the vertices that share
+these $r-1$ neighbors.
+
+\subsection{What an embedding forces}
+
+Let $I$ be the incidence graph of a connected binary constraint
+problem. It has a node for each variable and a node for each relation,
+with a link from each relation to each of its two variables. A value
+at a relation node is an allowed ordered pair, called a \emph{record}.
+It prescribes one value at each incident variable. For the grid
+problem, $I$ is a subdivided grid and there are at most $n^4$ records
+per relation.
+
+Take an induced minor model $(C_i)_{i\in V(I)}$ in $P$. Call the
+sets $C_i$ regions and the vertices of $P$ types. Make an ordinary
+graph $D$ as follows.
+\begin{itemize}
+\item Over a type in $C_i$ make one representative per value of $i$.
+Over each type outside the regions make one representative, called
+a singleton.
+\item Put edges only over edges of $P$. Allow all pairs at edges
+touching singleton types. Within a region match equal values.
+Between regions match each record to its prescribed value.
+\end{itemize}
+An assignment satisfying all constraints gives a copy of $P$ by
+taking one representative per type. We call such an edge-preserving
+choice a \emph{section}. The host carries no restrictions on where an
+embedding may put a vertex.
+
+Given an embedding, let $F$ consist of its image vertices and just the
+image edges. Thus $F\cong P$. Say a value \emph{propagates} in its
+region if it occurs throughout the region in $F$, with all edges of
+its copy of the region and all edges from that copy to the adjacent
+singletons.
+
+\begin{lemma}\label{lem:prop}
+Every used record propagates and uses all its prescribed incidence
+edges. If at most one record is used per relation, every used variable
+value propagates as well. If no region admits two propagating values
+in $F$, the constraint problem has a solution.
+\end{lemma}
+
+\begin{proof}
+A representative in a relation region has at most one neighbor over
+each of its $r$ neighboring types. Its degree in $F$ must be $r$.
+Hence it uses every neighboring type, including every neighbor in
+the same region with the same record. Connectedness gives propagation.
+
+If each relation uses at most one record, restrict the host to the
+used vertices. Now the same argument applies at variable types. Thus
+if no two values propagate together, there is at most one used vertex
+per type. There are $|P|$ used vertices, so every type occurs once.
+Projection is a bijective endomorphism of $P$, hence an automorphism
+by edge count. Its inverse reindexes the copy into a section. Each
+region has a common value and every required incidence holds.
+\end{proof}
+
+\paragraph{Why the degree matters.}
+Subdivide one edge $pq$ of a $K_4$ on $p,q,x,z$ with a vertex $y$.
+Keep $p,q$ single and give $x,z,y$ two representatives each. Both
+$p$ and $q$ see both copies of $x,z$. Add $x_0z_0,x_1z_1,py_0,qy_1$.
+There is no section since neither representative of $y$ sees both
+$p$ and $q$. But $(p,q,x_0,z_0,x_1)$ is a copy in the order
+$(p,q,x,z,y)$. The image of $y$ needs only two edges, so the value
+at $x_1$ need not appear at $z$. This example concerns the inference
+from copies to sections in a graph with given types.
+
+\subsection{A smaller model inside a repeated region}
+
+Use the grid incidence graph $I$. Let $T_1=I$. Make $T_d$ for $d>1$
+by attaching to every node of a new $I$ a private copy of $T_{d-1}$
+by one bridge. Call the new $I$ the outer copy. For $b\ge2$ put
+$D_b=\lceil\log_2 b\rceil$. Form $M_b$ from $T_{D_b}$ by attaching
+$D_b$ leaves and one path of length two at \emph{each} node.
+The graph $M_b$ is planar, since each attachment can be drawn in its
+own disk. Its dependence on $k$ is implicit.
+
+\begin{lemma}\label{lem:doubling}
+Suppose $P$ contains $M_b$ as an induced minor and no $b$ distinct
+vertices of $P$ have $r-1$ common neighbors. Then one can reduce the
+grid problem to finding $P$ in an ordinary host.
+\end{lemma}
+
+\begin{proof}
+For $0\le j<D_b$, put $d=D_b-j$. Look for the following data in $P$.
+\begin{enumerate}
+\item An induced minor model of $T_d$, with sets called bags.
+\item For each bag, $d$ vertices called connectors, outside the bags,
+each adjacent to its own bag and to no other bag. All connectors
+are distinct and together form an independent set.
+\item In each bag, $2^j$ vertices called terminals, having $r-1$
+common neighbors outside all bags and connectors. Different bags may
+use overlapping sets of common neighbors.
+\end{enumerate}
+
+At $j=0$ use the main sets in the model of $M_b$. In each leaf set
+choose a connector adjacent to the main set. For the two-edge
+attachment take a shortest path from the main set to the last set,
+within the three involved sets. Add the path to the bag and use its
+last vertex as terminal. The path has length at least two. Only its
+predecessor among all bag vertices and connectors is adjacent to
+the terminal, by shortestness and the induced minor property. This
+leaves $r-1$ neighbors as required.
+
+Choose the largest possible $j$. For each outer node take as its
+region its entire bag together with all bags in its attached copy,
+if any. This gives the model of $I$ for Lemma~\ref{lem:prop}.
+Suppose two different values propagate in one region.
+
+If $d=1$, the two copies of that bag have $2^{j+1}\ge b$ terminals
+sharing the same $r-1$ singletons in $F$. This contradicts the
+hypothesis since $F\cong P$. Otherwise keep the two copies of the
+entire attached $T_{d-1}$. Merge the two copies of each bag by adding
+one of its singleton connectors to their union. It meets both copies
+by propagation. The other $d-1$ connectors for that bag still occur
+and meet the merged bag. All required adjacencies occur in each copy,
+and independence and the contact rule for the connectors prevent
+unwanted adjacencies. The two sets of terminals together have the
+same $r-1$ common singletons outside the new bags and connectors
+(Figure~\ref{fig:double}). Thus $F$, and hence $P$, has the data
+for $j+1$, a contradiction. Lemma~\ref{lem:prop} finishes the proof.
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.1cm,y=.73cm,mainline,>=Latex]
+\foreach \x/\lab in {0/{$A$},7.2/{$A_1$},10.8/{$A_2$}}{
+ \filldraw[fill=pale,draw=accent,rounded corners=3pt]
+   (\x-.9,-.6) rectangle (\x+.9,.6);
+ \node[txt] at (\x,0) {\lab};
+ \foreach \s in {-1,1}{\node[sel,minimum size=7.4pt] at (\x+.54*\s,0) {};}}
+\foreach \t in {-1,1}{
+ \foreach \p in {-1,0,1}{
+   \draw[pin] (.54*\t,-.08)--(.71*\p,-1.85);
+   \foreach \x in {7.2,10.8}{\draw[pin] (\x+.54*\t,-.08)--(9+.71*\p,-1.85);}
+ }}
+\foreach \x in {0,9}{
+ \foreach \p in {-1,0,1}{\node[dot] at (\x+.71*\p,-1.85) {};}
+ \node[desc] at (\x,-2.43) {same $r-1$ neighbors};}
+\draw (0,.6)--(0,1.55);
+\draw (7.2,.6)--(9,1.55)--(10.8,.6);
+\foreach \x in {0,9}{\node[piece] at (\x,1.55) {};
+ \node[desc] at (\x,2.13) {connector};}
+\draw[->,ink] (2,0)--(5.1,0) node[midway,above,desc] {two values};
+\end{tikzpicture}
+\caption{A connector joins the two copies of a bag. All four marked
+terminals see the original common neighbors. The drawing shows just
+one connector and three of the common neighbors.}
+\label{fig:double}
+\end{figure}
+
+\paragraph{Bounded regular degrees.}
+Suppose the regular components of degree at most some fixed $\Delta$
+have unbounded treewidth. Take $b=\Delta+1$. No $b$ vertices have
+even one common neighbor. For $k$ fixed, Korhonen's theorem supplies
+the induced minor $M_b$. We may take $r\ge3$, since components of
+degree at most two have treewidth at most two. This proves the
+bounded-degree case of Theorem~\ref{thm:ordinary}\,\ref{it:regular}.
+
+\section{Large degrees and common neighbors}\label{sec:gap}
+
+We now have regular components of arbitrarily large degree $r$.
+Throughout Sections~\ref{sec:gap} and~\ref{sec:lists}, $k$ is fixed
+while $r$ can grow. By Section~\ref{sec:prelim} we can assume a
+fixed chromatic bound $c$.
+
+\paragraph{Lin's construction.}
+We use Theorem~3.5 of the arXiv version of Lin \cite{detect-lin}.
+Let $k'$ be the least integer at least $k$ with $6\mid k'+1$, and put
+\[
+ s=\binom{k'}2,\qquad T=(k+6)!.
+\]
+Given any required number $m$ depending on the parameter, we obtain
+in FPT time a bipartite graph $(L,R)$ with the following properties.
+If $X$ contains a $k$-clique, some $s$ distinct vertices in $L$ have
+at least $m$ common neighbors in $R$. Otherwise every $s$ distinct
+vertices in $L$ have at most $T$ common neighbors in $R$.
+Indeed, pad $X$ with isolated vertices to order $N$ such that
+$N^{6/(k+6)}>\max\{T,m\}$. This preserves the answer since $k\ge2$,
+and Lin's polynomial-time construction gives the claimed bounds.
+
+\begin{lemma}\label{lem:alternative}
+Suppose $P$ has disjoint independent sets of sizes $s,m$ complete
+to each other. Either we have a reduction to detecting $P$, or we
+can find a nonempty induced bipartite graph $J=(U,V)$ in $P$ with
+\begin{equation}\label{eq:gap}
+ d_J(x)\ge m\ (x\in U),\quad d_J(y)\ge s\ (y\in V),\qquad
+ \left|\bigcap_{x\in S}\N_J(x)\right|\le T
+ \quad(S\subseteq U,\ |S|=s).
+\end{equation}
+The choice is made on $P$ alone for the given $k$.
+\end{lemma}
+
+\begin{proof}
+Search for $J$ exhaustively. If there is none, delete the two
+independent sets $A,B$ of sizes $s,m$ from $P$ and insert $(L,R)$.
+Color $L$ by $A$ and $R$ by $B$. Each inserted vertex also gets all
+neighbors of its color in $P-(A\cup B)$. Take the disjoint union of tests from
+the two coloring families in Section~\ref{sec:prelim}. In a yes
+instance one test gives a copy by assigning the chosen $s$ vertices
+and $m$ common neighbors the prescribed colors.
+
+Every embedding uses an inserted vertex by cardinality. A vertex in
+$L$ has only $r-m$ possible neighbors outside $R$, and a vertex in
+$R$ has only $r-s$ outside $L$. So both sides occur, and their
+preimages induce a bipartite graph with the two degree bounds.
+In a no instance the last bound of \eqref{eq:gap} holds there as
+well by injectivity. This would give the missing $J$.
+\end{proof}
+
+We use two subdivision theorems. Mader \cite{detect-mader} showed
+that sufficiently large average degree forces a subdivision of any
+fixed graph. K\"uhn and Osthus \cite{detect-ko} showed that for
+fixed $t$ and $B$, sufficiently large average degree forces either
+a $K_{t,t}$ as a subgraph or an \emph{induced} subdivision of $B$.
+
+\begin{lemma}\label{lem:smallm}
+For fixed $s,T$ and a fixed graph $B$, every $J$ satisfying
+\eqref{eq:gap} with $m$ sufficiently large contains an induced
+subdivision of $B$.
+\end{lemma}
+
+\begin{proof}
+Equation~\eqref{eq:gap} excludes $K_{t,t}$ for $t=\max\{s,T+1\}$.
+Choose an average degree threshold $a\ge s$ for K\"uhn and Osthus.
+Let $V_+$ consist of the vertices of $V$ of degree at least $a$.
+If at least $m|U|/2$ edges meet $V_+$, then the graph on $U,V_+$
+has average degree at least $2/(2/m+1/a)\ge a$ for $m\ge2a$.
+
+Otherwise at least $m|U|/(2a)$ vertices in $V$ have degree in
+$[s,a)$. On $U$ join pairs having such a common neighbor. This
+simple graph has subgraphs of arbitrarily large average degree as
+$m$ increases. Indeed, if all subgraphs have average degree at most
+a fixed integer $d$, the graph is $d$-degenerate and has at most
+$|U|\binom d{s-1}$ cliques of order $s$, by counting from their
+first vertex. Each of the specified right vertices gives such a
+clique and each clique occurs at most $T$ times, a contradiction.
+
+Take a subgraph of large average degree and choose one common
+neighbor of degree below $a$ as a witness per edge. Sample vertices
+of the subgraph independently with probability $1/2$. Keep an edge
+if its witness sees precisely its two endpoints in the sample.
+Each edge survives with probability at least $2^{-a}$. Comparing the
+expected edge count with the expected sample size gives a nonempty
+sample of arbitrarily large average degree on the retained pairs.
+Apply Mader's theorem there. In $J$ use just the vertices of the
+resulting subdivision and the witnesses of its edges. The witnesses
+are distinct since their sampled pairs are distinct. Both sides are
+independent and there are no unwanted contacts, as claimed.
+\end{proof}
+
+\subsection{Private neighbors on a subdivision}
+
+For $m$ proportional to $r$, we will need extra neighbors that
+can be used one at a time. For $W\subseteq U$ call $y\in V$
+private to $x\in W$ if $\N_J(y)\cap W=\{x\}$.
+
+\begin{lemma}\label{lem:sample}
+Fix $s,T$, $0<\eta\le1$ and $a>0$. Suppose $J$ satisfies
+\eqref{eq:gap}, has maximum degree at most $r$ and $m\ge\eta r$.
+For sufficiently large $r$ there are $W\subseteq U$ and a simple
+graph on $W$ of average degree at least $a$ such that
+\begin{enumerate}
+\item each edge has a witness in $V$ seeing exactly that pair in $W$,
+and
+\item each edge has at least one endpoint with at least $\eta r/2$
+private neighbors.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Group the vertices of $V$ by degree in intervals $[d,2d)$ for
+$d=1,2,4,\ldots$. There are at most $b=1+\lfloor\log_2 r\rfloor$
+groups. For each $x\in U$ take the highest group containing at least
+$h=\eta r/(16b)$ of its neighbors. There is such a group, and fewer
+than $\eta r/16$ neighbors are in higher groups. One group $[d,2d)$
+is chosen by a set $U_0$ of at least $|U|/b$ vertices.
+
+For $x\in U_0$ let $Z_x$ be the other left vertices sharing a neighbor
+with $x$ in this group. By counting sets of $s-1$ such vertices at
+a time and using \eqref{eq:gap},
+\[
+ T\binom{|Z_x|}{s-1}\ge h\binom{\max\{s,d\}-1}{s-1},
+ \qquad |Z_x|\ge c_0d h^{1/(s-1)}
+\]
+for a constant $c_0>0$ depending only on $s,T$.
+
+Discard $z\in Z_x$ sharing at least $\eta r/16$ neighbors with $x$
+over all groups. Only boundedly many are discarded. Indeed, if there
+were $M$ of them for a fixed $M$ with $M\eta/16\ge2s$, they would
+have at least $2sr$ incidences with $\N_J(x)$. At most $T\binom Ms$
+vertices there see $s$ or more of the $M$, so the number of incidences
+is at most $(s-1)r+MT\binom Ms$, impossible for large $r$. At least
+$c_0d h^{1/(s-1)}/2$ choices remain.
+
+Sample all of $U$ independently with probability $p=\eta/(128d)$.
+For a remaining ordered pair $(x,z)$ fix one common neighbor in the
+chosen group. Conditional on $x,z$ being sampled, this witness sees
+a third sampled vertex with probability at most $2dp$. Set aside the
+neighbors of $x$ in higher groups and those seeing $z$, together fewer
+than $\eta r/8$. Among the others the expected number losing privacy
+to a third vertex is at most $2dpr=\eta r/64$. With probability at
+most $1/16$ this loss is at least $\eta r/4$. Thus with conditional
+probability at least $1/2$ the witness works and $x$ has at least
+$\eta r/2$ private neighbors.
+
+Keep successful unordered pairs as edges. Since each pair is counted
+at most twice, the expected edge count divided by $p|U|$, the expected
+number of vertices, is at least
+\[
+ \frac{c_0}{8b}\,p d\,h^{1/(s-1)}.
+\]
+This tends to infinity for fixed $s,T,\eta$. The expected number
+of edges minus $a/2$ times the expected number of vertices is
+positive for large $r$. This proves existence. We find the sample
+by exhaustive search on the pattern.
+\end{proof}
+
+As in Lemma~\ref{lem:smallm}, apply Mader's theorem to the sampled
+graph and insert the pair witnesses. We get an induced subdivision of
+any prescribed graph. If that graph has a pendant path of length two,
+we can truncate the path at a vertex with at least $\eta r/2$ private
+neighbors. Indeed, on the last edge of its realization in the sampled
+graph at least one end has this property. Either end is beyond the
+attachment vertex. This works simultaneously for disjoint pendant
+paths. The private neighbors are disjoint from the pair witnesses
+and have no other neighbors in the model.
+
+\section{Recovering a clique from bounded lists}\label{sec:lists}
+
+In the last case of the regular proof a single vertex will bound
+the number of values in a region by a constant $q$, possibly larger
+than one. We use a constraint problem for which this is enough.
+
+\subsection{Support for each value}
+
+Fix $q\ge1$. For each $S\subseteq[k]$ of size at most $q+1$,
+including the empty set, make a variable with domain the injective
+maps from $S$ to a clique in $X$. Whenever two such sets differ by
+adding one position, use the restriction constraint. The incidence
+graph $I$ of this problem is connected. A $k$-clique gives an assignment.
+
+\begin{lemma}\label{lem:lists}
+Suppose every variable has a nonempty list of at most $q$ values.
+Suppose every listed value has a compatible listed value across
+every incident constraint. Then $X$ contains a $k$-clique.
+\end{lemma}
+
+\begin{proof}
+The lists project onto one another by restriction along inclusions,
+first for one-step inclusions and then by composition. Start at
+$S=\varnothing$. As long as adding some position strictly increases
+the list size, add it. At most $q-1$ additions are possible. Fix
+a listed map at the stopping set $S$. It has a unique listed
+extension to each $S\cup\{i\}$, by surjectivity and equality of list
+sizes. Any two of these extensions come from a single listed map
+on $S\cup\{i,j\}$ since $|S|+2\le q+1$. Thus the choices at all
+positions give distinct pairwise adjacent vertices.
+\end{proof}
+
+The use of lists is motivated by Guruswami, Ren and Sandeep
+\cite{detect-grs}. In their list satisfaction problem a constraint
+needs one compatible pair from its two lists. Here every value gets
+support, which allows the elementary argument above.
+
+\subsection{A bound on the number of records}
+
+For the incidence graph $I$ just defined, use the host from
+Section~\ref{sec:double}. Impose these additional requirements on
+the model of $I$ in $P$.
+\begin{enumerate}
+\item Each region has a distinct vertex outside all regions, its
+guard, with more than $r/(q+1)$ neighbors in the region.
+\item Each variable region consists of a connected nonempty center
+and one additional vertex per incidence, called a port. The ports of
+one region are pairwise nonadjacent. Each port has at least $q+1$
+neighbors in its center. Its one edge to its relation region is the
+only edge for that incidence. All the required contacts with the
+variable's guard are in the center.
+\end{enumerate}
+
+\begin{lemma}\label{lem:guarded}
+Such a model gives a reduction from $\Cli$ to detecting $P$.
+\end{lemma}
+
+\begin{proof}
+Each used record propagates by Lemma~\ref{lem:prop}. At most $q$
+records can occur in a relation region, since $q+1$ of them would
+use more than $r$ edges at its singleton guard.
+
+At a center vertex there is at most one possible neighbor per
+neighboring type. Thus any used value in the center propagates
+throughout the center, using all contacts to ports and singletons.
+If a value occurs at a port, there are at most $q$ used neighbors
+available across its one incidence edge. Omitting all its center
+neighbors would leave at most $r-1-(q+1)+q<r$ available neighbors.
+It therefore occurs in the center as well. The center's guard now
+bounds the number of values by $q$.
+
+Each used port also needs at least one incident record, since it has
+at most $r-1$ other neighbors. Thus every used variable value gets
+support at every incident relation. Conversely every used record
+forces its two values to occur. Some region is used by cardinality,
+so all are used by connectedness of $I$. Apply Lemma~\ref{lem:lists}.
+A clique gives a section as before.
+\end{proof}
+
+\subsection{Turning two copies into guards}
+
+Suppose \eqref{eq:gap} holds with $m\ge\eta r$ for fixed $\eta>0$.
+Put $q=\lceil 2/\eta\rceil$. First test for the model of
+Lemma~\ref{lem:guarded}. If it is absent we build a larger model
+in which two values propagating through one region would give the
+missing model.
+
+Take an outer copy of $I$. Attach by a bridge to each of its nodes
+a private graph made from another copy of $I$ as follows. Keep a
+center vertex per variable and a main vertex per relation. For
+each incidence replace its edge by a port joined to the relation
+vertex by one edge and to the variable center by $q+1$ internally
+disjoint paths of length two. Attach a pendant path of length two
+to each center and each main relation vertex. The bridge ends at
+an inner center. See Figure~\ref{fig:ports}.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.07cm,y=.8cm,mainline]
+\filldraw[fill=pale,draw=accent,rounded corners=6pt]
+ (-.3,-1.34) rectangle (4.38,1.34);
+\filldraw[fill=pale,draw=accent,rounded corners=6pt]
+ (7.94,-1.34) rectangle (11.24,1.34);
+\foreach \y in {-1,-.38,.38,1}{
+ \draw (2,0)--(4,\y)--(5.85,0);
+ \node[dot] at (4,\y) {};}
+\draw (0,0)--(2,0) (5.85,0)--(8.43,0)--(10.9,0);
+\foreach \x in {1,2,9.67}{\node[dot] at (\x,0) {};}
+\foreach \x in {0,10.9}{\node[sel,minimum size=8pt] at (\x,0) {};}
+\node[piece] at (5.85,0) {};
+\node[piece] at (8.43,0) {};
+\node[desc] at (5.85,-.62) {port};
+\node[desc] at (2,-1.82) {variable center};
+\node[desc] at (9.6,-1.82) {relation region};
+\node[desc,above] at (6.98,0) {one edge};
+\foreach \x in {0,10.9}{
+ \foreach \y in {-1,0,1}{
+ \pgfmathsetmacro{\p}{\x<1 ? -1.02 : 11.92}
+ \draw[pin] (\x,0)--(\p,\y);
+ \node[dot] at (\p,\y) {};}}
+\end{tikzpicture}
+\caption{One inner incidence before subdivision, with $q=3$ for
+illustration. The port has four neighbors in the center. The two
+marked terminals acquire private neighbors (dashed) in the sampled
+model. A second copy of either terminal can serve as a guard for
+the first copy enlarged by these neighbors.}
+\label{fig:ports}
+\end{figure}
+
+For large enough $r$, Lemma~\ref{lem:sample} and the observation
+following it give an induced subdivision of this graph, with each
+pendant path trimmed to a terminal with at least $\eta r/2$ private
+neighbors. Assign the interiors of the paths from a center to a port
+to that center, leaving the port itself as a single vertex. Put the
+interior of the edge from the port to its relation in the relation
+region. Each trimmed pendant path belongs to its center or relation.
+The inner variable and relation regions now meet all the port
+requirements. Each of their terminals has its own private neighbors
+outside the entire model, adjacent to no other model vertex. All
+these neighbors are independent since they lie in $V$.
+
+For the host take each outer node together with its entire attachment
+and bridge as one region. Divide each subdivided outer edge at any
+one edge between its two ends' regions. The private neighbors are
+singletons.
+
+Suppose two different values propagate in one outer region. In the
+image $F$ of the embedding, take its inner regions with the first
+value. Adjoin to each the private neighbors of its terminal, putting
+them in the center for a variable region. These vertices and all
+their required edges to the terminal are present by propagation.
+They introduce no extra contacts. Use the second copy of each
+terminal as guard. It sees the same private neighbors, numbering
+at least $\eta r/2>r/(q+1)$. The port conditions hold since all
+edges of the first copy are used. This gives exactly the model of
+Lemma~\ref{lem:guarded} in $F\cong P$, contrary to the initial test.
+Thus Lemma~\ref{lem:prop} gives a section and hence a clique.
+
+\subsection{Completing the regular proof}
+
+For the given $k$, use $s,T$ from Section~\ref{sec:gap}, set
+$b=2s$ and $\eta=1/(2c)$. We may take $r$ arbitrarily large.
+
+\paragraph{Many terminals.}
+Suppose $b$ vertices have at least $r-1$ common neighbors.
+They induce maximum degree at most one, since the common neighbors
+are disjoint from them. Take $s$ independent vertices among them.
+Among the common neighbors one color class gives an independent
+set of size $m\ge(r-1)/c\ge\eta r$. Apply Lemma~\ref{lem:alternative}.
+It either gives a reduction or supplies precisely the graph needed
+for the preceding construction. This settles the case when such
+components exist for arbitrarily large $r$.
+
+\paragraph{Few terminals.}
+Otherwise, at all sufficiently large degrees the terminal exclusion
+in Lemma~\ref{lem:doubling} holds. It suffices to find $M_b$ as
+an induced minor or obtain the reduction of
+Lemma~\ref{lem:alternative}. If these components exclude a fixed
+biclique, K\"uhn and Osthus give an induced subdivision of $M_b$ for
+large $r$. If they contain arbitrarily large balanced bicliques,
+take a color class on each side to obtain independent sides still of
+arbitrarily large order. Keep $s$ vertices on the first side and
+$m$ on the second, with $m$ arbitrarily large. Now
+Lemma~\ref{lem:alternative} either gives a reduction or gives $J$,
+in which Lemma~\ref{lem:smallm} supplies the subdivision.
+
+\paragraph{Uniformity of the search.}
+There is no need to decide which alternative holds for the class.
+For fixed $c$, all successful tests are finite conditions on the
+chosen component, including absence of a witness to \eqref{eq:gap}
+and absence of the smaller guarded model when using the larger one.
+We search for the actual models with their stated contact counts.
+No numerical threshold for the subdivision theorems is required.
+The only list bound used is $q=4c$, a class constant. Each record
+has at most $(n+1)^{2(q+1)}$ possibilities, and making the host
+edges by exhaustive inspection still takes FPT time. Sampling
+occurred only in the existence proofs.
+
+This finishes Theorem~\ref{thm:ordinary}\,\ref{it:regular}.
+Treewidth of a disjoint union is the maximum treewidth of its
+components, so it also completes Theorem~\ref{thm:main}.
+
+\section{Dense bipartite components}\label{sec:dense}
+
+We prove the density assertion in Theorem~\ref{thm:ordinary}. The
+two sides can have very different orders. We will give several
+vertices the same label from Lin's graph and distinguish them by
+their positions on one side of the pattern. The difficulty is that
+a copy might use too few labels to invoke the common-neighbor bound.
+
+\subsection{Choosing the sides}
+
+Fix $k$, take $s,T$ from Section~\ref{sec:gap}, and put $c=1/(8s)$
+for this section. Write $\rho=|E(P)|/(hm)$ where $h\le m$ are the
+side orders. We argue along the given sequence with
+$\log(1/\rho)=o(\log h)$. For a side $Z$ let $d_Z(i)$ be its $i$th
+largest degree. At least $\rho |Z|/2$ of its vertices have degree
+at least $\rho/2$ times the size of the opposite side, by averaging.
+
+There is a power of two $u\in[h^{1/3},h^{1/2}]$ such that
+$d_Z(2u)\ge(1-c)d_Z(u)$ on both sides. Indeed the product of these
+ratios over the successive powers of two is at least $\rho/2$ on
+each side by the preceding observation. Thus only $o(\log h)$ of
+the $\Omega(\log h)$ ratios can be below $1-c$ on either side.
+
+Let $A$ be the side with smaller $d_Z(u)$, breaking ties arbitrarily,
+and let $B$ be the other side. Put $h_A=|A|$, $h_B=|B|$, $D=d_A(u)$
+and $b=d_B(2u)$. Then
+\begin{equation}\label{eq:dense}
+ \rho h_B/2\le D\le h,\quad h\le h_B\le 2h/\rho,\quad
+ b\ge (1-c)D,\quad b\ge\rho h_A/2 .
+\end{equation}
+Set aside the $u$ highest-degree vertices $A_0$ of $A$ and put
+$A_1=A\setminus A_0$. Every vertex in $A_1$ has degree at most $D$.
+On side $A$ at least $2u$ vertices have degree at least $(1-c)D$,
+and on side $B$ at least $2u$ have degree at least $b$.
+
+\subsection{Reusing a label}
+
+Fix a coloring $\chi:B\to[s]$ to be chosen below. Ask for $h_A$
+common neighbors in Lin's construction. Use all colorings of $L$
+by $[s]$ and $R$ by $A_1$ supplied by the families of
+Section~\ref{sec:prelim}, realizing prescriptions on $s$ and $|A_1|$
+vertices, respectively. In each test make the following bipartite
+host.
+\begin{itemize}
+\item On the left use pairs $(\ell,x)$ with $\ell\in L$, $x\in B$
+and the color of $\ell$ equal to $\chi(x)$.
+\item On the right keep each $y\in R$ once. If its color is
+$z\in A_1$, join it to $(\ell,x)$ when $\ell y$ is a Lin edge and
+$x\in\N_P(z)$. Add $u$ right vertices adjacent to the entire left side.
+\end{itemize}
+In a yes instance take one of the $s$ labels $\ell$ per color. A
+vertex $x$ of $B$ uses its own position with the corresponding
+label. Use the universal vertices for $A_0$ and common neighbors of
+the prescribed colors for $A_1$.
+
+Consider a copy in a no instance. By connectedness a whole side of
+$P$, of size $v$ say, goes to the left. Partition it by the labels
+$\ell$ actually used. In each part the positions are distinct and
+have the same color. Call the vertices sent to $R$ ordinary. For
+$r>0$ the number of ordinary vertices for which every union of at
+most $s-1$ parts misses at least $r$ neighbors is at most
+\begin{equation}\label{eq:rainbow}
+ T(v/r)^s .
+\end{equation}
+Indeed, at each such vertex we can choose at least $r^s$ ordered
+sequences of neighbors with distinct labels, choosing greedily.
+Each sequence serves at most $T$ ordinary vertices by Lin's bound
+and injectivity on the right.
+
+If $h_A\le h^3$, we can give every neighborhood of a vertex in $A_1$
+at most $(1+c)D/s$ positions of each color. Independent uniform
+coloring works with positive probability by a binomial tail bound
+and a union bound over $sh_A$ events, since $D\ge h^{1-o(1)}$.
+Each label part contributes at most this many neighbors to any
+ordinary vertex. As
+\[
+ (s-1)(1+c)/s\le(1-c)(1-1/(2s)),
+\]
+an ordinary vertex of degree at least $(1-c)D$ misses at least a
+$1/(2s)$ fraction of its neighbors under any $s-1$ parts.
+If $B$ goes left, at least $u$ such vertices remain on the right,
+giving $u\le T(2sh_B/((1-c)D))^s$. If $A$ goes left we obtain
+$u\le T(2sh_A/b)^s$. Both right sides are $h^{o(1)}$ by
+\eqref{eq:dense}, impossible.
+
+Suppose $h_A>h^3$. For \emph{every} coloring the orientation with $A$
+on the left is impossible for large $h$. Each label part has size
+at most $h_B$, and $b\ge\rho h_A/2$ grows faster than $sh_B$. At least
+$u$ ordinary vertices miss at least $b/2$ neighbors under any $s-1$
+parts. Now \eqref{eq:rainbow} gives $u\le T(2h_A/b)^s=h^{o(1)}$.
+
+\subsection{Balancing a smaller family of sets}
+
+It remains to exclude the orientation with $B$ on the left when
+$h_A>h^3$. There may be too many different neighborhoods in $A_1$
+for the preceding union bound. Instead we maintain a short family
+of approximate supersets of these neighborhoods. Every failed
+coloring shrinks the sets we need to balance.
+
+Put $\lambda=1-1/(2s)$ and let $J$ be the least nonnegative integer
+with $h_B\lambda^J\le D$. Put
+\[
+ \eta=\frac{c}{(s+1)^{J+2}},\qquad Q=T\bigl(h_B/(\eta D)\bigr)^s.
+\]
+We have $J=o(\log h)$ and $Q=h^{o(1)}<u$. Given a coloring $\chi$,
+test on the pattern alone for a partition $\mathcal L$ of $B$, a map
+$f:B\to B$, a set $E\subseteq A$ of size at most $u+\lfloor Q\rfloor$
+and a map $g:A\setminus E\to A_1$ with these properties.
+\begin{enumerate}
+\item On each part, $f$ is injective with monochromatic image.
+\item For every $y\notin E$, we have
+$f(\N_P(y))\subseteq\N_P(g(y))$, and at most $s-1$ parts together
+cover all but at most $\eta D$ of its neighbors.
+\end{enumerate}
+A no-instance embedding would supply these data. Use its labels
+as parts, its positions as $f$, and its right colors as $g$. Put in
+$E$ the at most $u$ vertices sent to universal positions and the at
+most $Q$ ordinary vertices violating the coverage bound, by
+\eqref{eq:rainbow}.
+
+At step $j$ keep a family $\mathcal F_j$ of subsets of $B$, each of
+size at most $Z_j=\max\{D,h_B\lambda^j\}$. Every neighborhood of a
+vertex of $A_1$ lies in some member apart from at most $e_jD$
+points, where $e_0=0$ and $e_{j+1}=(s-1)e_j+\eta$. Start with
+$\mathcal F_0=\{B\}$. We have $e_j\le c$ for $j\le J+1$.
+
+Choose $\chi$ giving each member of $\mathcal F_j$ at most
+$(1+c)Z_j/s$ points of each color. If the test fails, use this
+coloring for the reduction. Otherwise, for each $S\in\mathcal F_j$
+and each union $V$ of at most $s-1$ parts of $\mathcal L$, include
+$V\cap f^{-1}(S)$ in $\mathcal F_{j+1}$. Its size is at most
+$(s-1)(1+c)Z_j/s\le\lambda Z_j$. Also include the entire neighborhood
+of each $z\in E\cap A_1$, of size at most $D$. For $y\in A_1\setminus E$
+use its covering union $V$ and a set $S$ covering the neighborhood
+of $g(y)$ up to $e_jD$ omissions. Outside $V$ we lose at most $\eta D$
+points and in each part of $V$ we lose at most $e_jD$ by injectivity.
+This proves the invariant.
+
+The number of sets satisfies
+\[
+ |\mathcal F_{j+1}|\le(h_B+1)^s|\mathcal F_j|+u+Q.
+\]
+Through step $J$ its logarithm is $O_s((J+1)\log h_B)$. For each
+set and color the chance of exceeding the desired load in a random
+coloring is at most $\exp(-\Omega_s(Z_j))$, by comparison with the
+binomial distribution on $\lfloor Z_j\rfloor$ trials. Since
+$Z_j\ge D\ge h^{1-o(1)}$, the required coloring exists.
+
+At step $J$ we have $Z_J=D$. Successful data would leave some
+$y\in A\setminus E$ of degree at least $(1-c)D$, since $u+Q<2u$.
+The same coverage argument applies to this $y$ even if $y\in A_0$,
+as $g(y)\in A_1$. It gives degree at most
+$\lambda D+e_{J+1}D<(1-c)D$, impossible.
+
+For effectivity one may simply search for a coloring excluding both
+orientations. In either orientation enumerate partitions of the
+source left side, injective monochromatic position maps on each
+part, the at most $u$ universal images, and right colors on the
+other vertices. Require the incidence condition and at most $T$
+common ordinary neighbors for any $s$ vertices in distinct parts.
+Absence of such data suffices, and the argument above proves it
+for some coloring. Only that coloring is used in the reduction.
+This proves the density assertion.
+
+\section{Bipartite components with small common neighborhoods}
+\label{sec:incidence}
+
+We turn to Theorem~\ref{thm:ordinary}\,\ref{it:incidence}. A vertex
+on one side of the host will specify its entire neighborhood by a
+tuple. If a copy takes all the entries of this tuple, a second use
+of the same type has to share many neighbors with the first. We
+will compare the number of these repetitions on the two sides.
+
+\subsection{The choice of positions}
+
+By passing to one of finitely many cases, fix $\mu=\mu(P)$ and put
+$a=\mu+3$. We have $\delta(P)\ge a$, and the inequality is strict
+if $\mu>3$. We may take $\mu\ge1$. On each side of $P$ form the vector
+of counts of vertices of degrees $\Delta,\Delta-1,\ldots,a+1$, in
+this order. Call the side with lexicographically smaller vector the
+blocks $B$ and the other side the points $A$. Break ties arbitrarily.
+
+On $A$ make a graph $L$ joining pairs with a common block. Then
+\[
+ \Delta(L)\le\Delta(\Delta-1),\qquad
+ \tw(P)\le\max\{\tw(L),\Delta\}.
+\]
+Indeed the neighbors of each block form a clique of $L$, so some bag
+contains all of them by the Helly property of subtrees. Attach a
+leaf with this neighborhood and the block. The graphs $L$ therefore
+have unbounded treewidth.
+
+We can choose $W\subseteq A$ so that $L[W]$ has clique number at
+most three, its triangles are pairwise vertex-disjoint, and the graph
+$K$ obtained by contracting each triangle contains the required grid
+minor. Here we use Korhonen's Corollary~1 \cite{detect-korhonen}.
+It gives induced walls or induced line graphs of walls of arbitrarily
+large order, allowing subdivisions. In the first case the wall is
+triangle-free. In the second, select a subwall in which the vertices
+of degree three are pairwise nonadjacent. To do so, take a minor
+model of a once-subdivided wall of the desired order in the underlying
+large wall, using its large grid minor. A minor model of a subcubic
+graph gives a subdivision, by joining up to three contacts in each
+branch tree through their median. Selecting edges of a graph always
+gives an induced subgraph of its line graph.
+
+For the resulting wall $D$, the triangles of its line graph $L(D)$
+are the triples at trivalent vertices. They are disjoint. Substituting
+both endpoints of each edge in a bag gives
+$\tw(D)+1\le 2(\tw(L(D))+1)$. Expanding contracted triangles costs
+at most a further factor three in bag size. Thus $K$ has unbounded
+treewidth, as required.
+
+Put the grid constraints on $K$ and give each point of $W$ one
+representative per value of its vertex of $K$. Other points have one
+representative. Over each block $y$ put one vertex per allowed tuple
+of representatives of its neighbors, joined exactly to that tuple.
+In the tuple require equality on points of a common contracted triangle
+and check the constraints between distinct vertices of $K$ represented
+there. There are at most three variable entries since the neighbors
+in $W$ form a clique. Each tuple occurs only once at its block type.
+A solution gives a section.
+
+\subsection{Counting the missing types}
+
+In a copy, call the vertices sent to the block side source blocks.
+Connectedness allows just the two orientations. A source block going
+to type $y$ has degree at most $d_P(y)$, and its neighbors have distinct
+point types. Call its use \emph{full} if the degrees agree. Put
+$t_y=|\N_P(y)\cap W|\le3$.
+
+If a full use is accompanied by another use of degree $d$, the latter
+takes at least $d-t_y$ singleton points. All are also neighbors of
+the full use, so by injectivity
+\begin{equation}\label{eq:full}
+ d-t_y\le\mu .
+\end{equation}
+Thus a second use can only have degree $a$, with $t_y=3$, and must
+take all three variable entries.
+
+Compare degree counts above $a$, from largest to smallest. In the
+intended orientation the two vectors agree. In the reversed orientation
+the source vector is lexicographically at least the target vector by
+our choice of sides. At the maximum degree only a full use of a
+type of that degree is possible, with no second such use by
+\eqref{eq:full}. Equality of the counts fills every type of that
+degree. Inductively the filled higher types are unavailable to any
+remaining block of degree greater than $a$. A first excess on the
+source side is impossible, so the vectors agree. The degree sums of
+the two sides are equal, hence the counts agree also at degree $a$.
+At a type of degree $a$ every use is full. Consequently every occupied
+block type has a full use and all missing block types have degree $a$.
+
+Write $m_y,p_x$ for the multiplicities of block type $y$ and point
+type $x$, respectively. Let $B_0,A_0$ be the missing block and point
+types. We have
+\[
+ |B_0|=\sum_{y\in B}(m_y-1)_+,\qquad
+ |A_0|=\sum_{x\in A}(p_x-1)_+ .
+\]
+All neighbors of a missing point are missing blocks. It follows that
+$a|A_0|\le\sum_{x\in A_0}d_P(x)\le a|B_0|$. If $B_0\ne\varnothing$
+then $|A_0|<|B_0|$, since equality would isolate a nonempty union of
+components on the missing vertices.
+
+At a repeated block type $y$ all its uses include the three variable
+points. Their common value determines the tuple, and distinct tuples
+must occur. Thus $p_x\ge m_y$ at all three points. A point belongs
+to at most one triangle, and a triple has at most $\mu$ common blocks
+by considering any two of its members. Summing gives
+\[
+ 3|B_0|\le\mu|A_0|.
+\]
+For $\mu\le3$ this excludes any missing block. For $\mu>3$ degree
+$a$ does not occur and \eqref{eq:full} already excludes repetitions.
+There is one representative of every point and a full tuple at every
+block. Each edge of $L[W]$ occurs in a tuple, so the triangle
+equalities and all constraints on $K$ hold. The host has at most
+$|P|(n+1)^6$ vertices. This proves~\ref{it:incidence}.
+
+\section{Subdividing the matching of a cubic graph}\label{sec:cycles}
+
+We prove Theorem~\ref{thm:ordinary}\,\ref{it:cycles}. Write $R$ for
+the cubic graph, $S$ for the spanning union of cycles and $M$ for the
+remaining perfect matching. The component $P$ replaces $e\in M$ by
+a path of length $\ell_e\ge4$. Each cycle of $S$ has length at least
+four. We call its vertices positions and its edges short edges.
+
+The host will have copies of arcs of the cycles, with choices of
+values along the arcs. An ordinary embedding could go out on one
+copy of an arc and back on another. Such a short cycle might fit
+beside a full traversal of the original cycle. We prevent this by
+making three visits to an interior position of that arc require three
+edges at a vertex that can use only two.
+
+\subsection{Which positions carry a common value?}
+
+Use as a preliminary constraint graph a sufficiently large rectangular
+wall $Q$. Take a vertex at each row and column of a rectangle of the
+integer lattice, keep the horizontal edges, and keep the edge down
+from row $i$ at column $j$ when $i+j$ is even. Retain the boundary
+vertices. We will use a subgraph containing a subdivision of a smaller
+wall, still large enough to have the required grid minor. For example,
+contracting successive pairs of columns along each row gives grids
+of unbounded order.
+
+On the base positions form $J=R\cup S^4$, adding all contacts up to
+distance four on one cycle. This graph has maximum degree at most
+nine. Its treewidth is unbounded, since subdividing edges increases
+treewidth to at most the maximum of the old width and two, and
+$R\subseteq J$. We first find disjoint connected sets $D_i$ in $J$,
+one per vertex $i$ of $Q$, having as their only mutual contacts
+one matching edge per edge of $Q$.
+
+To this end replace each edge $ij$ of $Q$ by the following planar
+graph on fresh interior vertices. Use $i-a-b$ and $c-d-j$, with
+three internally disjoint paths of length four from $b$ to $c$.
+Obtain an induced minor model of the resulting planar graph in $J$
+by Korhonen's theorem. Keep the main sets for $i$ and $j$. Within
+the set for $a$ take a shortest path from the vertices touching the
+set of $i$ to those touching the set of $b$. Only its initial vertex
+$p$ meets the set of $i$. Make the corresponding choice in $d$, with
+vertex $z$ touching the set of $j$.
+
+For each of the three middle paths take a shortest $p$-to-$z$ path
+restricted to the two trimmed sets, the sets for $b,c$ and the
+interior sets of this middle path. Each such path is induced and
+has a vertex in the central interior set having no adjacency to
+either of the other two paths.
+
+Some path has an edge outside $S^4$. Otherwise they all lie in the
+fourth power of one cycle. For cycle length at most nine this graph
+is complete. For length $m\ge10$ an induced path progresses in one
+direction in steps of length at most four, since a reversal gives a
+chord or a repetition. A complete lap is impossible, since the first
+total forward distance at least $m-4$ is at most $m-1$ and gives a
+chord to the start. Two paths would follow the same arc from $p$ to
+$z$, and each vertex of one would meet or be adjacent to the other.
+This contradicts the choice of the central sets.
+
+Split a path at an edge outside $S^4$, necessarily a matching edge.
+Append its two sides to the corresponding main sets. Shortestness
+and trimming exclude extra contacts. Different replacement graphs
+have anticomplete interiors. This constructs the $D_i$ as claimed.
+
+Call a position in $D_i$ selected, of color $i$. Positions of
+different colors on one cycle have cyclic distance at least five.
+Call a cycle with just one selected color monochrome. Temporarily
+include each such cycle in its color and contract it to one vertex.
+Within each color take a minimal tree spanning its ends of the
+designated matching edges to other colors. The tree may be a single
+vertex. To count its branches, attach a formal leaf for each such edge
+at its end. Retain the designated edges. On a monochrome cycle at
+most three positions are needed for retained matching edges, since
+each direction at its contracted vertex must lead to one of at most
+three leaves. If three are needed, that vertex is the unique branching
+point of a tree with three leaves. We will impose equality on retained
+matching edges within each tree, and the constraint of the wall edge
+on each designated edge. For now keep all original selections on
+cycles with several colors.
+
+\subsection{A choice on every cycle}
+
+On a monochrome cycle, make one set of possible guards from the
+positions outside the at most three required matching contacts. On a
+cycle with several colors consider the gaps of unselected positions
+between successive selections. In each gap with at least four positions
+make one set of possible guards from its interior, omitting the first
+and last positions. This gives at least two such sets on the cycle
+since the color changes at least twice. We want one guard in each
+set, with no matching edge joining guards.
+
+When each set has size at least two, any $j$ sets together meet at
+least $j$ matching edges. Hall's theorem \cite{detect-hall} gives the choice. The only
+possible singleton set comes from a monochrome four-cycle with
+three required contacts. The following thinning handles this case.
+
+\begin{lemma}\label{lem:thin}
+Given a matching of forbidden pairs of trivalent vertices of $Q$,
+one can keep a subgraph $Q'$ containing a subdivision of a prescribed
+$p$ by $p$ wall, for $Q$ sufficiently large, such that no pair stays
+trivalent at both ends. Each formerly trivalent vertex that loses
+a direction can be assigned a distinct incident edge outside $Q'$.
+An omitted vertex counts as having degree zero.
+\end{lemma}
+
+\begin{proof}
+Choose rows $r_i$ and columns $c_j$ for $1\le i,j\le p$ independently,
+each uniformly among $N>p^4$ alternatives of the parity of its index,
+in increasing disjoint ranges. Keep distances at least twelve between
+ranges and to the outer boundary. For distinct cells $(i,j),(i',j')$,
+after revealing the first position $(r_i,c_j)$ at least one coordinate
+of the second remains independent. The chance of hitting the prescribed
+partner is at most $1/N$. Some choice avoids all forbidden pairs
+among chosen cells.
+
+Keep the chosen rows in full. Between successive chosen rows connect
+at the columns allowed by parity. From $c_j$ step down, right, down,
+left, and continue alternating the horizontal steps between downward
+steps. The number of downward steps is odd, so the path ends in column
+$c_j$. Each intermediate row occupies exactly columns $c_j,c_j+1$
+on this path. Between adjacent rows the alternating vertical edges
+give just the intended contacts, including at the chosen rows.
+The resulting subgraph is induced and its trivalent vertices are
+chosen cells.
+
+For retained vertices losing a direction, take any edge to the
+exterior. These edges are distinct. Every connected component of
+the exterior contains a cycle. Above and below the chosen rows
+there are full rectangular strips. Between chosen rows the two-column
+paths leave rectangles at least four columns wide and two rows high.
+In each exterior component direct a cycle cyclically and let each
+remaining vertex choose an edge toward a vertex closer to the cycle.
+The outgoing choices are distinct and wholly exterior.
+\end{proof}
+
+Make a multigraph on the guard sets with one edge for a matching
+edge between two eligible positions. Loops are allowed. A matching
+edge with only one eligible endpoint gives a private choice at its
+set. A component with a private choice can assign it to its owner
+and orient a spanning tree toward that owner. A component with a
+cycle can use its cycle edges cyclically and orient the other choices
+toward that cycle. This includes loops and pairs of parallel edges.
+
+Every remaining component is a tree with at least two leaves, since
+each set has some choice. Each leaf has a single eligible position
+and corresponds to a trivalent wall vertex. These vertices are
+distinct by uniqueness of the branch point of each trimmed tree.
+Pair two leaves of each such component. Apply Lemma~\ref{lem:thin}
+to these pairs, and trim the contact trees to the directions retained
+in $Q'$. At a downgraded leaf the assigned missing direction frees
+the matching contact on the four-cycle in that direction. Indeed,
+this arm of the three-leaf tree is no longer needed to connect the
+remaining leaves. Distinct assigned wall edges use disjoint sets of
+matching edges along their arms, including the designated edges.
+The released edges were originally required at both ends, so none
+was an original guard choice. In each deficient tree use one newly
+available edge at a downgraded leaf and direct the other choices
+toward it. This supplies all guards. We keep the original sets on the
+cycles with several colors.
+
+Put the grid constraints on $Q'$ by a minor model. Give unused
+vertices singleton domains and impose only the retained tests. A
+cycle without selections stays unchanged. On a monochrome cycle
+all positions other than its guard carry the same variable. On a
+multicolored cycle the guards cut it into intervals. Each interval
+has selected positions of exactly one color in its interior. Every
+retained step of $S^4$ between selected positions stays in one interval,
+since crossing a guard gap needs at least five steps. Use one value
+throughout each interval. This and the matching equalities give one
+value for each retained tree.
+
+On every interval of a multicolored cycle the position immediately
+after its initial guard is unselected, by the margin left in the
+guard gap. Mark the matching edge at this position. It carries no
+test. An edge can be marked at both ends.
+
+\subsection{The host and the length calculation}
+
+Make one shared vertex for the guard of a monochrome cycle and one
+complete path around it per value, returning to the guard. On a
+multicolored cycle of length $m$ call an interval of length $a$ edges
+long if $2a\ge m$. There are at most two long intervals. Choose one
+guard to be shared. For each tuple of values at the long intervals,
+make one cyclic system of guards, identifying just the shared guard
+across systems. For a long interval use the unique path carrying its
+assigned value. For each other interval use a separate path per value
+between the two relevant guards. Paths have the original lengths,
+with fresh interiors. Call all these vertices representatives.
+These and the unchanged cycles give the short host edges.
+
+For an unmarked matching edge $e$ put a private path of length
+$\ell_e$ between each permitted pair of representatives at its ends.
+For a marked edge $e=uv$, choose a marked nonguard end as $u$.
+Make a single vertex $c_e$, joined to each representative of $u$
+by a path of length $\lceil\ell_e/2\rceil$ and to each representative
+of $v$ by one of length $\lfloor\ell_e/2\rfloor$. Use fresh interiors.
+This realizes every permitted choice since $e$ carries no test. A
+solution gives an embedding by taking the prescribed cycles and paths.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.02cm,y=.73cm,mainline]
+\foreach \y/\name in {1.5/1,0/2,-1.5/3}{
+ \draw (-.8,\y)--(.8,\y);
+ \draw[pin] (0,\y)--(4,0);
+ \node[sel,minimum size=8pt] at (0,\y) {};
+ \node[dot] at (2,\y/2) {};
+ \node[desc,left] at (-.93,\y) {$u_{\name}$};}
+\foreach \y in {.85,-.85}{
+ \draw (4,0)--(8,\y);
+ \node[dot] at (6,\y/2) {};
+ \node[dot] at (8,\y) {};}
+\node[piece,label=below:$c_e$] at (4,0) {};
+\node[desc,right] at (8.2,.85) {copies of $v$};
+\end{tikzpicture}
+\caption{A marked edge of length four. A full traversal and a
+disjoint local cycle would use three representatives of $u$, forcing
+the three dashed arms. Every neighbor of $c_e$ has degree two.}
+\label{fig:mid}
+\end{figure}
+
+Each base vertex of the source has degree three and belongs to a
+cycle of degree-three vertices. Its image must be a representative,
+since path interiors have degree two and $c_e$ has only neighbors
+of degree two. Thus the cycles of $S$ map to cycles of short edges.
+
+In a monochrome system every simple cycle goes once around the
+original cycle. In a multicolored system a simple cycle stays in
+one guard system since two systems meet only at the shared guard.
+Suppressing interval interiors shows that it either traverses the
+full ring or goes out and back along two copies of a single interval.
+This also holds for two guards. Such a local cycle has length
+$2a<m$, since long intervals have only one copy in each system.
+All full traversals of a ring use the shared guard.
+
+A full traversal and a disjoint local cycle on that ring would use
+three distinct representatives of the marked position on the local
+interval. At each, the two short edges are used and the third edge
+must enter its arm to $c_e$. The arms must continue to the center
+since the internal vertices have degree two and cannot be base
+images. This forces used degree at least three at $c_e$, although
+it cannot be a base image (Figure~\ref{fig:mid}). Thus a full traversal
+excludes all other cycles on the ring.
+
+Process source cycles by decreasing length. A largest remaining
+cycle must traverse a whole ring of the same length, since a local
+cycle would need a larger remaining ring. Remove this ring and
+continue. Every position now has exactly one base image.
+
+At a nonguard the two short neighbors of the chosen representative
+are used on the cycle, so the third edge enters the matching paths
+at that position. Each matching edge has at least one nonguard,
+counting unchanged positions as nonguards. Each unmarked edge forces
+at least one entire private path over it. On a marked edge the chosen
+$u$ forces the longer arm, and the route must leave $c_e$ on another
+arm of length at least $\lfloor\ell_e/2\rfloor$. Even a turn back to
+the same position therefore costs at least $\ell_e$ edges.
+
+These forced segments are edge-disjoint and already account for
+$\sum_{e\in M}\ell_e$ edges, the total length of all source matching
+routes. There is room for no further edge. Each segment lies in one
+route since none of its interior vertices is a base image. Each
+route contains a segment, so the equal numbers of segments and
+routes force exactly one per route. Both ends are therefore base
+images. A turn at a center would require two base images of the same
+position, which is impossible. All retained tests hold on the chosen
+representatives and recover a solution on $Q'$.
+
+Every choice of the base, the wall model, the guards and the tests
+is searchable on the pattern. At most two long-interval values and
+one additional value are needed at any position. With domain sizes
+at most $(n+1)^2$, the construction is FPT. This proves
+Theorem~\ref{thm:ordinary}\,\ref{it:cycles}. The lower bound four on
+matching lengths was needed only at marked edges, where both arms
+must have interior vertices.
+
+\section{Triangulations and repeated positions}\label{sec:surface}
+
+Here we allow an embedding to use several representatives of a type
+and to omit other types entirely. The main observation is that the
+neighbors of each vertex of a triangulation contain a cycle. By making
+the neighborhoods left after a deletion acyclic, we force many
+vertices of the copy to lie close to positions with only one
+representative. We must also show that the deletion leaves large
+treewidth wherever the copy places these positions.
+
+\subsection{Deleting small connected sets}
+
+We give the argument for short cycles, since the same criterion
+will then apply with other neighborhood tests. For a graph $P$ of
+maximum degree at most $\Delta$, write
+$B_\Delta(t)=\sum_{j=0}^t\Delta^j$. The graph $P^R$ joins distinct
+vertices at distance at most $R$ in $P$.
+
+\begin{lemma}\label{lem:delete}
+Let $R\ge1$ and suppose the cycles of length at most $l=2R+1$
+span a subspace of codimension at most $g$ in the binary cycle
+space of $P$. If $Z\subseteq V(P)$ and every component of $P^R[Z]$
+has order at most $c$, then
+\[
+ \tw(P)+1\le c(g+1)+(1+c\Delta B_\Delta(l))(\tw(P-Z)+1).
+\]
+\end{lemma}
+
+\begin{proof}
+Put $A=P-Z$ and call the components of $P^R[Z]$ groups.
+Form a bipartite multigraph $M$ with one vertex per group and one
+per component of $A$. For each group $C$ partition its neighbors
+in $A$ by the equivalence relation generated by distance at most $l$
+\emph{in $A$}. For each resulting class put an edge from $C$ to the
+component containing the class.
+
+Project a walk in $P$ to $M$ by keeping just its steps between a
+group and $A$, using the edge for the relevant class. This induces
+a surjection of binary cycle spaces. Indeed, to lift a cycle of $M$,
+choose one contact per edge and use paths inside the corresponding
+components of $A$. Within a group join successive contacts by a
+concatenation of paths of length at most $R$ in $P$ between members
+of the group. Each short path meets no other group. Each excursion
+it makes into $A$ starts and ends in the same class and contributes
+zero modulo two. Hence the lifted closed walk projects to the
+prescribed cycle vector, also for a pair of parallel edges.
+
+Every cycle of length at most $l$ meets at most one group, since
+any two vertices on it have distance at most $R$. Each excursion
+from the group into $A$ uses the same class at both ends. These
+cycles therefore project to zero. The cycle space of $M$ has
+dimension at most $g$.
+
+Take a spanning forest of $M$ and reserve the group ends of all
+edges outside the forest, at most $g$ groups. Deleting these group
+vertices leaves a forest. Take a tree decomposition of each component
+of $A$. For each remaining group $C$ and each of its classes, add
+$C$ to every bag meeting the radius-$l$ neighborhood in $A$ of the
+class. The neighborhood is connected by definition of the class, so
+these bags form a connected subtree. At any vertex of $A$ there are
+at most $\Delta B_\Delta(l)$ such groups. Thus each bag grows by a
+factor at most $1+c\Delta B_\Delta(l)$.
+
+Give each remaining group its own bag and join it once to each
+corresponding enlarged subtree, according to the forest. This covers
+all edges among the remaining vertices and preserves connectedness
+for each vertex. Join separate trees arbitrarily, use an empty bag
+if necessary, and add the at most $cg$ reserved vertices to every
+bag. This proves the bound.
+\end{proof}
+
+\subsection{Following decreasing levels}
+
+Fix $\Delta,R,c,g,L$. On a component $P$ satisfying the degree and
+cycle conditions of Lemma~\ref{lem:delete}, mark each vertex by a
+level from $0$ to $L$. Level zero consists of guards $Z$ and positive
+levels are active. A marking is admissible if
+\begin{enumerate}
+\item the groups of guards in $P^R[Z]$ have size at most $c$,
+\item adjacent active vertices have distinct levels, and
+\item for each active $x$, the graph on its strictly higher neighbors
+contains no subgraph isomorphic to $P[\N_P(u)]$ for any $u\in V(P)$.
+\end{enumerate}
+
+\begin{proposition}\label{prop:levels}
+If components $P$ as above admitting such markings have unbounded
+treewidth, then $\Emb(\cH)$ is $\W$-complete.
+\end{proposition}
+
+\begin{proof}
+Between admissible markings of the same $P$ write $f:U\to V$ for
+a level-preserving endomorphism of $P$ injective on the guards
+and injective on the set of strictly higher neighbors of each active
+vertex. Call these maps arrows. They include identities and are
+closed under composition.
+
+Every active vertex has a lower neighbor. Otherwise its whole
+neighborhood would contradict the last condition, taking $u=x$.
+Thus every vertex is within distance $L$ of a guard. A preimage of
+a vertex $x$ is close to a guard mapping into the radius-$L$ ball at
+$x$. By injectivity on guards there are at most $B_\Delta(L)$ such
+source guards. Each covers at most $B_\Delta(L)$ vertices, so every
+fiber has size at most $q=B_\Delta(L)^2$.
+
+\paragraph{The host.}
+For a marking $V$ put any binary constraint problem on its active
+graph $P-Z$. Orient its edges toward higher levels. Let $R_x$ be
+the set reachable from $x$, including $x$. We have
+$|R_x|\le B_\Delta(L)$ and $R_y\subseteq R_x$ on an edge oriented
+from $x$ to $y$. Give a guard one representative. Over an active
+type $x$ make one representative per assignment to $R_x$. Allow
+all pairs on edges touching guards. On an active edge require
+agreement by restriction and satisfaction of the constraint on the
+two endpoint values. There are no edges over nonedges of $P$.
+
+A solution gives a section. Conversely project any copy to the
+types, obtaining $f:P\to P$, and pull back the levels from $V$ to
+a marking $U$ on the source. Guards have unique representatives.
+A copy of $x$ determines at most one representative of any given
+higher neighboring type, by restriction. These facts give both
+injectivity conditions. Also $U$ is admissible. Distances cannot
+increase, so each guard group maps injectively into a guard group.
+Adjacent active vertices have distinct levels. The graph on higher
+neighbors embeds in the corresponding graph of $V$ by the second
+injectivity condition, so it too passes the last test. Thus we get
+an arrow $f:U\to V$. Reading the value at each active source vertex
+satisfies the constraint on the image of every active edge.
+
+\paragraph{Choosing a marking.}
+Take a marking $T$ in a source strongly connected component of the
+finite directed graph of admissible markings and arrows. For any
+$f:U\to T$ there is a return arrow $h:T\to U$, since a directed
+path composes to an arrow. Let $A$ be the active graph of $T$.
+It has large treewidth by Lemma~\ref{lem:delete}.
+
+Choose an arrow $r:T\to T$ minimizing the size of the image of the
+active vertices. Put $K=A[r(V(A))]$. By replacing each vertex of a
+bag of a tree decomposition of $K$ by its preimage under $r$ we get
+\[
+ \tw(A)+1\le q(\tw(K)+1).
+\]
+Thus $K$ has unbounded treewidth over the selected components. The
+order of these choices matters. We choose $T$ and $r$ before putting
+any constraints in the host.
+
+\paragraph{Reading the solution.}
+Take the grid problem on $K$ and give each vertex and edge of $A$
+the domain and relation of its $r$-image, respecting the order of
+the endpoints. A solution on $K$ pulls back to $A$. Construct the
+host for $T$. Given an embedding with arrow $f:U\to T$, take a
+return arrow $h$. Then
+\[
+ \alpha=(r\circ f\circ h)|_{V(K)}
+\]
+is an automorphism of $K$. Indeed, it maps $K$ to itself, and if
+it were noninjective, $r\circ f\circ h\circ r$ would have strictly
+smaller active image than $r$. A bijective endomorphism is an
+automorphism. For $x\in V(K)$ read the value at $h(x)$ as the value
+at $\alpha(x)$. Since $\alpha$ permutes the edges of $K$, this
+satisfies all constraints. The finite marking search costs parameter
+time and each host record uses a bounded number of fields.
+\end{proof}
+
+\subsection{Choosing the guards on a surface}
+
+In a triangulation the neighbors of every vertex contain a cycle,
+its link. It will suffice to find $Z$ with bounded components
+in $P[Z]$ such that in $P-Z$ every open neighborhood induces a
+forest. Indeed, take $R=1$ and color $P-Z$ properly with positive
+levels $1,\ldots,\Delta+1$. All three admissibility conditions hold.
+For a connected closed triangulated surface with $v$ vertices, $e$
+edges and $p$ faces, the facial boundaries span a binary space of
+dimension $p-1$. Their sum vanishes and any nonempty proper subset
+has nonzero sum by connectedness of the dual graph. The cycle space
+has dimension $e-v+1$, leaving codimension $2-v+e-p$, the Euler
+genus. Thus Proposition~\ref{prop:levels} will apply.
+
+\begin{lemma}\label{lem:surface}
+In a triangulation of maximum degree at most $\Delta$ and Euler
+genus at most $g$ there is a set $Z$ as above with component sizes
+bounded in terms of $\Delta,g$.
+\end{lemma}
+
+\begin{proof}
+First suppose every triangle separates the surface. Split along
+nonfacial triangles, filling the two boundaries by triangular faces.
+Both new triangulations have fewer vertices since there were vertices
+strictly on both sides. Their graphs meet in a triangle, with no
+edges between the interiors. Every triangle of either new
+triangulation still separates its surface. Indeed a triangle other
+than the cap boundary meets that boundary in the empty set, a vertex
+or an edge. If its complement in the capped surface were connected,
+removing the open cap would leave it connected, by rerouting paths
+on the connected remainder of the boundary. Gluing the other side
+back would preserve connectedness, a contradiction.
+
+We obtain a tree of pieces in which every triangle is facial. To see
+the tree description, split recursively and join the two resulting
+trees at the pieces containing the new cap faces. Each face persists
+in exactly one piece under all subsequent splits. By induction the
+pieces containing any fixed vertex form a subtree. Root the tree
+arbitrarily and process parent before child. Each new piece meets
+the processed graph just in the attachment triangle with its parent.
+
+In each piece we ensure that every unguarded vertex has a guard
+neighbor in that piece. At the root choose a maximal independent
+set of guards. In a new piece with a guard on its attachment triangle,
+all remaining boundary vertices already have a guard neighbor. If
+there is no such guard, first give each of the three boundary vertices
+one interior neighbor as a guard. Such a neighbor exists since each
+link is a cycle of length at least three. In either case greedily add
+interior vertices with no guard neighbor in the piece until impossible.
+No boundary choice changes. Each new group of guards has order at
+most three and has no edge to an earlier group. This remains true
+since no new piece adds edges between old vertices.
+
+Within a piece each link is a chordless cycle, so deleting the guards
+leaves a forest in every active neighborhood. At a shared active
+vertex the two neighborhood graphs from a split intersect in the
+remaining subset of the other two vertices of the triangle, a clique
+of size at most two. The union of two forests intersecting in such a
+clique is a forest. In the case of two vertices the shared edge is
+the unique path between its endpoints on either side. Induction over
+the splits proves the claim with bound three.
+
+For the general case induct on Euler genus. If a nonseparating triangle
+exists, cut along it. Cap each resulting boundary cycle by a disk
+triangulated with a new central vertex. A two-sided curve gives two
+boundary triangles, a one-sided curve one cycle of length six.
+Cutting duplicates only vertices and edges on the triangle and the
+boundary cycles have distinct cut vertices. Capping gives a connected
+closed simplicial triangulation. Cutting preserves Euler characteristic,
+so the Euler genus drops by the number of caps. The new maximum
+degree is at most $\max\{\Delta+1,6\}$.
+
+Take the guards given by induction. Keep the choices off the original
+triangle, discard choices at cut and cap vertices, and make all three
+original vertices guards. The remaining active graph is an induced
+subgraph of the active graph after cutting and capping, so the
+neighborhood property holds. The three restored guards can merge
+at most $3\Delta$ previously bounded groups. This gives another bound
+in terms of $\Delta,g$. There is no nonseparating simple closed curve
+on the sphere, completing the induction.
+\end{proof}
+
+This proves Theorem~\ref{thm:ordinary}\,\ref{it:surface}, hence all
+of Theorem~\ref{thm:ordinary}. The reduction can find a marking
+by exhaustive search, minimize the active image and then find a grid
+minor in that image. No surface embedding is needed as input.
+
+\section{Passing to larger patterns}\label{sec:transfer}
+
+The reductions above use a whole connected component. We give two
+ways of using only a part of one. In particular, to settle the
+unrestricted conjecture it would suffice to treat two-connected
+patterns.
+
+\begin{proposition}\label{prop:block}
+For every recursively enumerable class $\cH$ of unbounded treewidth
+there is a recursively enumerable class $\mathcal B$ of two-connected
+graphs of unbounded treewidth such that $\Emb(\mathcal B)$ reduces
+to $\Emb(\cH)$ by a deterministic FPT many-one reduction. Each
+member of $\mathcal B$ is a block of a member of $\cH$.
+\end{proposition}
+
+\begin{proof}
+Fix a connected component $P$ of an allowed graph $H$. Among the
+blocks of $P$ choose a block $B$ of order at least three maximal
+under subgraph embedding. Every copy of the two-connected $B$ is
+contained in a block, which by maximality must be isomorphic to $B$.
+
+Mark the $N$ blocks isomorphic to $B$ in the block-cut tree of $P$,
+including bridges as block nodes in the tree. When $N>1$, take a
+leaf $D$ of the minimal subtree spanning the marks. All other marks
+are reached through a single cut vertex $v_*$ of $D$. For $N=1$
+take the unique marked block $D$.
+
+For $v\in V(D)$ let $J_v$ consist of $v$ and all the branches attached
+to $D$ through $v$. The interiors of these attachments are disjoint
+and anticomplete. Only $J_{v_*}$, when present, contains any marked
+blocks, and it has $N-1$ of them.
+
+Given a host $Y$ for $B$, try every image of $v_*$ in $Y$ and attach
+a single copy of $J_{v_*}$ there, identifying its root with the
+chosen image. For every other $v$ attach a fresh copy of $J_v$ at
+every vertex of $Y$. When $N=1$, omit the guess and repeat all
+attachments. A copy of $B$ in $Y$ extends to $P$ in some test.
+If $Y$ is $B$-free, a copy of $B$ in a test has to lie inside one
+attachment, since each meets the rest only at its root. Only $N-1$
+blocks can accommodate it, each used in full. An embedding of $P$
+requires $N$ distinct such blocks. This is impossible. Take the
+disjoint union of the tests and apply \eqref{eq:cancel}.
+
+The treewidth of a graph is the maximum treewidth of its blocks,
+by gluing decompositions at cut vertices. Every block embeds in
+a maximal one. Thus the available maximal blocks have unbounded
+treewidth. For $i=1,2,\ldots$ enumerate until finding witnesses
+$B_i,P_i,H_i$ with $\tw(B_i)\ge i$ and $|B_i|$ strictly larger than
+all previously selected orders. Take $\mathcal B$ to consist of the
+$B_i$ up to isomorphism. The prefix up to the first order at least
+the input order is computable in parameter time. This recovers the
+required witness, avoiding any uniform search-time assumption on
+\emph{all} available blocks.
+\end{proof}
+
+\paragraph{A layer of low degrees.}
+Fix $d$ and suppose an induced subgraph $P$ of $H$ has minimum
+degree at least $d+1$, while every vertex outside it has degree at
+most $d$ in $H$. Given this pair, testing $P\into Y$ reduces to
+testing $H$ as follows.
+
+Properly color $H-P$ with $d+1$ colors, orient its edges toward higher
+colors and all edges to $P$ toward $P$. For every outside vertex
+$u$ let $R_u$ be the set of vertices of $P$ reachable from $u$.
+The outdegree and the number of steps before reaching $P$ are bounded
+in terms of $d$, so $|R_u|$ is bounded as well. Keep $Y$ and add
+one representative $(u,\phi)$ for each map $\phi:R_u\to V(Y)$. Join
+it to $\phi(z)$ for each neighbor $z$ in $P$. For each oriented
+outside edge $uv$ give it the neighbor $(v,\phi|_{R_v})$. All host
+edges are undirected.
+
+An embedding of $P$ extends by restriction. Conversely delete the
+added vertices in increasing order of colors. Each has at most $d$
+neighbors left at deletion, so no subgraph of minimum degree $d+1$
+can use any of them, by considering its first deleted vertex. Thus
+the restriction to $P$ of any copy of $H$ lies in $Y$. This transfer
+even allows the exterior to have unbounded treewidth.
+
+\paragraph{The general question.}
+The unrestricted dichotomy remains open here. A concrete test case
+is a two-connected cubic graph with an arbitrary subset of its edges
+subdivided once. At the new vertices the degree argument of
+Lemma~\ref{lem:prop} can fail. The construction in
+Section~\ref{sec:cycles} also needs a specified cycle structure, and
+its shared center on a path of length two can itself be the image
+of a degree-three vertex.
+
+\clearpage
+\appendix
+\section{Prescribing domains on a vertex cover}\label{sec:cover}
+
+How much information about the locations of vertices suffices for
+a classification with no assumptions on the degrees or the shape of
+the pattern? We now change the input. A pattern comes with a vertex
+cover $S$, so $I=V(H)\setminus S$ is independent. A host gives a
+domain $D_x$ for each $x\in S$, with these domains pairwise disjoint.
+Require the embedding to send $x$ into $D_x$. Each vertex of $I$ may
+go anywhere, including unused vertices of the domains $D_x$.
+
+\begin{theorem}\label{thm:cover}
+For every recursively enumerable class of pairs $(H,S)$ as above,
+the problem with parameter $|H|$ is fixed-parameter tractable if the
+graphs $H$ have bounded treewidth and $\W$-complete otherwise.
+\end{theorem}
+
+We call $x\in S$ an anchor and $i\in I$ a request with scope
+$A_i=\N_H(i)$. Once the anchors are placed, the remaining task is
+bipartite matching. Each request needs one unused common neighbor
+of the images of its scope. The difficulty in a reduction is to make
+a particular request check a constraint when any suitable witness
+will serve it.
+
+The algorithm and membership proof in Section~\ref{sec:prelim}
+respect the domains by deleting disallowed assignments. Assume
+unbounded treewidth. We first settle two cases.
+\begin{itemize}
+\item If $F=H[S]$ has unbounded treewidth, put grid constraints on
+$F$. Give the anchors their value domains and realize the relations
+by edges. Supply $|I|$ additional vertices adjacent to all anchor
+candidates. Feasibility on $F$ is necessary and sufficient.
+\item Suppose there are arbitrarily large balanced bicliques between
+$S$ and $I$. Use $s,T$ from Section~\ref{sec:gap}. Choose $s$
+anchors $B$ contained in the scopes of $m>T$ requests, counting
+all requests containing $B$. Ask for $m$ common neighbors in Lin's
+construction. Give the designated anchors domains from a coloring
+of the left labels by $B$. Use disjoint copies for all tests
+realizing the required colorings. Other anchors have singleton
+domains. Put in all edges between distinct anchor domains, none
+within a domain. For each test take one copy of the right side,
+seeing the designated candidates in that test according to Lin's
+edges and all other anchor domains. Give each request missing some
+member of $B$ a separate witness adjacent just to the domains in
+its scope.
+
+A yes instance extends in a suitable test. Conversely the $m$
+requests containing $B$ cannot use an unused designated candidate,
+since it has no neighbor in its own domain. Other anchor domains
+are exhausted. The separate witnesses miss a required domain.
+Thus all $m$ witnesses must be right vertices of one test, forcing
+the $s$ distinct chosen labels to have $m$ common neighbors.
+\end{itemize}
+
+From now on fix $s$ bounding $\tw(F)$ and $b\ge2$ excluding $K_{b,b}$
+between $S$ and $I$. Here $s$ is independent of the clique order.
+Each scope of size at least $b$ has fewer than $b$ supersets among
+the scopes, counting itself and all repetitions.
+
+\subsection{Forcing a witness by counting available positions}
+
+Suppose a subfamily $I'\subseteq I$ has been chosen so that the
+graphs on $S\cup I'$ still have unbounded treewidth. We describe
+the construction first under the assumption that no request with
+a scope containing some $A_t$ for $t\in I'$ can use an unused
+anchor candidate. We will enforce this assumption below.
+
+Take a subdivision of a large subcubic wall in $H[S\cup I']$, with
+no isolated vertices. Such subdivisions exist by the grid minor
+theorem and the median argument of Section~\ref{sec:incidence}.
+Put a binary grid problem on the subdivision and extend by one-element
+domains elsewhere. Let $U\subseteq I'$ be the requests on the
+subdivision. For each $i\in U$ choose an adjacent anchor $x_i$ on
+the subdivision. Each anchor is chosen at most three times.
+
+We need a subset $V\subseteq U$ and a map $\rho:U\to V$ fixing $V$
+such that, for a class constant $C$,
+\begin{equation}\label{eq:carrier}
+ A_i\subseteq A_{\rho(i)},\qquad
+ |\rho^{-1}(t)|\le C,\qquad
+ |\{j\in V:A_t\subseteq A_j\}|\le C
+ \quad(i\in U,\ t\in V).
+\end{equation}
+Each $j\in V$ represents the tuple of values at $\rho^{-1}(j)$.
+A candidate for $x$ records its own value and, for each $t\in V$
+with $x_t=x$, the entire tuple of every $j\in V$ with
+$A_t\subseteq A_j$. Keep one field per distinct required tuple.
+There are at most $3C$ such tuples, each of length at most $C$.
+
+For every request $j\in I$ provide a separate set $R_j$ of vertices.
+If $j\notin V$, use a single vertex seeing all candidates of the
+domains in $A_j$. If $j\in V$, make one vertex per possible tuple
+of $j$. Allow edges only to domains in $A_j$. Check agreement with
+the recorded tuple whenever present and check every constraint on
+that anchor and a member of $\rho^{-1}(j)$. All needed contacts
+exist by \eqref{eq:carrier}. Between anchor domains put edges only
+for edges of $F$, testing the constraints on the anchors' own
+values. Use no other edges. A solution extends by taking the correct
+records and a vertex of $R_j$ for each $j$.
+
+Conversely, fix the chosen anchor candidates. For each $t\in V$
+consider the requests
+\[
+ J_t=\{i\in I:A_t\subseteq A_i\}.
+\]
+They must use sets $R_j$ with $j\in J_t$. Each such set supplies
+at most one witness to this group. Indeed it either has size one
+or the chosen candidate at $x_t$ records the only tuple that can
+serve. There are exactly $|J_t|$ sets and $|J_t|$ requests. Thus
+$R_t$ is used by a request containing $A_t$ whose scope must also
+be contained in $A_t$. This forces the entire scope to be tested.
+The argument holds separately for each $t$, even if the groups
+overlap. The recovered tuples cover all requests on the subdivision,
+so all constraints hold.
+
+\paragraph{Finding the map.}
+Call scopes of size at least $b$ large. If the subgraphs on $S$ and
+the large requests of $I'$ have unbounded treewidth, take the
+subdivision there. The identity map satisfies \eqref{eq:carrier}.
+Otherwise these graphs have bounded treewidth $p$, and the graphs
+on $S\cup I'$ are $d$-degenerate for $d=\max\{p,b-1\}$, by removing
+small requests first. Orient their edges with outdegree at most $d$.
+
+For the subdivision keep one request of $I'$ per distinct scope.
+Treewidth remains unbounded. Otherwise in a bounded-width decomposition
+replace each large representative by all its fewer than $b$ copies.
+Replace each small representative by its fewer than $b$ neighbors,
+and attach one leaf bag per original small request with its scope.
+Each added neighbor has an old bag in common with the replaced
+representative, so connectedness is preserved. This would bound
+the original width.
+
+Take the subdivision in this reduced graph. If $i\in U$ has more
+than $d$ strict supersets among the scopes of $U$, point it to such
+a $j$ with the incidence oriented from $j$ to $x_i$. This is possible
+since $x_i$ has at most $d$ outgoing edges. Leave other requests
+without pointers. At most $3d$ pointers lead to any $j$, by its
+outdegree and the bound on choices of $x_i$. A chain strictly
+increases scopes. It has fewer than $b$ nonempty small scopes and
+fewer than $b$ large ones since they contain the first large one.
+Use the ends of the chains as $V$ and map each request to its end.
+Each fiber has size at most $\sum_{j=0}^{2b}(3d)^j$. Each end has
+at most $d$ strict supersets and no duplicate in $U$. This gives
+\eqref{eq:carrier}.
+
+\subsection{Preventing a request from using another anchor candidate}
+
+If $A_i\subseteq\N_F(w)$, an unused candidate of $w$ might see all
+chosen candidates in $A_i$. We give the anchors extra information
+so that the relevant neighbors of $w$ determine its entire candidate.
+All comparisons must take place on actual edges of $F$.
+
+Complete each bag of a width-$s$ tree decomposition of $F$ to a clique,
+obtaining a graph $K$. Root the decomposition and order vertices
+by the first bag of their subtrees from the root, ancestors first,
+breaking ties arbitrarily. Call earlier vertices older. The older
+neighbors $P_v$ of $v$ in $K$ form a clique of size at most $s$,
+since they occur together in the first bag of $v$.
+
+An implication $A\to w$ has a nonempty premise $A$ consisting of
+younger neighbors of $w$ in $F$. Write $C(X)$ for the closure of $X$
+under all implications, including $X$ itself. We will prove the
+following linear representation at the end of the appendix.
+
+\begin{lemma}\label{lem:linear}
+Suppose $|C(X)|\le m$ whenever $|X|\le s+1$. There is a computable
+constant $b_*=b_*(s,m)$ such that over a finite field there are spaces
+$E_v$ of the same positive dimension $D$ in direct sum and subspaces
+$V_v\subseteq\bigoplus_u E_u$ satisfying
+\begin{equation}\label{eq:space}
+ E_v\subseteq V_v,\qquad
+ \dim V_v\le b_*D,\qquad
+ V_w=\sum_{z\in A}(V_w\cap V_z)\quad(A\to w).
+\end{equation}
+Only the dimension ratio is bounded uniformly. The field size and
+$D$ may depend on the whole implication system and graph.
+\end{lemma}
+
+\paragraph{Which requests to keep.}
+Orient the edges of $F$ from younger to older. Let $T_j(x)$ be the
+vertices reachable from $x$ within $j$ steps, including $x$. Put
+\[
+ c=s+1,\qquad m=c\sum_{a=0}^{c-1}s^a,\qquad \ell=m+1 ,
+\]
+using $s^0=1$ also for $s=0$. Keep in $I'$ precisely the requests
+whose scope lies in no $T_\ell(x)$. We may take $S\ne\varnothing$.
+The graphs on $S\cup I'$ have unbounded treewidth. Otherwise expand
+each anchor $x$ in every bag to $T_\ell(x)$. The vertices reaching
+any given anchor within $\ell$ steps form a connected set of $F$,
+by taking suffixes of paths. Their bag subtrees have connected union.
+Each omitted scope lies in some expanded bag and can be restored
+with its request in a leaf. Since the outdegree is at most $s$, the
+expansion has bounded cost, a contradiction.
+
+For $i\in I'$ and $w\in S$ with $A_i\subseteq\N_F(w)$ use the
+implication
+\[
+ \{z\in A_i:z\text{ is younger than }w\}\longrightarrow w.
+\]
+The premise is nonempty since otherwise $A_i\subseteq T_1(w)$.
+To check the closure hypothesis of Lemma~\ref{lem:linear}, start
+with at most $c$ vertices and derive up to $m+1$ distinct vertices,
+if possible. Give each initial vertex itself as its support, and
+give each conclusion the union of the supports of its premise.
+Each supporting vertex reaches its conclusion by a directed path
+in the derivation. At a deduction the premise supports have empty
+common intersection. Otherwise a single initial vertex reaches all
+premise members and the conclusion within $m$ steps, and the remaining
+members of $A_i$ within $m+1$ steps via the conclusion, contrary to
+$i\in I'$. Thus some premise member has strictly smaller support
+than the conclusion. Following such members reaches an initial vertex
+in at most $c-1$ steps. All $m+1$ derived or initial vertices then
+belong to the union of the sets $T_{c-1}$ of the initial vertices,
+which has size at most $m$. This contradiction proves the bound.
+
+\paragraph{Encoding the candidates.}
+Use the preceding construction with these $I'$ and $V$. Let $M\ge1$
+bound the number of old records at each anchor. Over the field
+$\F_q$ from Lemma~\ref{lem:linear}, take $\Sigma=\F_q^r$ for the
+least $r\ge0$ with $q^{rD}\ge M$. Encode the records at $x$ by
+distinct linear maps $E_x\to\Sigma$. A new candidate is a linear
+map $V_x\to\Sigma$ whose restriction to $E_x$ is a valid record.
+Its domain size is at most
+\[
+ q^{r\dim V_x}\le q^{b_*D}M^{b_*}.
+\]
+At anchor edges $xy$ check the old tests and require agreement on
+$V_x\cap V_y$. Edges to the sets $R_j$ of witnesses still use just
+the old record. Every old solution lifts, since its prescribed maps
+on the $E_x$ give a linear map on their direct sum.
+
+For $t\in I'$ no request containing $A_t$ can use another candidate
+of an anchor $w$. Otherwise $A_t\subseteq\N_F(w)$, since the only
+edges between anchor candidates are over edges of $F$. But the
+chosen candidates at the younger neighbors in the corresponding
+premise determine at most one map on $V_w$ by \eqref{eq:space}.
+The occupied candidate of $w$ already agrees with them. Injectivity
+excludes this choice. Thus the counting argument for $J_t$ applies
+to every $t\in V$.
+
+All bounds in the exponents depend only on class constants. The
+subdivision, the map in \eqref{eq:carrier} and the spaces can be
+found before processing the host of the clique instance. This proves
+Theorem~\ref{thm:cover} subject to Lemma~\ref{lem:linear}.
+
+\subsection{Proof of the linear representation}
+
+We build spaces along a tree decomposition. The aim is to pass enough
+information from an older vertex to its younger neighbors for each
+premise to recover it. Passing everything along every edge could make
+a single space contain information from arbitrarily many vertices.
+We split spaces in a fixed proportion and keep a whole summand only
+when required by closure.
+
+\paragraph{The construction.}
+Put $B_v=P_v\cup\{v\}$. If $P_v\ne\varnothing$, make its youngest
+member the parent of $v$ in a rooted forest. Then $P_v$ is contained
+in the bag of this parent by the clique property. Inductively every
+member of $P_v$ is an ancestor of $v$, and the bags containing a
+vertex on a descending path form an interval starting at its own node.
+
+Set $L=(s+1)m$ and choose a rational $0<\delta<1/2$ with
+\begin{equation}\label{eq:delta}
+ (1-\delta)^{L+1+s}\ge1/2,\qquad \delta\le2^{-s-1}.
+\end{equation}
+For denominator $d$ of $\delta$ put $D=d^{|F|}$. We first work in
+characteristic zero. We use generic choices of bases, justified at
+the end of the proof.
+
+In each bag keep a direct sum decomposition of the span of its
+spaces into summands indexed by nonempty sets $M$ of bag members.
+The space at a member is the direct sum of those summands whose
+indices contain it. When restricting to a smaller bag, group summands
+by intersection of their indices with the smaller bag and drop empty
+intersections.
+
+At $v$, restrict the decomposition of the parent bag to $P=P_v$.
+Split each resulting summand $U_M$ into two complementary pieces
+by a generic basis change. Give $v$ a piece in proportion
+\begin{equation}\label{eq:lambda}
+ \lambda_M=
+ \begin{cases}
+ 1 &\text{if } C((P\setminus M)\cup\{v\})\cap M\ne\varnothing,\\
+ 1-\delta &\text{otherwise}.
+ \end{cases}
+\end{equation}
+The space $V_v$ is the direct sum of the pieces given to $v$ and
+a fresh space $E_v$ of dimension $D$. Use indices $M\cup\{v\}$
+for the inherited pieces, $M$ for the others and $\{v\}$ for $E_v$.
+At a root only the fresh space is needed. All dimensions are integral
+since along a path each step uses at most one factor $d$.
+
+\paragraph{Recording dimensions by probabilities.}
+Fix a path from a root. For each origin $u$ on it consider a process
+starting with $u$ present and all earlier vertices absent. For a
+later $v$ let $M$ be the set of present vertices in $P_v$. If $M$
+is empty, $v$ is absent. Otherwise $v$ is present on heads of a fresh
+coin of bias $1-\delta$ or if the first line of \eqref{eq:lambda}
+applies. Older marks never change. Coins may be sampled even when
+unused. If a bag has no present member, the process can never become
+present again.
+
+For any nonempty index $M$ in a bag the dimension of its summand
+divided by $D$ is the sum, over origins up to that bag, of the
+probabilities that the present set in the bag equals $M$. Indeed
+restriction adds masses, splitting multiplies by the prescribed
+proportions and a new unit is born at each vertex. This identity
+tracks dimensions even though the generic bases can mix contributions
+from different origins.
+
+\subsubsection{Bounding the total dimension}
+
+Index the path in increasing order. On an interval $[l,r]$ consider
+the sum, over origins there, of the probabilities of having a present
+member in $B_r$. Define the interval width as
+$\max_{l\le i\le r}|B_i\cap[l,i]|$. For width at most $t$ we claim
+that the sum is at most $b_t$, where
+\[
+ b_0=0,\qquad p=\delta^L,\qquad b_t=L(1+b_{t-1})/p.
+\]
+Use induction on width, then length, allowing empty intervals of
+mass zero. Put $Q=B_r\cap[l,r]$ and mark the positions
+\[
+ Y=\left(C(Q)\ \cup\ \bigcup_{x\in C(Q)}P_x\right)\cap[l,r].
+\]
+The vertices before intersection with $[l,r]$ are on the path,
+since each conclusion is an ancestor of every premise member.
+There are at most $L$ marks by the closure hypothesis, including $r$.
+Each mark leads to a member of $Q$ by an increasing sequence of
+marks with each vertex in the older-neighbor set of the next. For
+a derived vertex follow a premise of its derivation, continuing
+until an initial vertex is reached. For an extra mark first use the
+contact that put it in $Y$.
+
+In any gap between consecutive marks an earlier mark is a bag
+member throughout the gap. Indeed follow the preceding mark's
+sequence until it crosses the gap or reaches a member of $Q$ that
+stays to the end. Thus every such gap, measured from its own start,
+has width at most $t-1$.
+
+Let $a=\min Y$. For an origin in the prefix $[l,a-1]$ to reach the
+final bag it must survive in $B_{a-1}$. The following event uses only
+later coins and has probability at least $p$. At every marked member
+of $C(Q)$ toss tails, and at every other mark toss heads. We claim
+this prevents any prefix origin from reaching $B_r$.
+
+Indeed, inductively every $v\in C(Q)\cap[l,r]$ is absent. Let $M$
+be its present older neighbors. If $M\ne\varnothing$, a missing
+$y\in P_v\setminus C(Q)$ must be older than every member of $M$.
+Otherwise $y$ would be younger than some present $w\in M$, hence
+$w\in P_y$ by the clique property. Then $y$ lies in the interval
+and is marked with a heads toss, so it would be present. Thus the
+missing vertices outside $C(Q)$ are too old to contribute to the
+derivation of any member of $M$. All deductions move strictly toward
+older vertices. The remaining seeds, including $v$, are in $C(Q)$,
+a closed set containing no member of $M$ by induction and the absence
+of all vertices before the origin. The first line of
+\eqref{eq:lambda} cannot apply. This proves the claim since every
+possible present member of $B_r$ would lie in $Q$.
+
+By independence and induction on length the prefix contributes at
+most $(1-p)b_t$. Each mark contributes at most one and every gap
+at most $b_{t-1}$, since a process must survive at the end of its gap
+to reach $B_r$. This gives at most
+$(1-p)b_t+L(1+b_{t-1})=b_t$. Apply the result to a whole path to
+obtain the desired dimension bound with $b_*=b_{s+1}$.
+
+\subsubsection{Recovering omitted pieces}
+
+We first give the linear algebra used to track a subspace through
+successive splits. Let $T\subseteq\bigoplus_i U_i$ and suppose
+nonnegative integers $a_i$ satisfy
+\begin{equation}\label{eq:rado}
+ \operatorname{rank}\left(T\longrightarrow\bigoplus_{i\in J}U_i\right)
+ \ge\sum_{i\in J}a_i\qquad\text{for all }J,
+\end{equation}
+where the maps are the direct sum projections. By Rado's theorem
+\cite{detect-rado} one can choose $a_i$ functionals supported on
+each $U_i$ whose combined restrictions to $T$ are independent.
+Indeed, take $a_i$ copies of the image of $U_i^*$ in $T^*$. Every
+subfamily spans at least its cardinality. To see the selection
+directly, induct on the number of copies. If a proper nonempty
+subfamily is tight, solve it first and quotient by its span. If
+none is tight, choose a nonzero vector in the first member and
+quotient by its line. Every remaining nonempty subfamily had one
+unit of slack. The empty and one-member cases are immediate.
+
+After generic splits of the $U_i$, projection of $T$ onto any
+collection of pieces, of total dimension $e_i$ in each $U_i$, has
+rank at least $\sum_i\min(a_i,e_i)$. Indeed put that many of the
+chosen functionals among the selected dual coordinates and extend
+to bases. This witnesses the required rank for a choice of splits
+and thus for generic ones.
+
+\paragraph{A projection estimate.}
+At the creation of $v$ write $P=P_v$. Take $w\in P$ and a neighbor
+$z$ of $w$ in $K$ younger than $w$ but older than $v$. For any
+summand $U_M$ with $w\in M\subseteq P$ put $X=P\setminus M$. We claim
+\begin{equation}\label{eq:projection}
+ z\notin C(X)\quad\Longrightarrow\quad
+ \operatorname{rank}\bigl(V_w\cap V_z\longrightarrow U_M\bigr)
+ \ge\tfrac12\dim U_M .
+\end{equation}
+If $z\in P$ the hypothesis implies $z\in M$ and the rank is full.
+
+Suppose first $z$ is on the path to $v$ but has left the bag.
+From $z$ to $P$, $w$ remains a bag member. For each intermediate
+summand containing $w$, let $a_i$ be $D$ times the sum of probability
+masses in the summand with $z$ present at its creation. These are
+integers by the same denominator argument as before.
+Condition~\eqref{eq:rado} holds throughout for $T=V_w\cap V_z$.
+At the creation of $z$ it follows from the direct sum description.
+Regrouping preserves it. At a split, a piece of relative dimension
+$\lambda$ gets mass $\lambda a_i$ since the rule depends only on
+the current index. The generic lower bound for any collection of
+pieces is at least $\sum_i a_i e_i/\dim U_i$, the required mass.
+Here and below discard zero summands. This proves the condition by
+induction.
+
+It therefore suffices to show that at least half the mass ending at
+$M$ has $z$ present. Fix a contributing origin, necessarily no later
+than $w$. Put $B=C(X)$. For any coin history ending at $M$,
+make the following changes, all to heads, between $w$ exclusive and
+the parent of $v$ inclusive.
+\begin{itemize}
+\item Change the coin at $z$ to heads.
+\item In $B$ give heads to all originally present vertices. For
+every $x\in B$ in the range, present or absent, give heads to all
+members of $P_x\setminus B$ in the range.
+\item Give heads to originally present members of $P\setminus B$
+in the range.
+\end{itemize}
+There are at most $1+(s+1)m+s$ possible coin positions involved,
+in a fixed set determined by $X,z,w,v$. Throughout the range $w$
+belongs to the older-neighbor set, so heads guarantees presence.
+In particular $z$ becomes present.
+
+Every vertex of $B$ in this range keeps its original status. For
+an originally missing $x\in B$ argue by induction. Its older
+neighbors in $B$ retain their marks. Those outside $B$ younger than
+$w$ are now present, and those no younger than $w$ are unchanged.
+The set of missing older neighbors has only decreased. A previously
+present neighbor therefore cannot newly be derived from this set
+together with $x$. A newly present neighbor would be younger than
+$w$ and outside $B$. Any deduction giving it must start entirely
+from seeds younger than $w$. All such available seeds belong to $B$,
+which is closed. This too is impossible. The tails coin at $x$ is
+unchanged. This completes the induction. In $P$ every missing member
+is in $X\subseteq B$ and every present member outside $B$ stays
+present by the last change or by age. Thus the final index is still
+$M$.
+
+Condition on all coins outside the fixed set of possible changes.
+An image history with $j$ heads inside the set has possible preimages
+of combined probability at most $(1-\delta)^{-j}$ times its own
+probability, by summing over subsets of these heads changed back to
+tails. Thus the desired mass is at least
+$(1-\delta)^{L+1+s}\ge1/2$ of the total mass in $M$.
+This proves~\eqref{eq:projection} in the path case.
+
+If $z$ is outside the path to $v$, its creation is on another branch,
+since it is older than $v$. Fix the choices on the path to $v$.
+At the creation of $z$, $V_w$ was a sum of summands, with $V_w\cap V_z$
+inheriting at least a fraction $1-\delta$ of each. For the fixed
+surjection $V_w\to U_M$ select a basis of the image from basis vectors
+of those summands, with $r_i$ vectors from summand $i$. Keeping at
+least $\min\{r_i,(1-\delta)\dim U_i\}\ge(1-\delta)r_i$ is possible
+in each. So generic inheritance gives rank at least
+$(1-\delta)\dim U_M$. This proves~\eqref{eq:projection}.
+
+\paragraph{Enforcing an implication.}
+For $A\to w$ let $v$ be the youngest member of $A$ and put $P=P_v$.
+The vertex $w$ belongs to $P$ by the edge $vw$. Inside $V_w$ take
+\[
+ T=\sum_{z\in A\setminus\{v\}}(V_w\cap V_z).
+\]
+Consider a summand $U_M$ of $V_w$ from which $v$ omits a fraction
+$\delta$. Some $z\in A\setminus\{v\}$ lies outside $C(P\setminus M)$.
+Otherwise $w\in C((P\setminus M)\cup\{v\})$ and $v$ inherits the
+entire summand. By \eqref{eq:projection} the projection of $T$ there
+has rank at least half the dimension of $U_M$. In any nonempty
+collection of these summands use the largest one. There are at most
+$2^s$ summands, so the projection onto the collection has rank at
+least $2^{-s-1}$ times its total dimension.
+
+Thus \eqref{eq:rado} holds with $a_i$ equal to the omitted dimension
+in each summand, by \eqref{eq:delta}. The generic projection of $T$
+onto the omitted pieces together is surjective. Its ambient kernel
+in $V_w$ is $V_w\cap V_v$. This gives \eqref{eq:space} for the
+implication.
+
+\paragraph{A common field.}
+To make all choices simultaneously, take the
+basis-change matrices to have independent indeterminates as entries
+over the rationals. A rank witnessed by an invertible specialization
+is achieved by the generic matrix. The pieces and intersections on
+edges of $K$ have explicit bases from the construction. The estimates
+on a different branch can fix the variables on the path to $v$ first,
+since the matrix at $z$ is independent of them. At $v$ the projections
+needed for the implications use only older choices and the fresh
+matrix.
+
+Only finitely many nonzero minors and denominators are required.
+Their simultaneous nonvanishing is preserved by some rational
+specialization, since a finite product of nonzero polynomials is
+nonzero. Clear denominators and reduce modulo a prime avoiding
+all the required nonzero numerators and denominators. Equivalently,
+search over primes and bases and check \eqref{eq:space} by elimination.
+The search terminates and uses only the pattern. This proves
+Lemma~\ref{lem:linear} and finishes the appendix.
+
+\clearpage
+\bibliographystyle{../linkedtitles}
+\bibliography{../references}
+\end{document}

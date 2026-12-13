@@ -43,6 +43,12 @@ How many ordinary copies of a pattern occur in a host graph, modulo a fixed prim
 
 At parity, fixed-parameter tractability holds when deleting a bounded number of pattern vertices leaves a matching and isolated vertices. At odd primes, the corresponding condition is bounded vertex-cover number. For every recursively enumerable class violating the relevant bound, computing the residue is equivalent to counting cliques modulo the same prime. Each reduction produces one instance with the same answer. [Paper](patterns/modular-subgraph-counting.pdf)
 
+### Subgraph detection for regular patterns
+
+Given a regular graph $H$ and an arbitrary graph $G$, does $G$ contain a copy of $H$? Extra edges are allowed. The parameter is the number of vertices of $H$. For every recursively enumerable class of regular patterns, detection is fixed-parameter tractable if the class has bounded treewidth and W[1]-complete otherwise. The degree can vary across the class.
+
+For hardness it suffices that the regular components have unbounded treewidth, even if the other components are arbitrary. Further cases include dense bipartite graphs, certain subdivisions of cubic graphs and bounded-degree triangulations of surfaces of bounded Euler genus. The general [treewidth conjecture for embeddings](https://arxiv.org/pdf/1703.06423#page=2) remains open here. [Paper](patterns/subgraph-decision.pdf)
+
 ### Parameterized sparse patterns
 
 When counting fixed $k$-vertex pattern on $n$-vertex hosts, explicit bounded-degree expanders have circuit-size exponent at least $(1/\sqrt{2}-\varepsilon)\sqrt{k}$ over every field. For a matching of $m$ edges the lower exponent is $(1/3-o(1))\sqrt{m}$ in characteristic zero and every odd characteristic. The grid contraction from the counting-ETH refutation gives an upper exponent of $O(k/\sqrt{\log k})$ for every pattern with $O(k)$ edges.
