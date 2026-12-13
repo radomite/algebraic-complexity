@@ -46,9 +46,9 @@ In the Austrin–Kaski–Kubjas model, the exact exponents for colorful $K_4$ an
 
 How many sets of $k$ vertices induce a graph with a fixed property? Unless Clique is in randomized FPT, there is a polynomial-time property for which randomized FPT algorithms can neither estimate the count within a factor of two nor use relative estimates of the count to solve Clique. Testing whether the count is positive takes polynomial time even when $k$ is part of the input.
 
-### [Counting subgraphs modulo a prime](https://github.com/radomite/algebraic-complexity/blob/main/patterns/modular-subgraph-counting.pdf)
+### [Counting subgraphs and hypergraphs modulo an integer](https://github.com/radomite/algebraic-complexity/blob/main/patterns/modular-subgraph-counting.pdf)
 
-Using the framework of Curticapean, Dell and Marx, this note settles the prime cases of Curticapean, Dell and Husfeldt’s Conjecture 14. Counting copies is fixed-parameter tractable if deleting a bounded number of pattern vertices leaves maximum degree at most one for parity or no edges for odd primes. On any recursively enumerable class that violates the relevant bound, counting copies is equivalent to counting cliques modulo the same prime.
+For graphs and hypergraphs of bounded edge size, join vertices that share an edge and ask what remains after deleting a bounded number of vertices from each pattern. For fixed $m=2^\ell r$ with $r$ odd, counting copies modulo $m$ is (a) fixed-parameter tractable if all edges can be removed, (b) equivalent to counting cliques modulo $r$ if the edges can be made disjoint but cannot all be removed, and (c) equivalent to counting cliques modulo $m$ otherwise, with both equivalences under constant-query FPT reductions. Similar lower bounds hold unconditionally for algebraic circuits.
 
 ### [Subgraph detection for regular patterns](https://github.com/radomite/algebraic-complexity/blob/main/patterns/subgraph-decision.pdf)
 
