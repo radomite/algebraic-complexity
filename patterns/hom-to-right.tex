@@ -1,0 +1,2153 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.96in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,amsmath,amsthm,mathtools,microtype,booktabs,xcolor,tikz,enumitem}
+\definecolor{ink}{HTML}{123D60}
+\definecolor{accent}{HTML}{006666}
+\definecolor{pale}{HTML}{E7F4F2}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=accent]{hyperref}
+\hypersetup{pdftitle={Approximating homomorphism counts to a fixed graph}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\sat}{\#\mathsf{SAT}}
+\newcommand{\bis}{\#\mathsf{BIS}}
+\newcommand{\is}{\#\mathsf{IS}}
+\newcommand{\ap}{\le_{\rm AP}}
+\newcommand{\eqap}{\equiv_{\rm AP}}
+\newcommand{\np}{\mathsf{NP}}
+\newcommand{\rp}{\mathsf{RP}}
+\newcommand{\fp}{\mathsf{FP}}
+\newcommand{\PP}{\#\mathsf P}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Hom}{\operatorname{hom}}
+\newcommand{\ind}{\operatorname{ind}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\B}{\mathcal B}
+\newcommand{\A}{\mathcal A}
+\newcommand{\D}{\mathcal D}
+\newcommand{\N}{\mathbb N}
+\newcommand{\G}{\mathcal G}
+
+\newcommand{\hc}{\#\mathsf{Hom}}
+\newcommand{\shc}{\#\mathsf{SHom}}
+\newcommand{\ccp}{\#\mathsf{Comp}}
+\newcommand{\ret}{\#\mathsf{Ret}}
+\newcommand{\Z}{\mathsf{Z}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\sB}{\mathcal B}
+\newcommand{\sN}{\mathcal N}
+\newcommand{\cl}[1]{K^{\circ}_{#1}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\adj}{\operatorname{A}}
+\newcommand{\cone}{\operatorname{conv}}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\card}[1]{\left|#1\right|}
+\newcommand{\rs}{\mathrm r}
+\newcommand{\ls}{\mathrm l}
+\newcommand{\cp}{\mathrm{cp}}
+\newcommand{\ims}{\operatorname{im}}
+\newcommand{\digits}{\mathop{\rm bits}}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\term}{\#\mathsf{MultiterminalCut}(3)}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\kcut}{\operatorname{cut}}
+\newcommand{\Sp}{\mathsf{S}}
+\newcommand{\Cp}{\mathsf{C}}
+\newcommand{\AstraVersion}{6.3}
+\input{../page-notice.tex}
+\begin{document}
+\vspace*{1.15em}
+\begin{center}
+  {\LARGE Approximating homomorphism counts to a fixed graph\par}
+\end{center}
+\vspace{.55em}
+\begingroup
+\linespread{1.05}\selectfont
+\setlength{\parskip}{.43em}
+How much easier can it be to count colourings if we allow two more
+colours? Start with proper three-colourings. Add two colours that
+can sit next to themselves and each other, with no edges
+between the two palettes. For a connected graph $G$ on $n\ge1$
+vertices the new count is exactly
+\[
+             2^n+\#\{\text{proper three-colourings of }G\}.
+\]
+\begin{center}
+\begin{tikzpicture}[vertex/.style={circle,draw=ink,fill=pale,thick,minimum size=6pt,inner sep=0pt},every path/.style={draw=ink,thick}]
+\node[vertex] (a) at (0,0) {};
+\node[vertex] (b) at (1,0) {};
+\draw (a)--(b);
+\draw (a.north west) .. controls +(-.55,.5) and +(-.55,-.5) .. (a.south west);
+\draw (b.north east) .. controls +(.55,.5) and +(.55,-.5) .. (b.south east);
+\node[vertex] (c) at (2.9,-.35) {};
+\node[vertex] (d) at (3.9,-.35) {};
+\node[vertex] (e) at (3.4,.48) {};
+\draw (c)--(d)--(e)--(c);
+\node[anchor=east,text=ink] at (-.65,0) {$H=$};
+\end{tikzpicture}
+\end{center}
+The first term can be smaller than the second. On a tree the second
+term is $3\cdot 2^{n-1}$. Yet the sum admits a deterministic
+fully polynomial approximation scheme. The idea is to peel off leaves and
+adjacent pairs while keeping the graph connected. When we put a
+pair back, each vertex has at most two choices and the two lists
+overlap. At most three of four choices survive. Many pairs make
+the second term negligible. Few pairs leave a small set of
+vertices meeting every cycle, so we can count exactly.
+
+Require all five colours to appear and the difficulty returns.
+Attach a fresh triangle to $G$ by a bridge and add a separate edge.
+The edge must cover the two new colours. Each proper three-colouring
+of $G$ extends in exactly $2\cdot2\cdot2=8$ ways, and each extension
+even uses every non-loop edge of $H$.
+
+Two features of this example persist for every fixed target.
+For ordinary counts, the key comparison is between the degrees
+available in different components. Two tests give a deterministic
+FPTAS and an exact uniform sampler when both hold, and
+$\bis$-hardness when either fails (Theorem~\ref{th:main}).
+
+Requiring every colour to appear lets us recover the ordinary
+count for \emph{any one} component (Theorem~\ref{th:surj}).
+For loopless targets without four-cycles we go further.
+Counting maps that use every colour and counting maps that
+also use every edge both admit the same classification as
+retractions (Theorem~\ref{th:result}).
+\endgroup
+\clearpage
+\section{Fixed targets and degree tests}
+
+A homomorphism from a finite simple input graph $G$ to a fixed
+finite graph $H$ is a map on vertices taking edges to edges.
+The target can have loops and has no multiple edges. Vertices of
+$H$ are colours. Write $Z_H(G)$ for the number of such maps and
+$\hc(H)$ for the computational problem. A vertex-surjective
+homomorphism uses every colour. A compaction also uses every
+non-loop edge of $H$. Write $\shc(H)$ and $\ccp(H)$ for these
+counts. We use $\ret(H)$ for the problem in which any subset of
+input vertices may have prescribed images. The empty input has
+one ordinary colouring. We treat empty targets, isolated input
+vertices and loopless isolated colours by the corresponding
+elementary rules.
+
+A component is \emph{trivial} if it is a completely looped clique
+$\cl{s}$ or a loopless complete bipartite graph $K_{a,b}$,
+including a loopless isolated vertex. The exact counting dichotomy
+of Dyer and Greenhill~\cite{DG} tests whether every component is
+trivial. The approximate problem behaves differently. On a
+connected source the contributions of target components add.
+The count for a trivial component can make all remaining
+contributions negligible, even when they are difficult to
+approximate in isolation.
+
+\subsection{The two tests}
+
+Count a loop once in a degree. For bipartite inputs, use the
+bipartite double cover of $H$, with a left and a right copy
+of every colour, joining $i_L$ to $j_R$ when $ij\in E(H)$.
+Write $\sB$ for its connected components with edges, retaining
+the specified shores. For $D\in\sB$ define
+\[
+ a_D=\max_{v\in R_D}\deg_D(v),\qquad
+ b_D=\max_{u\in L_D}\deg_D(u).
+\]
+Thus $a_D$ bounds the number of choices for a new left vertex
+given the colour of one right neighbour. A trivial $D$ is a complete
+biclique with precisely $a_D$ left and $b_D$ right vertices. Let
+$\sN$ be the nonbipartite connected components of $H$ itself, with
+a loop witnessing nonbipartiteness. Take empty maxima to be zero.
+Consider the conditions
+\begin{align}
+ \max_{D\in\sB} a_D^\ell b_D^r
+ &\ \le\ \max_{\substack{D\in\sB\\ D\ {\rm trivial}}} a_D^\ell b_D^r
+       &&\text{for all integers }\ell,r\ge1, \tag{B}\label{B}\\
+ \max_{F\in\sN}\Delta(F)
+ &\ \le\ \max_{\cl{s}\in\sN} s . \tag{N}\label{N}
+\end{align}
+For \eqref{B} one can equivalently offer the pair $(s,s)$ for a
+looped clique, the two ordered pairs of maximum degrees for a
+connected bipartite component with edges, and
+$(\Delta(F),\Delta(F))$ for any other nonbipartite component $F$.
+Indeed a connected bipartite component with edges lifts to its two
+orientations. A nonbipartite component lifts to a single connected
+component, since odd closed walks allow either walk parity. That
+lift is complete bipartite exactly for a completely looped clique.
+When \eqref{N} holds, the nonbipartite components already satisfy
+their part of \eqref{B}.
+
+\begin{theorem}\label{th:main}
+For every fixed $H$ the following statements hold.
+\begin{enumerate}
+\item If \eqref{B} and \eqref{N} hold, then $\hc(H)$ has a
+deterministic FPTAS. There is an exact uniform sampler of polynomial
+expected running time on inputs with solutions, with exact detection
+of zero.
+\item If either test fails, then $\bis\ap\hc(H)$. A polynomial
+approximate sampler for $H$-colourings would imply an FPRAS for
+$\bis$.
+\end{enumerate}
+For connected bipartite inputs alone, \eqref{B} suffices and its
+failure gives the corresponding hardness already on those inputs.
+\end{theorem}
+
+Here $\sat$ counts satisfying assignments of Boolean formulae and
+$\bis$ counts independent sets in bipartite graphs. We write $\ap$
+for approximation-preserving reduction in the sense of Dyer,
+Goldberg, Greenhill and Jerrum~\cite{DGGJ} and $\eqap$ for mutual
+reducibility. An FPRAS estimates
+a count with relative error $\epsilon\in(0,1)$, including zero,
+with success probability at least $3/4$ in time polynomial in the
+input length and $1/\epsilon$. An FPTAS is deterministic. A
+polynomial approximate sampler (PAS) uses this polynomial bound
+for total variation error $\epsilon$. An FPAS uses a polynomial
+in the input length and $\log(1/\epsilon)$. Our positive sampling
+results also give an FPAS by independent truncation and restarting.
+For all negative sampling implications below, every oracle input
+has a solution.
+
+Galanis, Goldberg and Jerrum~\cite[p.~3, Theorem 1]{GGJ} prove
+$\bis$-hardness if all components of $H$ are nontrivial and
+ask whether there is an $H$ giving intermediate complexity below
+$\bis$. Theorem~\ref{th:main} rules out a fixed target whose count
+has no FPRAS and fails to be $\bis$-hard. Goldberg, Kelk and
+Paterson~\cite[Theorem 2 and Section 7]{GKP} give the corresponding
+sampling hardness in the absence of trivial components and a
+mixed example admitting a PAS. Dyer, Goldberg and Jerrum~\cite[Theorem 2]{DGJ}
+give the reduction from counting to high-precision sampling.
+Under the assumption that $\bis$ has no FPRAS, our criterion thus
+characterizes the existence of an FPRAS, a PAS and an FPAS for
+all $H$ simultaneously. This conditional equivalence leaves open
+a direct reduction from sampling to counting for general $H$.
+It also leaves room for different degrees \emph{above} $\bis$.
+
+\begin{theorem}\label{th:surj}
+For every connected component $F$ of $H$,
+\[
+  \hc(F)\ap\shc(H),\qquad
+  \hc(F)\ap\ccp(H),\qquad
+  \hc(F)\ap\ret_{\le1}(H),
+\]
+where the last problem permits at most one prescribed input vertex.
+If some component is nontrivial then all three problems are
+$\bis$-hard. A PAS for any of the three solution sets would then
+give an FPRAS for $\bis$. If all components are trivial, all three
+counts have deterministic FPTASes and exact uniform samplers
+of polynomial expected cost. In the last case even unrestricted
+pinning and vertex surjectivity separately admit polynomial-time
+exact counting.
+\end{theorem}
+
+Focke, Goldberg and \v Zivn\'y~\cite[Theorems 34--35 and
+footnote 3]{FGZ} give the connected-target approximate
+dichotomies and the reductions from $\hc(H)$ to the surjective
+problems. The same authors give upper reductions from the
+surjective problems to $\ret(H)$ in~\cite{FGZR}. For the lower
+bound in Theorem~\ref{th:surj} it is important to extract an
+individual component. Merely extracting $\hc(H)$ can leave the
+hard count hidden.
+
+\begin{example}\label{ex:triangle}
+For the opening target $\cl{2}\sqcup K_3$ both tests hold with
+equality. Yet all three problems in Theorem~\ref{th:surj} are
+$\sat$-equivalent. They belong to $\PP$ and each recovers the
+count of proper three-colourings~\cite[Theorem 1]{DGGJ}.
+Replacing the triangle by the four-vertex loopless path gives
+$\bis$-equivalence for these problems, by the list-homomorphism
+upper bound of~\cite{GGJL} and the reductions of~\cite{FGZR}.
+\end{example}
+
+
+\section{The deterministic approximation algorithm}
+
+On a connected bipartite input $G$ with $\ell,r\ge1$ vertices
+on given shores, each $H$-colouring has a unique lift respecting
+those shores. Thus $Z_H(G)$ is the sum, over $D\in\sB$, of the
+numbers $Z_D^\cp(G)$ of shore-preserving maps. Put
+$W_D=a_D^\ell b_D^r$. For a connected nonbipartite $G$ of order $n$,
+sum over $F\in\sN$ and put $W_F=\Delta(F)^n$. The count for a trivial
+target component equals its $W$ in either convention. For the other
+components $W$ is a useful scale even on the boundary of the tests.
+
+\begin{lemma}\label{lem:peel}
+A connected simple graph on at least two vertices has a leaf, or
+has two adjacent vertices of degree at least two whose simultaneous
+deletion leaves a nonempty connected graph. Such a choice can be
+found in polynomial time.
+\end{lemma}
+\begin{proof}
+Suppose there is no leaf. Use an end block $B$ of the graph, or
+the graph itself if it is 2-connected. In the first case let $z$
+be the unique cut vertex in the block. In the second case choose
+any $z$ in the block. An end block cannot be a bridge since there
+are no leaves, so $B$ is 2-connected with at least three vertices.
+Choose $x\ne z$ in $B$. The graph $B-x$ is connected. If it has
+no cut vertex, take any neighbour $y\ne z$ of $x$ in $B$. Otherwise
+choose an end block of $B-x$ whose interior omits $z$, where
+the interior excludes the unique cut vertex of that end block.
+Such a block exists since the block tree has at least two ends.
+Some interior vertex $y$ must be adjacent to $x$ in $B$, since
+otherwise the attachment of that end block would cut $B$ itself.
+In both cases $B-\{x,y\}$ is connected and contains $z$. This
+suffices for the whole graph. Testing every adjacent pair is
+already polynomial time.
+\end{proof}
+
+Apply the lemma until one vertex remains, and let $m$ be the
+number of pair deletions. The $2m$ pair endpoints meet every cycle.
+Indeed on deleting them all, the remaining deletion order always
+removes vertices with at most one remaining neighbour. Write
+$h=\max(2,|V(H)|)$.
+
+\begin{lemma}\label{lem:cost}
+For a nontrivial $D\in\sB$ and a nontrivial $F\in\sN$, in the
+respective input settings,
+\[
+ Z_D^\cp(G)\ \le\ h W_D \left(1-\frac1{a_D b_D}\right)^m ,
+ \qquad
+ Z_F(G)\ \le\ h W_F \left(1-\frac1{\Delta(F)^2}\right)^m .
+\]
+\end{lemma}
+\begin{proof}
+Reinsert vertices in reverse order. The initial vertex has at most
+$h$ choices. A single vertex has a previously present neighbour, so
+costs at most the corresponding degree bound. Every reinserted pair
+has an edge between its vertices, and each vertex also has a
+previously present neighbour. Condition on all previous colours.
+In the bipartite case take one such neighbour for each and call the
+two allowed neighbourhoods $S,T$ of sizes at most $a_D,b_D$.
+If there were $a_D b_D$ choices for the pair, both neighbourhoods
+would have full size and $S\times T$ would consist entirely of
+edges. Every vertex of $S$ and $T$ would be saturated. By
+connectedness $D$ would be complete bipartite. Thus at least one
+choice is lost. For the nonbipartite case use the same argument
+in the double cover of $F$, assigning the two new vertices
+opposite shores just for this local argument. The double cover is
+connected and nontrivial. The initial vertex contributes a factor
+at most $h$ relative to its own scale, and multiplying proves both
+bounds.
+\end{proof}
+
+\paragraph{Counting.}
+Let $W$ be the largest trivial scale in the applicable test.
+If there are no eligible components, return zero. Otherwise the
+test ensures $W>0$, all scales are at most $W$, and the answer
+is at least $W$. If
+\[
+                        2h^2(1-h^{-2})^m\le\epsilon ,
+\]
+discard the nontrivial components. The total discarded weight is at
+most $\epsilon W$ by Lemma~\ref{lem:cost}. Otherwise
+$m=O_H(1+\log(1/\epsilon))$. Enumerate the colours on all pair
+endpoints, checking the constraints between them. The remainder
+is a forest with lists imposed by these colours. Count by the
+usual tree recurrence, summing over child colours allowed by the
+parent. With $H$ fixed, $h^{2m}$ is polynomial in $1/\epsilon$.
+All the integer counts have $O_H(n)$ bits and the threshold uses
+rational arithmetic.
+
+\paragraph{Sampling.}
+Fix a rooted spanning tree of the input. For each eligible
+component, choose the root colour and for every nonroot vertex
+an index up to the appropriate bound $a_D,b_D$ or $\Delta(F)$.
+Use fixed neighbour orderings. An index beyond the actual degree
+causes rejection, as does a violated nontree edge. The disjoint
+union of these proposal sets has known size at most $2h^2 W$.
+Choose uniformly from this union, weighting components by the
+number of proposals. Every valid map is represented exactly once
+and at least $W$ proposals succeed. Repetition gives an exact
+uniform sample in polynomial expected time. Drawing a uniform
+integer below a specified bound by binary rejection has constant
+expected trial count. The algorithm can be truncated and restarted
+in independent blocks to obtain failure probability $\eta$ in
+time polynomial in $n$ and $\log(1/\eta)$.
+
+For an isolated input vertex just use $|V(H)|$ choices. On a
+disconnected input use products and independent samples, budgeting
+relative error $\epsilon/(4n)$ and total variation error $\eta/n$
+per component, with the empty case handled separately. This proves
+the algorithmic part of Theorem~\ref{th:main}.
+
+\section{A connector with controlled relative error}\label{sec:conn}
+
+We describe how to make a source graph connected without
+significantly distorting the count being extracted. This will
+be used in both hardness arguments. In the following, target
+graphs and lengths of auxiliary paths are fixed constants.
+
+\paragraph{Walk multiplicities.}
+For a connected target $C$ with an edge let $A_C$ be its adjacency
+matrix, putting one at a loop. Choose a sufficiently long fixed
+even length $L$ and odd length $L+1$. In a bipartite $C$, the
+entry $t_d(x,z)=(A_C^d)_{xz}$ is positive precisely at the
+compatible parity for $d=L,L+1$. In a nonbipartite $C$, it is
+positive at both lengths. This follows by connecting the endpoints,
+detouring through an odd closed walk if necessary, and adding
+backtracking steps. The lengths can be chosen simultaneously for
+all the finitely many targets and at least three.
+
+Take two disjoint rooted input graphs, with the second called
+the payload. Join their roots by $k\ge1$ internally disjoint paths,
+each of length $d$, using fresh vertices. If their root colours
+are $x,z$ in $C$, there are exactly $t_d(x,z)^k$ extensions.
+The input is simple and remains bipartite when the two pieces are
+bipartite and the chosen orientations are compatible.
+
+\begin{lemma}\label{lem:interp}
+Consider a fixed finite set $T$ of possible positive walk counts
+and nonnegative weights $w_\omega$ on configurations with
+$t_\omega\in T\cup\{0\}$. Define
+\[
+ A=\sum_{\omega:t_\omega>0} w_\omega,\qquad
+ Y_k=\sum_\omega w_\omega t_\omega^k \quad(1\le k\le |T|).
+\]
+There are computable constants $\alpha_k$ depending only on $T$
+such that $A=\sum_k\alpha_k Y_k$ and
+$\sum_k|\alpha_k|Y_k\le C A$ for a fixed $C$. The same conclusions
+hold when adding the formulas for two parities.
+\end{lemma}
+\begin{proof}
+Use coefficients of
+\[
+              P(X)=1-\prod_{t\in T}(1-X/t)
+                    =\sum_{k=1}^{|T|}\alpha_k X^k.
+\]
+It vanishes at zero and takes value one at each positive count.
+For the bound take $C=\sum_k|\alpha_k|(\max T)^k$.
+\end{proof}
+
+\paragraph{Precision convention for the applications.}
+The ideal $Y_k$ will be accessible as actual counts divided by
+known positive factors, up to additive error $O_H(\rho^N h^{O(n)})$
+with fixed $0\le\rho<1$. Here $n$ is the payload order and $N$ is
+a repetition count we choose. Whenever several fixed constants
+of this form occur, enlarge $h$ in the error estimate or take
+a larger base, and use the largest $\rho$. The desired sum $A$
+will be a nonnegative integer, possibly after adding the two
+parities. For clarity write $B=\sum|\alpha_k|$, counting both
+parities if used. Choose $N=O_H(n+1+\log(1/\epsilon))$ so that
+each additive error is at most $\epsilon/(32(1+B))$. Use the
+oracle at relative error at most $\epsilon/(16(1+C))$.
+The signed estimate then has absolute error at most
+$\epsilon(A+1)/8$. Decode values below $1/2$ as zero.
+For $A\ge1$ the remaining error is within the required relative
+tolerance, with room for rounding and for any stated fixed positive
+normalization. In particular interpolation here does not require
+exponentially fine relative accuracy. Use independent repetition
+and medians to budget failures over the calls. All factors have
+polynomial bit length.
+
+\paragraph{Sampling version.}
+When sampling, one path suffices. For a configuration with $t>0$
+possible paths, accepting with probability $1/t$ removes its
+multiplicity. If other sources of error have total variation
+at most $\gamma$ before a rejection step whose ideal success
+probability is at least a constant $\kappa>0$, conditioning changes
+the resulting distribution by at most $2\gamma/\kappa$ for
+$\gamma<\kappa/2$ (or use $4\gamma/\kappa$ as a loose bound).
+This follows by comparing each event jointly with acceptance and
+then the two denominators. Thus constant-cost rejection can be
+implemented with polynomial inverse accuracy using a PAS. A
+failure budget for truncation and for uniform random bits can be
+included by a union bound.
+
+
+\section{Selecting a component by a rooted test}\label{sec:rooted}
+
+A rooted test $T$ is a connected simple graph with a specified
+vertex. Write $w_T(C,x)$ for the number of homomorphisms into a
+component $C$ taking this vertex to $x$. Identifying the roots
+of disjoint tests multiplies their values. We use \emph{pointed
+type} for the isomorphism class of $(C,x)$. For bipartite
+components, specifying that the root lies on one shore determines
+the orientation of the entire component.
+
+\begin{lemma}\label{lem:tests}
+Consider a finite list of connected targets with edges, either
+all bipartite or all nonbipartite. There is a computable rooted
+test $T$ with the following properties.
+\begin{enumerate}
+\item All $w_T(C,x)$ are positive. Equal values are equivalent to
+equal pointed types.
+\item For every root image, some map of the test with that image
+uses every vertex and every non-loop edge of its target.
+\item The test is bipartite in the first case and nonbipartite in
+the second.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We use the homomorphism argument of Lov\'asz~\cite{Lov}.
+Galanis, Goldberg and Jerrum~\cite[Lemmas 5--6]{GGJ} use
+two-coloured tests to distinguish bipartite graphs and select a
+unique maximizer. Here we need a positive count at every root
+and a single test ordering all pointed types.
+First allow connected tests with loops.
+If two rooted targets have identical values on every such test,
+they agree also on the number of injective maps with specified
+root. Indeed group maps by fibre partition, passing to the
+connected quotient rooted at the class of the root. Keep loops
+and suppress parallel edges. Induction on the number of test
+vertices gives equality for injective maps. Taking the two rooted
+targets as tests gives injections both ways, hence isomorphism
+by equality of the numbers of vertices and edges, loops included.
+
+In the bipartite case any distinguishing test is bipartite, as
+both counts would vanish otherwise. It is positive at all roots
+under consideration by mapping to one edge. In the nonbipartite
+case choose a common large odd $d\ge3$ such that all the matrices
+$A_C^{d+2i}$ for $i\ge0$ have positive entries. There are common
+real coefficients satisfying
+\[
+                        A_C=\sum_{i=0}^b u_i A_C^{d+2i}
+                   \quad\text{for all }C .
+\]
+Indeed interpolate $s^{(1-d)/2}$ on the positive squared
+eigenvalues of these finitely many symmetric matrices. The
+identity holds also on zero eigenvalues. Expanding one such
+identity per test edge expresses the rooted count as a linear
+combination of counts for simple connected tests, with each edge
+replaced by a path of the indicated length, or a cycle at its
+vertex for a loop. Use distinct new interior vertices. Each new
+test has positive count at every root in the list because every
+required walk multiplicity is positive. At least one of the new
+tests distinguishes the given pair. Thus in either case the
+separating positive tests can be found by enumeration, without
+computing any real coefficients.
+
+Choose a common cycle test $T_0$ with a closed walk from every
+root traversing every edge and visiting every vertex. Such a walk
+exists by traversing edges in both directions. In the nonbipartite
+case append an odd closed walk, and in either case pad lengths by
+two at a time to a common length at least four. Thus $T_0$ has
+the required parity. Take finitely many positive separating
+tests $T_1,\ldots,T_b$. Use $T_0$ and $t^j$ copies of $T_j$ for
+each $j\ge1$, identifying the roots. For each pair of distinct
+pointed types, the logarithm of the ratio of their counts is a
+nonzero real polynomial in $t$. Only finitely many integers are
+excluded. Search by testing the integer counts to find one
+positive $t$ that works for all pairs. The copy of $T_0$ gives
+the stated coverage property.
+\end{proof}
+
+\paragraph{Breaking ties within a preferred set.}
+Suppose a connected rooted graph $S$ already has positive maximum
+root value, and all maximizing types belong to one of the two
+classes of Lemma~\ref{lem:tests}. Identify the roots of $m$ copies
+of $S$ and one separating test for that class. For sufficiently
+large fixed $m$ the maximum is still attained among the original
+maximizers and now by just one pointed type. The maximizing
+\emph{vertices} can be numerous. A pointed isomorphism to a fixed
+representative is all that will be needed. This construction also
+works if the other class has zero values on $S$.
+
+\begin{lemma}\label{lem:expose}
+Suppose a fixed rooted test $S$ on a target $H$ attains a positive
+maximum only at vertices of one pointed type $(F,x)$. Then
+$\hc(F)\ap\hc(H)$. If $S$ is bipartite, we may instead take
+the maximum over all $(D,x)$ with $D\in\sB$, $x\in L_D$,
+and use shore-preserving values. In this case $\hc(D)$ reduces
+to $\hc(H)$ on connected bipartite inputs, for the maximizing
+type $(D,x)$. These statements for a component with edges also
+transfer a PAS for the latter problem to a PAS for the following
+sampling tasks on connected bipartite inputs.
+\begin{itemize}
+\item sampling $F$-colourings for nonbipartite $F$,
+\item sampling shore-preserving colourings into the maximizing
+bipartite component with a specified orientation.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+For the counting assertion take a connected input $G$ rooted at
+$u$. If the desired target is bipartite, handle nonbipartite
+inputs by returning zero. Isolated vertices are elementary.
+Form a connected oracle query from $N$ copies of $S$ with a common
+root, joined to $u$ by $k$ paths as in Section~\ref{sec:conn}.
+Let $w>0$ be the maximum rooted value and $c$ the number of
+maximizing root colours. In the double-cover version the source
+of the query is bipartite. Fix the test root on the left and
+orient the copy of $G$ according to the path parity. The
+ordinary answer counts exactly the corresponding lifts.
+
+Divide the answer by $cw^N$. For any maximizing root choose
+a pointed isomorphism to the representative $(F,x)$, writing $F$
+also for $D$ in the second version. Its contribution, after
+summing over the $c$ choices, is precisely
+\begin{equation}\label{eq:walksum}
+         Y_{d,k}=\sum_{\phi:G\to F}
+                 \bigl((A_F^d)_{x,\phi(u)}\bigr)^k .
+\end{equation}
+In the bipartite case the walk count vanishes at the incompatible
+orientation, which explains the unrestricted sum. Contributions
+from all other roots after division are at most
+$O_H(\rho^N (2h)^n)$ for the ratio $\rho<1$ of the largest
+nonmaximal value to $w$, using zero if there is none. Here the
+number and lengths of paths are bounded, the root chooses its
+component, and $n=|G|$. Apply Lemma~\ref{lem:interp} to the
+positive walk counts. One even length recovers $Z_F(G)$ for
+nonbipartite $F$. For bipartite $F$, adding the even and odd
+formulas recovers $Z_F(G)$ since every assignment has one
+compatible parity. This adds the \emph{counts} of the two
+orientations. Use the precision convention of Section~\ref{sec:conn}.
+General inputs are treated component by component.
+
+For sampling use one even path, with the root of the payload on
+the desired shore. The payload is bipartite, so at least one
+assignment has positive multiplicity for a maximizing root.
+Choose $N$ so that nonmaximizing roots have arbitrarily small
+probability. Discard these roots. Map the payload colours by the
+fixed pointed isomorphism for the observed root and accept with
+probability $1/t$ for the observed endpoint walk count $t$.
+For a uniform oracle this gives the uniform distribution on the
+indicated solution set, with constant probability of success.
+The total variation argument in Section~\ref{sec:conn} handles
+a PAS. Only one specified orientation is needed below.
+\end{proof}
+
+\section{If either degree test fails}\label{sec:hard}
+
+Suppose \eqref{B} fails at $(p,q)$ with $p,q\ge1$. Build a rooted
+test as follows. Its root $x$ is on the left. Join $x$ to $y$ on
+the right by a fixed long odd path of length $d$, sufficient to
+have a walk between every compatible pair in every component.
+Put $mp$ leaves at $y$ and $mq$ leaves at $x$. For $i\in L_D$
+the rooted count is
+\[
+             \deg(i)^{mq}
+             \sum_{j\in R_D} (A_D^d)_{ij}\deg(j)^{mp}.
+\]
+The largest rooted count within $D$ lies between
+$(a_D^p b_D^q)^m$ and a fixed multiple of this quantity, by taking
+a maximizing vertex on each shore. For sufficiently large fixed
+$m$ all global maximizers are in nontrivial components. Apply
+Lemma~\ref{lem:tests} to break ties and Lemma~\ref{lem:expose}
+to recover the ordinary count into one connected nontrivial
+bipartite graph $D$. By~\cite[Theorem 1]{GGJ} this is $\bis$-hard.
+
+If \eqref{N} fails, take a fixed odd cycle of length $d$ large
+enough to have a closed walk at every colour in every nonbipartite
+component. Attach $m$ leaves at its root. The rooted count is
+zero on bipartite components and is
+$(A_F^d)_{ii}\deg(i)^m$ at colour $i$ of a nonbipartite $F$.
+For large fixed $m$ the maximizers all lie in nontrivial
+nonbipartite components. The same two lemmas and~\cite{GGJ}
+give the conclusion. In particular this case is not masked by
+any complete bipartite component, however large.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=1cm,
+ dot/.style={circle,fill=black,inner sep=1.6pt},
+ sel/.style={circle,draw=teal!85!black,fill=teal!10,inner sep=2.8pt}]
+ \node[sel,label=above:$x$] (x) at (0,0) {};
+ \node[sel,label=above:$y$] (y) at (2.5,0) {};
+ \foreach \i in {1,2,3}{\node[dot] (a\i) at (-.73,1.34-.67*\i) {};\draw (x)--(a\i);}
+ \foreach \i in {1,2,3,4}{\node[dot] (b\i) at (3.23,1.5-.6*\i) {};\draw (y)--(b\i);}
+ \node[dot] (u) at (.7,0) {};\node[dot] (v) at (1.8,0) {};
+ \draw (x)--(u) (v)--(y);\draw[dotted] (u)--(v);
+ \node at (1.25,-.35) {\small odd path};
+ \node at (-.73,-1.23) {\small $mq$};\node at (3.23,-1.23) {\small $mp$};
+ \node[sel,label=above:$x$] (z) at (6,0) {};
+ \foreach \i in {1,2,3}{\node[dot] (c\i) at (5.27,1.34-.67*\i) {};\draw (z)--(c\i);}
+ \node[dot] (f) at (6.6,.6) {};\node[dot] (g) at (6.6,-.6) {};
+ \draw (z)--(f) (z)--(g);\draw[dotted] (f) arc[start angle=90,end angle=-90,radius=.6];
+ \node at (5.27,-1.23) {\small $m$};
+ \node at (7.4,-1.23) {\small odd cycle};
+\end{tikzpicture}
+\caption{The two rooted tests before tie breaking. Only the numbers
+of leaves grow in the comparison. The final test used in a reduction
+has fixed size for the fixed target.}
+\end{figure}
+
+\paragraph{Sampling hardness with a specified orientation.}
+For a nonbipartite selected $F$, Lemma~\ref{lem:expose} suffices
+by Goldberg, Kelk and Paterson~\cite[Theorem 2]{GKP}, who only
+need connected bipartite inputs. For a selected bipartite $D$,
+the two orientations can have very different counts. We give
+the small modification of~\cite[Lemmas 5--7]{GKP} needed to use
+just the specified one.
+
+In $D$ consider all ordered edges $ij$ with $i$ on the left
+maximizing first $\deg(i)$ over the left shore and then $\deg(j)$
+over edges with such $i$. Use the induced bipartite graph $D_{ij}$
+with shores $N(j),N(i)$. It is full, meaning there is a vertex
+on each side adjacent to the entire opposite shore. It is connected
+and nontrivial. If it were complete, every left vertex there
+would already have maximum degree. Its right vertices could have
+no extra neighbours by the second maximality condition, since each
+is adjacent to $i$. This would make $D$ itself complete.
+
+For each candidate edge use the sampling reduction
+of~\cite[Lemma 5]{GKP} from bipartite independent sets to
+shore-preserving colourings of the full graph $D_{ij}$. Form the
+disjoint union of the resulting instances on one input and error
+request. Add an edge $x y$ from left to right and join $x$ to all
+their right vertices and $y$ to all their left vertices. Add leaves
+first to favor high $\deg(j)$ and then sufficiently many more to
+favor high $\deg(i)$. Explicitly, for total instance size $q$
+and desired failure $\eta$, take $M$ leaves at $y$ and $cM$
+at $x$, choosing any fixed integer $c$ with
+$(1-1/h)^c h<1$ and $M$ a sufficiently large constant times
+$q+1+\log(1/\eta)$. Relative to a maximizing edge,
+a worse second degree at equal first degree loses a factor at most
+$(1-1/h)^M$. A worse first degree loses at most
+$((1-1/h)^c h)^M$. There are at most $h^2$ choices and at most
+$h^q$ assignments in the instances per edge. Each maximizing edge
+allows at least one assignment, by using its endpoints throughout.
+Thus nonmaximizers have probability at most $\eta$.
+
+Conditioned on any maximizing colours $i,j$ of $x,y$, the
+corresponding instance has the uniform shore-preserving
+$D_{ij}$-colouring distribution. Apply the associated postprocessor
+of~\cite[Lemma 5]{GKP}. This is a polynomial reduction for sampling,
+with the error split between the oracle, the exceptional edges and
+the postprocessor. The resulting PAS for independent sets on
+bipartite graphs gives an FPRAS for $\bis$ by the reduction of
+Jerrum, Valiant and Vazirani~\cite{JVV} in the form
+of~\cite[Lemma 8]{GKP}.
+This completes the proof of Theorem~\ref{th:main}.
+
+
+\section{Using every target component}\label{sec:surj}
+
+We now prove the reductions in Theorem~\ref{th:surj}. Fix a
+connected target component $F$ with at least one edge. The key
+difference from Section~\ref{sec:hard} is that here we can select
+even a component which never wins a direct comparison. The input
+will have precisely as many components as $H$. A vertex-surjective
+map must then induce a bijection of components, and a compaction
+has to cover every non-loop edge within the assigned components.
+
+\subsection{Forcing a specified position in a sorted list}
+
+Supply exactly one singleton input component per loopless isolated
+colour. They are forced to these colours since no other input
+component will be a singleton. For each nonbipartite target
+component supply one nonbipartite input component. The remaining
+input components, one for each bipartite target component with
+edges, will be bipartite with edges. Nonbipartite inputs cannot
+map to bipartite components. Thus any successful bijection preserves
+the three groups. For the groups not containing $F$, fixed input
+graphs suffice. In each nonempty group with edges take one copy
+per component of the universal covering cycle from the proof of
+Lemma~\ref{lem:tests}, with the appropriate parity. The total
+number of ways to map the unused groups with the required coverage
+is a known, strictly positive constant, including the factorial
+for isolated colours. Divide by it.
+
+For the group containing $F$ choose the test $T$ of
+Lemma~\ref{lem:tests}. Index its $s$ target components $C_i$ by
+nondecreasing
+\[
+  w_i=\max_x w_T(C_i,x),\qquad
+  c_i=\#\{x:w_T(C_i,x)=w_i\}.
+\]
+Equal maxima occur exactly for isomorphic components. Within
+each component all maximizing colours are related by automorphisms.
+Choose $j$ with $C_j=F$. For position $i$ in the input, take
+$iN$ copies of $T$ identified at their root. At position $j$ also
+attach a connected payload $G$ at a chosen vertex $u$ by $k$ paths
+of fixed common length $d$ as in Section~\ref{sec:conn}. When $F$
+is bipartite we can assume $G$ is bipartite and the joined source
+is bipartite for either parity. For nonbipartite $F$ the copies of
+$T$ already ensure the source is nonbipartite.
+
+Temporarily count all componentwise homomorphisms with a given
+bijection $\pi$, ignoring coverage. Fix the root images $x_i$
+in the assigned $C_{\pi(i)}$. The contribution of the test
+vertices is
+\[
+               \left(\prod_i w_T(C_{\pi(i)},x_i)^i\right)^N.
+\]
+The largest base equals $B=\prod_i w_i^i$. For a maximum, each
+root must have a maximizing colour, and the bijection must match
+the sorted order up to permutations of isomorphic copies. Indeed
+an inverted strict pair increases the product when swapped.
+Every other base is at most $\rho B$ with a fixed $\rho<1$.
+Let $P$ denote the number of sorting permutations, the product
+of the factorials of the tie-block sizes.
+
+\begin{center}
+\begin{tikzpicture}[x=1.6cm,y=.9cm,
+  sel/.style={draw,rounded corners=2pt,minimum width=1.15cm,minimum height=.56cm}]
+  \foreach \i/\q in {1/N,2/2N,3/3N,4/4N}{
+    \node[sel] (a\i) at (\i,1.3) {$\q$};
+    \node[sel] (b\i) at (\i,-.2) {$w_{\i}$};
+    \draw[->,teal!85!black,thick] (a\i)--(b\i);
+  }
+  \node[anchor=east] at (.5,1.3) {\small copies of $T$};
+  \node[anchor=east] at (.5,-.2) {\small maximum};
+  \node at (2.5,-.87) {\small $w_1<w_2=w_3<w_4$};
+  \draw[dashed] (a2.south)--(b3.north) (a3.south)--(b2.north);
+  \node[sel,fill=teal!10] (z) at (2,2.4) {$G$};
+  \draw[double] (z)--(a2);
+\end{tikzpicture}
+\end{center}
+The two assignments at the tie give the same payload count because
+the tied components are isomorphic.
+
+\subsection{The cost of enforcing coverage}
+
+For a fixed target and root colour, at least one assignment of a
+single test is a compaction, by Lemma~\ref{lem:tests}. Hence at most
+a fraction $(1-1/w_{\max})^{iN}$ of the assignments in position $i$
+miss such a copy, where $w_{\max}=\max_i w_i$. This remains true
+with the payload choices fixed since the tests share just the root.
+If every position has a covering copy then the whole map has the
+required coverage for either problem. A union bound gives an
+exponentially small error even after enforcing compaction.
+
+Divide the count for the active group by
+\[
+                      P B^N \prod_{i=1}^{s} c_i .
+\]
+In each maximum term, identify the assigned pointed target in
+position $j$ with a fixed representative $(F,x)$. The ideal answer
+is exactly \eqref{eq:walksum} from Lemma~\ref{lem:expose}. The nonmaximal terms
+and the coverage loss together give an additive error bounded by
+\[
+             O_H\left((\rho^N+(1-1/w_{\max})^N)(2h)^n\right).
+\]
+Indeed the number of permutations and choices of all root colours
+is constant, as is the number of internal connector vertices, and
+the number of assignments to the payload is at most $h^n$. Thus
+the same interpolation and precision bounds recover $Z_F(G)$.
+All repetitions, queries and bit operations are polynomial for
+fixed $H$. For an arbitrary input use connected components and
+multiply, treating an impossible component as zero.
+
+For a PAS implication we again use just a connected bipartite
+payload, one path, and the appropriate orientation. Under a uniform
+sample the probability of nonmaximizing terms and the effect of
+the coverage condition can both be made arbitrarily small because the
+ideal normalized mass is at least one when the payload maps to an
+edge. More explicitly, on the ideal distribution on maximum terms
+the probability of a coverage failure is at most
+$s(1-1/w_{\max})^N$. The fraction of the actual measure outside
+those terms is bounded by the preceding error estimate divided by
+the actual normalized count, at least $1/2$ for the chosen $N$.
+Test the component assignment and root colours in the sample.
+After the pointed isomorphism and the $1/t$ rejection for the
+path we obtain a PAS as in Lemma~\ref{lem:expose}. This gives
+the stated hardness consequence for sampling.
+
+\paragraph{One prescribed vertex.}
+Give one new vertex a prescribed colour $x\in F$ and join it to
+the payload by the same $k$ paths. The actual count already equals
+\eqref{eq:walksum}. No selector or coverage condition is needed. The sampling
+argument is identical with no exceptional terms. This proves all
+the reductions of Theorem~\ref{th:surj}. Applying~\cite{GGJ,GKP}
+as in Section~\ref{sec:hard} proves the hardness claims.
+
+\section{Approximating compactions to unions of trivial graphs}
+
+We give details for arbitrary disconnected $H$ with all components
+trivial. Ordinary homomorphisms with arbitrary pinned vertices can
+be counted and sampled exactly in polynomial time, with expected
+time for random bits. For each connected input component choose a
+target component, and for a biclique choose an orientation. After
+these choices the colours are independent and uniform in their
+allowed lists. Check nonempty lists, respecting all pins. For an
+isolated input vertex use one unrestricted list, or its prescribed
+singleton. This is a disjoint description of all solutions.
+Vertex surjectivity alone can be counted exactly by inclusion-exclusion
+over unused colours, since deleting colours preserves triviality.
+This also gives exact sampling by successive conditioning. We next
+give a deterministic FPTAS and an exact sampler for compactions.
+
+\paragraph{Feasible choices.}
+Use the same disjoint description with no pins. Let $\mathcal U$
+consist of the target vertices and non-loop edges that must be
+used, and put $b=|V(H)|+2|E_{\rm nonloop}(H)|$. For each local
+choice $a$ on input component $G_i$, let $W_{i,a}$ be the product
+of its list sizes. Store the family $\mathcal R_{i,a}\subseteq
+2^{\mathcal U}$ of subsets that can be covered in this choice.
+This family is computable by enumerating the images of at most
+$b$ witnesses, since any assignment to the witnesses from their
+lists extends to all the other vertices independently. A combination
+of choices is feasible exactly when it can cover $\mathcal U$.
+Combine two families by
+\[
+         \mathcal R*\mathcal R'=\{S\cup S': S\in\mathcal R,\
+                                                   S'\in\mathcal R'\}.
+\]
+A dynamic program over the input components keeps the current
+family as state, starting from $\{\varnothing\}$ and multiplying
+the weight by $W_{i,a}$ at each transition. There are only
+constantly many states. Sum over final states containing
+$\mathcal U$ to obtain the total weight $W_*$ of feasible
+combinations. It is zero exactly when there is no compaction.
+
+In each feasible combination the probability of covering all
+requirements is at least $h^{-b}$. Indeed it suffices to realize
+one fixed choice of at most $b$ witness colours. Sample a feasible
+combination proportionally to its weight by tracing back through
+the dynamic program, choose independent list colours, and reject
+if coverage fails. This gives an exact uniform sample with bounded
+expected number of attempts. It also shows that the true count
+is at least $h^{-b}W_*$.
+
+\paragraph{Deterministic additive estimates.}
+For a subset $U\subseteq\mathcal U$ let $p_{i,a}(U)$ be the
+probability of avoiding every item of $U$ under the independent
+lists of the local choice. We can deterministically approximate
+this number to additive error $\delta$ in time polynomial in the
+input size and $1/\delta$. First remove forbidden colours from
+each list, accounting exactly for the probability of survival,
+which is zero if any list becomes empty. On the remaining
+independent lists draw an auxiliary graph on the input vertices.
+Keep an input edge just if some allowed pair produces a forbidden
+edge. Take a maximal matching of size $m$. If
+$(1-h^{-2})^m\le\delta$, output zero. The matched constraints are
+independent and each fails with probability at least $h^{-2}$.
+Otherwise the $2m$ endpoints cover all relevant edges. Enumerate
+their list assignments and check the remaining unary restrictions
+independently. This gives the exact answer in polynomial time since
+$m=O_H(1+\log(1/\delta))$.
+
+\paragraph{Avoiding cancellation.}
+For each $U$ perform the same dynamic program on families using
+weights $W_{i,a}\widehat p_{i,a}(U)$, with the estimates clipped
+to $[0,1]$. Keep the original feasibility filter. A product of
+$m'$ probabilities changes by at most $m'\delta$ by telescoping.
+Thus the error of this final sum is at most $n\delta W_*$.
+Inclusion-exclusion over $U$ gives the compaction count to additive
+error at most $2^{|\mathcal U|}n\delta W_*$. Set
+$\delta=\epsilon h^{-b}/(2^{|\mathcal U|}\max(1,n))$.
+The lower bound on the true count proves the relative guarantee.
+Only polynomial bit lengths are needed, since the nonzero local
+probabilities can be computed as exact integer counts divided by
+$W_{i,a}$. This finishes the proof of Theorem~\ref{th:surj}.
+
+
+\section{Recognizing the degree criterion}
+
+Condition \eqref{N} compares integers. Condition \eqref{B} has an
+elementary geometric interpretation. Associate to an oriented
+component the point $(\log a_D,\log b_D)$. Then every point must
+belong to the downward closure of the convex hull of the points
+of trivial components. Indeed the supporting linear functionals
+of interest have nonnegative coefficients. A strict violation in
+any such direction persists in a nearby strictly positive rational
+direction, which can be scaled to integer coefficients. Conversely
+every positive direction is monotone on the downward closure.
+
+\begin{example}
+Let the trivial components be $K_{16,1}$ and $K_{4,4}$. Add
+$K_{8,2}$ with one edge deleted. Its degree pair is $(8,2)$,
+which is not bounded coordinatewise by either of the displayed
+pairs. Nevertheless $8^\ell 2^r$ is the geometric mean of
+$16^\ell$ and $4^{\ell+r}$. The reversed orientation is covered
+as well. Theorem~\ref{th:main} gives a deterministic FPTAS.
+Changing the deleted-edge component to $K_{9,2}$ minus one edge
+violates \eqref{B} at $(1,1)$, giving $\bis$-hardness.
+\end{example}
+
+The entire fixed-target theorem is unconditional. A strict failure
+of \eqref{B} can be found by integer search and a working
+approximation algorithm in the good case uses the actual input
+shore sizes only. We give more detail about deciding the criterion
+uniformly from $H$. This distinction avoids silently treating
+equality of abscissae in a logarithmic diagram as a rational
+operation.
+
+\begin{theorem}\label{th:log}
+Deciding the conjunction of \eqref{B} and \eqref{N} from $H$
+and deciding, for four rationals $u,v,x,y>1$, whether
+\begin{equation}\label{eq:logs}
+                     \log u\log v=\log x\log y
+\end{equation}
+are Turing equivalent. For the reduction from the logarithm problem
+it suffices to use bipartite targets consisting of two complete
+bicliques and one biclique missing one edge. Under the assumption
+that $\bis$ has no FPRAS this equivalence holds also for deciding
+FPRAS existence for $\hc(H)$.
+\end{theorem}
+
+\begin{proof}
+Given an equality test for \eqref{eq:logs}, we can compare two such products
+by testing equality first, then using rational approximations
+with decreasing certified error bounds if the products are unequal.
+For any candidate point $(a,b)$ in \eqref{B} we ask whether
+there exists a positive rational $z=\ell/r$ with
+\[
+                  z\log(a/c)>\log(d/b)
+\]
+for every trivial $(c,d)$. Zero and sign cases are determined
+by rational arithmetic. The remaining positive bounds on $z$
+are ratios of positive logarithms of rationals. A finite system
+of strict bounds is feasible exactly when its open real interval
+is nonempty. Comparisons reduce to \eqref{eq:logs} as claimed.
+
+Conversely, we first test the strict sign
+$\log u\log v>\log x\log y$. Replace $x$ by $xu$ and $v$ by
+$vy$, preserving the sign and making both putative endpoints
+$\log x/\log u$ and $\log v/\log y$ greater than one. Use the
+new symbols $x,v$ from here on. Choose positive integers $A,B$
+large enough that
+\[
+         (A/u,Bx),\qquad (Ay,B/v),\qquad (A,B)
+\]
+are integral pairs with both entries at least two and the first
+entry at least the second in each. We can first clear denominators
+on the second entries and then choose a sufficiently large
+multiple on the first. Use the first two pairs as sizes of complete
+bicliques and the third for a biclique missing one edge. The latter
+is connected and nontrivial and has the displayed degree pair.
+All reversed pairs are offered automatically. By symmetry we need
+consider only $z\ge1$, where the displayed orientations are the
+larger ones. Strict violation of the test means precisely
+\[
+                     \frac{\log x}{\log u}<z<
+                     \frac{\log v}{\log y}.
+\]
+It occurs if and only if the desired strict inequality holds.
+Calling this test for both strict signs decides equality.
+\end{proof}
+
+For example, the four exponentials conjecture in logarithmic
+form~\cite[Conjecture 2.48]{Wald} suffices to make the criterion
+decidable. It would imply that a singular $2$-by-$2$ matrix with
+the four indicated logarithms as entries has its rows or its
+columns dependent over $\mathbb Q$. Such dependence is decidable
+by comparing prime valuation vectors of the underlying rationals.
+No converse to this implication is asserted. Theorem~\ref{th:log}
+identifies an equality \emph{decision problem}, which is distinct
+from proving the transcendence conjecture.
+
+\section{Adding a looped clique}
+
+Let $F$ be connected and nontrivial. The opening example has a
+sharp threshold. For $H=F\sqcup\cl{s}$, Theorem~\ref{th:main}
+gives an FPTAS as soon as $s\ge\Delta(F)$. Below this threshold,
+\[
+                 \hc(H)\eqap\hc(F).
+\]
+One direction adds the explicit clique contribution on each
+connected input. For the other, the odd-cycle test selects $F$
+if it is nonbipartite. If $F$ is bipartite, a sufficiently
+unbalanced choice of shore sizes violates \eqref{B}. Either
+orientation recovers the same ordinary count after summing
+over the two orientations of the input.
+
+For every $s$, Theorem~\ref{th:surj} recovers $\hc(F)$ from
+either coverage problem. We now ask how much more coverage can
+force within a single component.
+
+\section{Two forms of coverage}\label{sec:coverage}
+
+From here through Theorem~\ref{th:result} all targets are loopless.
+We take $0<\varepsilon\le1/2$ in the reductions.
+
+A tree is a star if at most one vertex has degree greater than
+one. It is a caterpillar if deleting its leaves leaves a path, a
+single vertex or the empty graph. A graph is square-free if it
+has no cycle of length four, whether induced or otherwise.
+
+\begin{theorem}\label{th:forest}
+For every fixed forest $H$ the following table applies to each of
+$\shc(H)$ and $\ccp(H)$.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Components of $H$ & Complexity\\
+\midrule
+All stars & $\fp$\\
+All caterpillars, at least one nonstar & $\eqap\bis$\\
+At least one noncaterpillar & $\eqap\sat$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the third row hardness holds for bipartite inputs with exactly
+as many connected components as $H$, with a dominating set of
+size at most $|V(H)|$, and with a solution. A randomized
+polynomial-time sampler within total variation distance $1/5$
+of uniform on these solutions would imply $\rp=\np$.
+\end{theorem}
+
+Subdivide each edge of a $q$-leaf star once to obtain $J_q$.
+For $q\ge3$ the ordinary count $\hc(J_q)$ is AP-equivalent to a
+ferromagnetic $q$-state Potts partition function~\cite[Theorem 10]{GJ}.
+Both coverage problems are $\sat$-equivalent. A separation therefore
+depends on whether this Potts problem is $\sat$-hard, just as
+for retractions~\cite[Corollary 4]{FGZR}.
+
+\paragraph{Earlier work.}
+Focke, Goldberg and \v Zivn\'y give exact algorithms for the first
+row~\cite[Theorems 2 and 3]{FGZ} and the $\bis$ upper bound in the
+second via retractions~\cite[Theorems 5 and 18]{FGZR}. They later
+extended the retraction classification to square-free targets
+with loops and noted the resulting upper bounds for coverage
+\cite[Theorem 2 and Remark 4]{FGZSquare}.
+For the second row's lower bound, Theorem~\ref{th:surj} recovers
+the ordinary count for a nonstar component, which is $\bis$-hard
+by~\cite[Theorem 1]{GGJ}. For connected targets the reduction was
+already known~\cite{FGZ}. All counts here belong to $\PP$ and
+reduce parsimoniously to $\sat$ by encoding a deterministic
+verifier with unique gate values.
+
+Theorem~\ref{th:result} extends the table to every loopless
+square-free graph by placing all targets with a cycle in the
+third row. The key issue is the lower bound in that row. We use
+the three-terminal gadget of~\cite[Lemma 17]{FGZR}, which
+builds on~\cite{GJ}. Their gadget has four prescribed colours.
+We show how to obtain them, up to multiplicity and exponentially
+small error, using coverage alone. We give details also for
+disconnected targets, where even the assignment of components
+is initially unknown.
+
+\section{How to fix three terminals in a tree}\label{sec:picture}
+
+Let $T$ be a noncaterpillar tree and let $C$ be its induced tree
+on the nonleaves. A connected dominating set in $T$ must contain
+every vertex of $C$. Indeed, deletion of a nonleaf separates $T$
+into at least two components. A connected set avoiding that
+vertex lies in at most one, so it cannot dominate the others.
+
+Put a copy of $C$ in the input and make every other vertex
+adjacent to it. Under a surjection its image is connected and
+dominating in $T$. Since $|C|$ vertices have to cover all of $C$,
+the restriction is a bijection and hence an automorphism of $C$.
+The numbers of leaves of $T$ hanging from the vertices of $C$
+need not be preserved by this automorphism. Write $d(c)=d_T(c)$.
+Put $N d(c)$ private pendant vertices at each $c\in C$. Before
+requiring coverage, their contribution under an automorphism
+$\pi$ is
+\[
+  \left(\prod_{c\in C}d(\pi c)^{d(c)}\right)^N .
+\]
+This is maximized precisely when $\pi$ preserves every $d(c)$,
+by strictness in the rearrangement inequality for unequal values.
+Then it extends to an automorphism of $T$. Coverage of all leaves
+fails on an exponentially small fraction of these assignments.
+The identity is one of the maximizers.
+
+Since $C$ branches, it supplies $w$ with three neighbours
+$a_1,a_2,a_3$ in $C$. All have at least two neighbours in $T$.
+Those are exactly the four prescribed vertices needed below.
+For a connected input mapping onto a tree, hitting every vertex
+already hits every edge, since every edge is a bridge. With one
+input component per target component the same reasoning works
+componentwise, once the assignment of components is handled.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=.82cm, every node/.style={font=\small},
+ core/.style={circle,fill=teal!70!black,inner sep=2.6pt},
+ loose/.style={circle,draw,fill=white,inner sep=2.2pt},
+ med/.style={circle,draw=teal!70!black,fill=teal!12,inner sep=2.4pt}]
+\node[core,label=left:$w$] (w) at (0,0) {};
+\foreach \y/\i in {1.5/1,0/2,-1.5/3} {
+ \node[core,label=above:$a_{\i}$] (a\i) at (1.3,\y) {};
+ \draw[teal!70!black,thick] (w)--(a\i);
+ \node[loose] (b\i) at (2.65,\y) {};
+ \draw (a\i)--(b\i);
+}
+\node at (1.3,-2.16) {Target $J_3$};
+\begin{scope}[xshift=4.5cm]
+\node[core,label=left:$w$] (z) at (0,0) {};
+\foreach \y/\i in {1.5/1,0/2,-1.5/3} {
+ \node[core,label=above:$a_{\i}$] (t\i) at (1.55,\y) {};
+ \draw[teal!70!black,thick] (z)--(t\i);
+ \node[med] (m\i) at (3.4,\y) {};
+ \draw[teal!70!black] (t\i)--(m\i);
+ \node[right] at (3.55,\y) {$M_{\i}$};
+}
+\node[loose,label=above:$u$] (u) at (2.55,2.1) {};
+\node[loose,label=below:$v$] (v) at (2.55,-2.1) {};
+\foreach \i in {1,2,3} {
+ \draw[gray] (u)--(m\i) (v)--(m\i);
+}
+\draw[gray] (u)--(z) (v)--(z);
+\node at (1.75,-2.92) {Input for a single edge $uv$};
+\end{scope}
+\end{tikzpicture}
+\caption{The filled vertices form the connected dominating set.
+At right each shaded circle stands for a group of new vertices
+with identical neighbours. The pendant vertices used for amplification
+are omitted. There is no direct edge $uv$ in the input.}
+\end{figure}
+
+
+\section{The cut calculation with four designated colours}
+
+The problem $\term$ has as input a connected graph $G$ with
+$n$ vertices, $m$ edges and three distinct terminals, together
+with a positive integer $B$. Every edge set separating the three
+terminals pairwise has size at least $B$. We want the number $L_B$
+of such sets of size $B$. This promise counting problem is
+AP-equivalent to $\sat$ by~\cite[Lemma 5]{GJ}. The promise permits
+$L_B=0$. We return zero directly if $B>m$.
+
+Suppose a fixed part of the input has four distinguished vertices
+$w,a_1,a_2,a_3$, with edges $wa_i$. Suppose for the moment that
+their images are fixed as $z,b_1,b_2,b_3$, where the $b_i$ are
+three distinct neighbours of $z$ in a square-free target and
+$d(b_i)=d_i\ge2$. Identify the three terminals of $G$ with the
+$a_i$. Place every other vertex of $G$ adjacent to $w$.
+These vertices and the terminals are called spins. Do not retain
+the edges of $G$. For each edge $uv$ of $G$ introduce $M_i$ new
+vertices adjacent to $u,v,a_i$, for each $i=1,2,3$, dropping
+duplicate incidences when an endpoint is a terminal. The
+resulting graph is simple. Every new vertex has a neighbour
+among the four distinguished vertices.
+
+For fixed spin colours in $N_H(z)$, an edge whose two ends both
+have colour $b_i$ contributes $d_i^{M_i}$. Every other edge
+contributes one. Indeed, two different neighbours of $z$ have only
+$z$ as a common neighbour. This calculation includes the case that
+the two ends agree on an unselected colour. We call an edge
+\emph{rewarded} when its two ends have the same selected colour.
+Two consequences are useful.
+\begin{itemize}
+\item Every edge of the added graph has an image incident with
+one of the four distinguished colours. This holds even
+\emph{before} proving distinctness of the $b_i$. If a spin colour
+differs from the $b_i$ for its group, the new common neighbour
+must map to $z$. If it agrees, the edge already hits $b_i$.
+\item The unrewarded edges of $G$ separate the terminals. At
+most $m-B$ edges are rewarded. Equality corresponds bijectively
+to size-$B$ cuts. In fact deleting a minimum cut leaves exactly
+three connected components. Any component without a terminal
+could be joined to another by restoring a deleted edge, and
+any deleted edge within a component could also be restored.
+In the equality case the terminal forces the colour on its
+entire component. Conversely each size-$B$ cut gives exactly
+that assignment.
+\end{itemize}
+
+Here is a precise choice of multiplicities. Set $h=\max(2,|V(H)|)$
+and $\delta=\varepsilon/100$. We can choose positive integers
+$M_1,M_2,M_3$, polynomial in $n,m,1/\varepsilon$, so that
+\begin{equation}\label{eq:calibrate}
+ W=d_1^{M_1}\ge 4h^n/\delta,\qquad
+ (1+\delta/m)^{-1}
+ \le d_i^{M_i}/W \le 1+\delta/m\quad(i=1,2,3).
+\end{equation}
+For completeness, choose a positive integer $R$ with
+$2^R\ge4h^n/\delta$ of size $O(n+\log(1/\delta))$. For both
+$\alpha_i=\log d_1/\log d_i$, $i=2,3$, the pigeonhole principle
+on $Q^2+1$ points in a $Q$-by-$Q$ grid gives $1\le q\le Q^2$ and
+integers $p_i$ with $|q\alpha_i-p_i|\le1/Q$. Take
+$Q=\lceil 8hmR/\delta\rceil$. Then $p_i>0$ and the choices
+$M_1=Rq$, $M_i=Rp_i$ work, since the log ratios in
+\eqref{eq:calibrate} have absolute value at most
+$R\log h/Q\le\delta/(8m)$. All three powers can be found by
+search up to $R(hQ^2+1)$ for the exponents and testing
+\eqref{eq:calibrate} by integer arithmetic. This is the same
+simultaneous approximation idea used in~\cite[Lemma 17]{FGZR}.
+
+Let $F$ be the number of extensions provided by the spins and
+the common neighbours. It depends only on $d(z)$ and the ordered
+triple of degrees $d_i$. From the bijection for equality and
+the at most $h^n$ remaining spin assignments,
+\begin{equation}\label{eq:cut}
+ e^{-\delta} L_B
+ \ \le\ \frac{F}{W^{m-B}}\
+ \le\ e^\delta L_B+e^\delta h^n/W
+ \ \le\ e^\delta L_B+\delta.
+\end{equation}
+The same construction works for finding an optimum cut from
+samples without knowing its size. Use \eqref{eq:calibrate} with
+a fixed small $\delta$. Then apply \eqref{eq:cut} with $B$
+equal to the unknown optimum only in the analysis.
+
+\section{A general way to obtain the four colours}\label{sec:general}
+
+We give a finite criterion for disconnected square-free targets.
+Remove isolated vertices for the moment and suppose $H$ has
+components $H_1,\ldots,H_s$, each with an edge. In every component
+choose a nonempty vertex set $C_j$ inducing a connected graph.
+Write $C=\bigcup_j C_j$. There are two basic choices of requirement.
+\begin{description}[leftmargin=2.2em,style=nextline]
+\item[(D)] Each $C_j$ dominates $H_j$.
+\item[(V)] Each $C_j$ is a vertex cover of $H_j$.
+\end{description}
+For (V) these sets also dominate their components. In either
+case we can optionally impose the following further requirement.
+Fix a graph $P$ with $s$ connected components. Require a
+homomorphism $P\to H[C]$ that hits all vertices of $C$. Here
+$P$ is a fixed test graph in the criterion, never part of the
+varying input. In the absence of the optional requirement take
+all sets satisfying (D) or (V).
+
+\begin{theorem}\label{th:anchor}
+Suppose that, for the chosen requirements, there is a feasible $C$
+of minimum total cardinality for which $H[C]$ has a vertex of
+degree at least three, with three neighbours of degree at least
+two in $H$. Then $\ccp(H)$ is $\sat$-equivalent. Under (D),
+$\shc(H)$ is also $\sat$-equivalent. The hardness is on positive
+instances with a dominating set of size at most $|V(H)|$, and
+exactly one component per target component. The sampler
+consequence of Theorem~\ref{th:forest} holds as well. If $H$ is
+bipartite, so are the constructed inputs.
+\end{theorem}
+
+
+
+\begin{proof}
+Among all minimum sets with a branch as in the statement, choose
+one maximizing $\sum_{c\in C}d(c)$, where $d=d_H$. Denote the
+branch and its selected neighbours by $w,a_1,a_2,a_3$. Take
+an unlabelled copy of $H$ in the input, with this set $C$
+distinguished in the construction. Add the cut gadget at these
+four vertices with \eqref{eq:calibrate} for $d_i=d(a_i)$, and
+$Nd(c)$ private pendant vertices at each $c\in C$. We specify
+$N$ below. Each input component remains connected, and $C$
+dominates the input. All vertices are unpinned.
+
+A surjection maps the input components bijectively to the target
+components. For (D) its image $C'$ of $C$ is again connected in
+each component and dominating. For (V) we consider a compaction.
+Every edge of the original copy of $H$ touches $C$, as does each
+pendant edge. The first observation in the cut calculation applies
+to the added edges, so $C'$ is a vertex cover. In either case,
+when the test $P$ is present, composition $P\to H[C]\to H[C']$
+preserves the requirement. Thus minimality forces the map on
+$C$ to be injective. In particular $w$ has three distinct
+neighbours in the image. None of these can be a leaf of $H$.
+If one were a leaf, send it to a different selected neighbour
+and fix the other vertices of $C'$. This gives a homomorphism
+onto a smaller set still satisfying the requirements, including
+the optional one by composition. The original leaf is dominated
+and its edge is covered by the image of $w$.
+
+Consequently $C'$ is another candidate in our degree-sum
+maximization. Write $f$ for the map on $C$. Its unrestricted
+pendant count is $A_f^N$, where
+\[
+ A_f=\prod_{c\in C} d(f(c))^{d(c)},\qquad
+ A=\prod_{c\in C} d(c)^{d(c)} .
+\]
+The following inequality is useful even when $C'$ has a
+different degree multiset.
+\begin{equation}\label{eq:entropy}
+ \log(A_f/A)
+ =\sum_{c\in C}d(c)\log\frac{d(f(c))}{d(c)}
+ \ \le\ \sum_{c\in C}\big(d(f(c))-d(c)\big)\ \le\ 0.
+\end{equation}
+Equality throughout is equivalent to degree preservation at
+each $c$. The identity works. Thus all maximizers have exactly
+the parameters needed for the same extension count $F$ of
+\eqref{eq:cut}. This argument uses integers to choose $C$.
+
+It remains to count the fixed-sized part and verify coverage.
+Let $K$ count maps of the original copy of $H$ to $H$ with
+component bijection, admissible image $C'$, injection on $C$
+and degrees preserved there. For compactions include in $K$
+only maps covering all target edges with neither endpoint in $C'$.
+Those edges cannot be hit by the gadget or the pendants. For
+surjections no such extra test is needed. The identity shows
+$K\ge1$ and $K$ is computable by constant-size enumeration.
+All target edges incident to $C'$ can be covered by the
+pendants. In an independent uniform choice of their colours,
+the probability that any such incidence is missed is at most
+$h^2(1-1/h)^N$ by a union bound. Covering all these incidences
+suffices for vertex coverage since $C'$ dominates.
+
+Write $r$ for the number of input vertices before the private
+pendants. For a strict loser $A_f\le A-1$, so choose $N$ large
+enough that
+\[
+ h^2(1-1/h)^N\le\delta,\qquad
+ h^r(1-1/A)^N\le\delta .
+\]
+This needs $N=O_H(r+\log(1/\delta))$ and can be done by integer
+arithmetic. Increasing it to at least $h$ ensures that individual
+pendant assignments can hit every required neighbour. For either
+requested answer $Z$ we have proved
+\[
+ (1-\delta)F\ \le\ \frac{Z}{KA^N}\ \le\ F+\delta.
+\]
+Together with \eqref{eq:cut}, a relative $\delta$ oracle answer
+divided by $KA^N W^{m-B}$ is less than $1/2$ if $L_B=0$
+and is within relative $\varepsilon$ of $L_B$ otherwise,
+on the oracle success event. Return zero below the threshold.
+All integers used have polynomial bit length. In particular
+the zero case of the promise problem was recovered with
+a strictly positive oracle query. The identity extends by
+sending all common neighbours to $w$, using any permitted
+spin choices and arranging the pendant coverage.
+
+An isolated component of $H$ is treated by adding one isolated
+input vertex. With one input component per target component,
+these isolated inputs are assigned bijectively to those targets,
+contributing a known factorial. They add one each to the
+dominating set size. For bipartite $H$ the gadget fits the
+bipartition with all spins on the side opposite $w$.
+
+Finally take $\delta=1/1000$ in the construction, independently
+of $B$. In the uniform distribution at least $1-5\delta$ of
+the mass comes from maximizing maps with an optimal cut by
+\eqref{eq:cut} and the preceding estimates. From such a map
+read the unrewarded edges using the actual terminal images.
+A sampler of total variation error $1/5$ therefore produces
+an optimum with probability above $1/2$. Verify the separating
+cut and its size before accepting a yes instance of the
+ordinary three-terminal cut decision problem. This yields an
+$\rp$ algorithm for an $\np$-complete problem~\cite{Dahl}.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{th:forest}]
+For every component with at least three vertices choose
+its nonleaves. These form a minimum connected dominating set,
+by the argument in Section~\ref{sec:picture}. For a single
+edge choose either endpoint. Isolates are handled separately.
+A noncaterpillar tree supplies the required branch. Apply
+Theorem~\ref{th:anchor} under (D) without a test, and combine
+with the first two rows proved in Section~\ref{sec:coverage}.
+\end{proof}
+
+
+\section{When a square-free target has a branch away from the leaves}
+\label{sec:shortcut}
+
+For a connected graph $J$ with at least three vertices, let
+$D(J)$ be the graph induced by the vertices of degree at least
+two. This is connected, and it is both dominating and a vertex
+cover. For a single edge let $D(J)$ be one chosen endpoint.
+
+\begin{theorem}\label{th:shortcut}
+Let $H$ be a bipartite graph without a square. If some $D(H_i)$
+has a vertex of degree at least three, then
+$\ccp(H)\eqap\sat$. If $H$ has no six-cycle either, then also
+$\shc(H)\eqap\sat$. In both cases the promise and sampling
+conclusions of Theorem~\ref{th:anchor} hold.
+\end{theorem}
+
+\begin{proof}
+Ignore isolated components and use
+$P=\bigsqcup_i D(H_i)$ as the optional test. For compactions
+use (V), and for surjections use (D) with girth at least eight.
+A feasible set exists, by using $D(H_i)$ in each component.
+Choose a minimum feasible $C$. A component $S=H_j[C_j]$ of
+order at least three contains no leaf of $H_j$, since it could
+be folded to another neighbour of its support as in
+Theorem~\ref{th:anchor}. If any $S$ branches we are done. Suppose
+all are paths or cycles. Write $D_j=D(H_j)$ and use diameter
+zero for a singleton.
+
+We claim that
+\begin{equation}\label{eq:diam}
+ \operatorname{diam}D_j\le\operatorname{diam} S,
+\end{equation}
+strictly for paths whenever $D_j$ has a vertex outside $S$ and
+$|S|\ge3$. A singleton dominating its component gives a star.
+If $|S|=2$, every outside vertex has a neighbour in $S$. There
+can be no outside nonleaf, as a second neighbour would produce
+a triangle or a square. This proves \eqref{eq:diam} for the two
+small orders. In what follows $S\subseteq D_j$.
+
+Every $x\in D_j\setminus S$ lies on a short path between
+distinct vertices $u,v$ of $S$. In (V), both neighbours are in
+$S$, and the path has length two. In (D), one neighbour is in
+$S$. Another is either in $S$ or adjacent to a vertex there,
+giving length two or three. The endpoints cannot coincide by
+bipartiteness. All vertices on this path are in $D_j$.
+Write $a,b$ for the lengths to $u,v$ along the path and $t=a+b$.
+In (V) we have $t=2$ and $\operatorname{dist}_S(u,v)\ge4$.
+In (D) we have $t\le3$ and $\operatorname{dist}_S(u,v)\ge5$.
+In particular the path shortens the distance in $S$ by at
+least two.
+
+Suppose first $S$ is a path of length $r$. Its endpoints
+are closer than $r$ in $D_j$ if there is any such shortcut.
+For $x$ outside and $y\in S$, the sum of the two bounds for
+their distance via $u,v$ is at most
+$2r-\operatorname{dist}_S(u,v)+t<2r$.
+For two outside vertices use the two shortcut endpoints on
+the left for one bound and the two on the right for the other.
+If all shortcut spans are at least $p$ and lengths at most $q$,
+the sum is at most $2(r-p)+2q<2r$, using $(p,q)=(4,2)$
+or $(5,3)$. This proves strictness.
+
+Suppose $S$ is a cycle of length $2k$. For $x$ outside and
+an arbitrary $y$ in $D_j$, take $y'\in S$ at distance at most
+one from $y$, and take the antipode $z$ of $y'$ on $S$. If
+$\operatorname{dist}_{D_j}(x,y)>k$, both
+$\operatorname{dist}_S(u,z)\le a$ and
+$\operatorname{dist}_S(v,z)\le b$, since distance from $y'$
+on $S$ equals $k$ minus distance from $z$. This contradicts
+the lower bound on the span. This proves \eqref{eq:diam}.
+
+The surjection from $P$ assigns its components by a permutation.
+If $D_i$ maps onto $H_j[C_j]$, its diameter is at least that
+of $H_j[C_j]$. Summing these inequalities and
+\eqref{eq:diam} forces equality everywhere. All components with
+path sets therefore have $D_j$ a path. A path of diameter $k$
+cannot map onto a $2k$-cycle since it has too few vertices.
+Thus cycle sets are assigned to cycle sets, of the same length.
+For $k=3$ there is no shortcut by the span condition. For
+$k\ge4$ the map on the $2k$-cycle of the source must be a
+cycle isomorphism. Otherwise the closed walk of length $2k$
+has zero winding, covers at most $k+1$ consecutive vertices,
+and even with all distance-one extensions hits at most
+$k+3<2k$ vertices. But a cycle isomorphism cannot respect any
+of the shortcuts just exhibited. Consequently no $D_i$ has a
+branch, contrary to the hypothesis.
+\end{proof}
+
+\section{Cycles with pendant leaves}\label{sec:cycle}
+
+\begin{theorem}\label{th:cycle}
+Let $J$ consist of an even cycle of length $2k\ge6$ and any
+number of pendant leaves at each of its vertices. Deciding
+existence of a surjection, or of a compaction, to $J$ is
+$\np$-complete on connected bipartite inputs. In particular
+both counts are $\sat$-equivalent, also for any fixed $H$
+having $J$ as a component.
+\end{theorem}
+
+For bare cycles see the compaction and vertex-surjectivity
+results of Vikas~\cite{Vikas,VikasComp}. We give a proof that
+also handles arbitrary multiplicities of leaves. Our use of
+a shared diagonal is related to Chen's global gadget construction
+for surjective constraint satisfaction~\cite[Section 3]{Chen}.
+We prove the necessary statements about cycle powers directly.
+
+\subsection{Two behaviours of a cycle power}
+
+Let $Q=C_{2k}$ with vertices the integers modulo $2k$.
+Denote by $P_d$ the component of its direct power on the
+$d$-tuples with all entries of the same parity. Each step
+changes every coordinate by $1$ or $-1$. The distance between
+two tuples is the maximum of the $d$ cycle distances as all
+coordinates have the same distance parity and a shorter walk
+can be padded by backtracking. The constant tuples form the
+\emph{diagonal} copy of $Q$.
+
+\begin{lemma}\label{lem:power}
+For a homomorphism $P_d\to Q$, either the diagonal maps by a
+cycle automorphism and the map is a coordinate projection up to
+that automorphism, or the map lifts to the integer line.
+A lift is an integer value at each tuple, reducing modulo $2k$
+to the given value, with adjacent values differing by one.
+\end{lemma}
+
+\begin{proof}
+Work first in the infinite grid of integer tuples of common
+parity, with the same steps. Sum the signed image steps, which
+are well-defined since $2k\ge6$. Two walks of length two with
+the same ends have equal sums, as the difference is a multiple
+of $2k$ of magnitude at most four. The signs in any one
+coordinate may therefore be exchanged between successive
+steps without changing the sum. In any closed walk of the grid
+we may sort each coordinate separately to put all its positive
+steps first. The resulting walk retraces itself, so its sum
+is zero. Hence the map lifts on the grid to an integer function $g$.
+
+Translation by $2k$ in coordinate $i$ changes $g$ by a constant
+$2k t_i$, for $t_i\in\mathbb Z$, since the step increments are
+periodic and the grid is connected. A walk of $2k$ identical
+steps of any sign vector gives
+$\left|\sum_i \sigma_i t_i\right|\le1$ for every sign vector
+$\sigma$, hence $\sum_i |t_i|\le1$.
+If all $t_i=0$ the lift descends to $P_d$. Otherwise just one
+$t_i$ is $\pm1$, and the same walk attains equality from every
+starting vertex. Every step in that walk must then have image
+increment $\sigma_i t_i$. This holds for every sign vector and
+starting point, giving projection up to an automorphism as
+claimed.
+\end{proof}
+
+
+\subsection{Binary and ternary choices}
+
+For each variable use a separate $P_2$, sharing just the diagonal
+$Q$. For each clause of a 3-CNF formula use a separate $P_3$
+with the same diagonal if $k\ge4$. For $k=3$ we use the following
+subgraph instead. Label both shores by $0,1,2$ so that opposite
+labels are adjacent exactly when different. Keep all tuples
+with at most two distinct entries, together with the one
+left-hand tuple $x=(0,1,2)$ and its incident edges. The
+non-full tuples are the union of the three copies of $P_2$
+where all coordinates except coordinate $i$ agree, for
+$i=1,2,3$.
+
+If the diagonal is fixed pointwise, Lemma~\ref{lem:power}
+gives one projection on every ordinary block. In the exceptional
+block the projection on split $i$ either chooses coordinate $i$
+or the repeated pair of coordinates. The two right neighbours
+of $x$ in that split have the pair equal to $x_i$ and the
+singleton taking the two other possible values. Choosing the
+pair therefore excludes $x_i$ at $x$. Choosing the singleton
+forces $x_i$. Exactly one split chooses its singleton, so the
+entire exceptional block also acts as one of the three
+coordinate projections.
+
+A variable selects its truth value and a clause selects a
+literal to be true. For each occurrence forbid the one joint
+choice in which that literal is selected and its variable
+makes it false. This needs just one edge. Choose two left
+labels $p_0,p_1$ and two right labels $q_0,q_1$ inducing all
+cross edges except $p_1q_1$, using four consecutive vertices
+of $Q$. In the variable block take the tuple with $p_1$ in the
+forbidden position and $p_0$ elsewhere. In the clause block
+take the tuple with $q_1$ in its forbidden position and $q_0$
+elsewhere. Join them. Only tuples with two distinct entries are
+needed. Thus the new graph has a homomorphism to $Q$ fixing
+the diagonal if and only if the formula is satisfiable.
+
+\subsection{Why a folded diagonal cannot suffice}
+
+Attach the original pendant leaves of $J$ at the corresponding
+diagonal vertices. A satisfying assignment now gives a compaction
+to $J$ by the projections and the identity on the leaves. For the
+converse, compose a surjection to $J$ with a retraction of $J$
+onto $Q$, sending each leaf to either cycle neighbour of its
+support. This gives a surjection to $Q$. We show its diagonal
+cannot fold, meaning that the length-$2k$ walk on the diagonal
+cannot have zero winding. This uses only the graph before the
+occurrence edges were inserted.
+
+If the diagonal folds, all the ordinary block lifts agree after
+adding multiples of $2k$ to match one common diagonal point.
+This includes the binary parts of the exceptional blocks,
+whose only intersection is the diagonal. The pendants also
+lift. Every tuple in these blocks uses fewer than $k$ distinct
+entries. Hence it is within $k-2$ of some diagonal point,
+by choosing the antipode of an omitted label on its shore.
+It is within $k$ of any diagonal point. A pendant is within one
+of its support and within $k+1$ of any diagonal point.
+Consequently any two tuples are at distance at most $2k-2$,
+a pendant and a tuple at most $1+k$, and two pendants at most
+$2+k$. For $k\ge4$ all these bounds are at most $2k-2$.
+The lifts then occupy at most $2k-1$ consecutive integers,
+so the map cannot be onto.
+
+For $k=3$, two pendants at antipodal supports can be at
+distance five. We handle them before composing with the
+retraction. Call a pendant paired if there is at least one
+pendant at the antipode of its support. In the input the only
+pairs at distance at least five are such pairs of pendants.
+Indeed an exceptional tuple $x$ is within two of \emph{each}
+left diagonal vertex via the six right neighbours just described.
+It is within three of each right diagonal vertex. Every binary
+tuple has a diagonal neighbour. These observations bound all
+distances involving $x$ by four, including those to other
+exceptional tuples. The earlier bounds apply to the rest.
+In the target each paired pendant has a partner at distance
+five. By nonexpansion each of those target pendants needs a
+paired input pendant as a preimage. Their numbers agree
+exactly. Thus all paired input pendants map to target pendants.
+Discarding the paired input pendants still leaves preimages
+of every cycle colour.
+
+After that deletion the lifted binary blocks and remaining
+pendants have diameter at most four. The only other vertices
+are the exceptional left tuples. If the projection onto $Q$
+is surjective, the lift must occupy five consecutive integers
+with right-hand endpoints, say $0,1,2,3,4$, since three
+right-hand colours are needed. The missing residue $5$ must
+be supplied by some exceptional $x$. All six right neighbours
+of this $x$ must therefore be at the endpoints $0$ or $4$.
+Within each split its two right neighbours have distance two
+in the same binary block, so they have the same lifted value.
+Their two left diagonal neighbours have distinct labels, and
+must have equal lifted value, either both $1$ or both $3$.
+The three splits give all three pairs of labels. It follows
+that all left diagonal vertices have the same lift. Every
+right vertex in the lifted graph has a left diagonal neighbour,
+so the right vertices cannot occupy both $0$ and $4$. This
+is the desired contradiction.
+
+
+\begin{proof}[Conclusion of Theorem~\ref{th:cycle}]
+A nonfolded diagonal maps by an automorphism of $Q$. Normalize
+by its inverse. The selector construction therefore recovers a
+satisfying assignment. Conversely a satisfying assignment gave
+a compaction. All graphs constructed are connected and bipartite.
+This proves both decision assertions from 3-SAT.
+
+For a disconnected target $H$ add one exact copy of each other
+component as an input component. A solution must assign components
+by a permutation. Follow the permutation cycle containing the
+special component and compose its maps. This gives a surjection
+of the original input to $J$, or a compaction in the compaction
+case. The converse uses identities on the extra components.
+Thus decision hardness transfers. Theorem 1 of~\cite{DGGJ}
+now gives the AP lower bounds.
+\end{proof}
+
+\section{Surjections when hexagons are present}\label{sec:hex}
+
+In this section $J$ is connected, bipartite, square-free, and has
+a cycle. We show that $\shc(H)$ is $\sat$-hard for any fixed
+$H$ having $J$ as a component. The extra arguments here concern
+the equality case of the distance estimates, when a route of
+length three runs parallel to a path of length three. All sets,
+graphs and maps used to choose the construction are of bounded
+size depending only on the target.
+
+\subsection{Two ways to transfer hardness from one component}
+
+We use the decision argument at the end of
+Theorem~\ref{th:cycle} whenever we have a decision reduction on
+connected inputs. For cut reductions we need the following
+localized version of Theorem~\ref{th:anchor}.
+
+\begin{lemma}\label{lem:local}
+Suppose $B$ is a fixed connected graph containing a vertex $w$
+with three distinct designated neighbours $a_1,a_2,a_3$.
+Write $T=\{w,a_1,a_2,a_3\}$. Call $f:B\to J$ feasible if
+\begin{equation}\label{eq:local}
+ V(J)=f(V(B))\ \cup\ \bigcup_{c\in T}N_J(f(c)).
+\end{equation}
+If at least one such homomorphism exists and every such
+homomorphism maps $a_1,a_2,a_3$ distinctly, then
+$\sat\ap\shc(H)$ for every loopless square-free $H$ having
+component $J$.
+\end{lemma}
+
+\begin{proof}
+Use $B$ in the slot for $J$ and exact copies of all other
+components. Enumerate maps of this fixed part to $H$ that
+assign components bijectively and cover all vertices, allowing
+the four neighbourhoods as in \eqref{eq:local} in the component
+receiving $B$. Such a map exists. Following the permutation cycle
+containing $B$ and composing as in Theorem~\ref{th:cycle} gives
+a feasible map into $J$, since images of neighbourhoods lie in
+neighbourhoods. Thus the original map already has three distinct
+selected neighbour colours. Each has degree at least two.
+Otherwise every neighbour of the corresponding $a_i$ maps to the
+colour of $w$, so we can change $a_i$ to the colour of another
+$a_j$. Its old colour is still available in the neighbourhood
+of $w$, and the only lost neighbour colour is already present
+at $w$. This contradicts distinctness.
+
+Choose among the enumerated maps one maximizing the sum of the
+four degrees. Use only these four positions for the private
+pendants, with multiplicities $N$ times the chosen degrees.
+The same inequality \eqref{eq:entropy} gives the desired degree
+vector at every maximizer. In the cut construction use these
+degrees for \eqref{eq:calibrate}. Every possible extra colour
+lies in one of the four neighbourhoods, so the enumeration
+includes all restrictions of actual surjections. At a maximizer
+the private pendants cover all four neighbourhoods except for an
+exponentially small fraction. Apply \eqref{eq:cut} and the proof
+of Theorem~\ref{th:anchor}, with $K$ the number of maximizing
+maps in this enumeration.
+\end{proof}
+
+In particular we can use any single-component instance of
+Theorem~\ref{th:anchor} under (D). Take $B=J$ with the four
+positions chosen there. Condition \eqref{eq:local} ensures the
+image of the designated connected dominating set still dominates,
+so its minimum cardinality forces injection.
+
+\begin{lemma}\label{lem:domcycle}
+If a cycle $Q$ dominates $J$ and $J$ retracts onto $Q$, then
+existence of a surjection to $J$ is $\np$-hard on connected
+inputs. For a dominating hexagon the retraction is automatic.
+\end{lemma}
+
+\begin{proof}
+Use the selectors of Section~\ref{sec:cycle} at $Q$ in a copy
+of $J$. A satisfying assignment extends the identity. Conversely
+compose with the retraction. For $|Q|\ge8$ every off-cycle vertex
+of the copy plays the role of a pendant in the diameter argument,
+using just one of its edges to $Q$.
+
+For a dominating hexagon every outside vertex has a unique
+neighbour on $Q$, by square-freeness and bipartiteness. Outside
+edges can join only those attached at antipodal positions.
+For each antipodal pair map the outside vertices there to the
+two internal vertices of one of the length-three routes between
+these positions, respecting the attachment. This is a retraction.
+An outside nonleaf can reach its support's antipode in two steps,
+so the only pairs at distance five even in the enlarged input
+are pairs of actual pendants at antipodal supports. Such pairs
+in the target are still at distance five, since the hexagon
+is a retract. The paired-pendant argument and the rest of the
+proof of Theorem~\ref{th:cycle} apply.
+\end{proof}
+
+\subsection{Reducing to a path with parallel routes}
+
+Write $D=D(J)$ for the nonleaves. Choose a smallest connected
+dominating set $S$ that is a vertex-surjective image of $D$.
+We use the same letter for an induced subgraph and its vertex
+set. The choice is possible since $D$ itself works. If any
+minimum choice branches, apply Lemma~\ref{lem:local} using
+Theorem~\ref{th:anchor} with test $D$. If it is a cycle of
+length at least eight, the restriction of $D\to S$ to $S$
+is a cycle automorphism. Otherwise the fold and its distance-one
+extensions cannot cover the cycle. No leaf of $J$ lies on $S$,
+so the retraction extends to $J$. Lemma~\ref{lem:domcycle}
+applies, and also handles a hexagon. From now on assume
+\emph{every} minimum choice is a path. Write one such path as
+$s_0,\ldots,s_r$. As before $r\ge3$ since $J$ has a cycle,
+and $S\subseteq D$.
+
+An outside nonleaf is on a two- or three-edge route between two
+vertices of $S$, internally disjoint from $S$. We call the
+index difference its span. A route of length two has span at
+least four and one of length three has span at least three.
+Call a route strict if its span exceeds its length. We show we
+can dispose of all strict routes.
+
+For $r\ge6$ the diameter of $D$ is at least $r$ by the choice
+of test. In fact only $s_0,s_r$ can attain this distance. As
+in \eqref{eq:diam}, for an outside vertex and a path vertex
+the sum of the two bounds via the route ends is at most $2r$.
+Equality requires span and length both three and a path endpoint
+opposite a route reaching the other end of the path. The closer
+route end then gives distance at most $r-3+2<r$.
+For two outside vertices the sum of the bounds via both left
+and both right ends is at most $2(r-3)+6=2r$. Equality requires
+both intervals to have length three and to be $[0,3]$ and
+$[r-3,r]$, since both displacements of the respective ends
+must be $r-3$. The inner ends give distance at most
+$2+(r-6)+2<r$. Thus no strict route is possible, since it
+would shorten the endpoint distance too.
+
+For $r\le5$ the following small alternatives suffice.
+\begin{itemize}
+\item If there is a two-edge route, use $S$ plus that route
+as a new test in Theorem~\ref{th:anchor}. It is dominating,
+has at most seven vertices and diameter less than $r$ (a
+hexagon with at most one pendant edge). A minimum dominating
+image cannot be a path. Such a path would be shorter than
+$S$, hence also a surjective image of $D$ by folding $S$
+onto it. A singleton is impossible in a graph with a cycle
+and no triangles or squares. A cycle image can only be a
+hexagon, handled by Lemma~\ref{lem:domcycle}. A branch gives
+Lemma~\ref{lem:local}.
+\item The only remaining strict possibility is $r=5$ and
+a three-edge route from $s_0$ to $s_5$. All outside vertices
+now have unique supports on $S$. Outside edges join vertices
+whose supports differ by three or five. No outside vertex
+can have two neighbours with the same support, by square-freeness.
+If all outside edges form a matching, $S$ and the strict route
+give a dominating retract $C_8$, since every remaining such
+edge can be placed on a three-edge walk between its supports.
+Outside isolates can be sent to neighbours of their supports.
+\item If an outside vertex is shared between routes, up to
+reversal the two routes are
+$s_0,x,y,s_5$ and $s_0,x,z,s_3$. Use $S$ and these vertices
+as a test. It is an eight-cycle with an extra two-edge path
+between antipodes $x,s_3$, so its diameter is at most four.
+Again a path is impossible as a minimum dominating image.
+The only cycle options have lengths six and eight. The test
+cannot map onto an eight-cycle. Its own eight-cycle cannot
+map by an automorphism due to the two-edge path, and a fold
+plus one vertex does not cover. This leaves a hexagon or a
+branch as above.
+\end{itemize}
+Here and below when a test is itself dominating we use its
+inclusion into $J$ to bound the minimum size of an image.
+
+With no strict route the following description is exact.
+Each outside vertex has just one support on $S$. An outside edge
+runs parallel to an interval $[i,i+3]$. A vertex cannot be in
+two such edges, since equal supports at the far ends create a
+square and opposite directions give a four-edge walk across a
+span of six, shortening the endpoint distance in the case
+$r\ge6$. Thus $J$ consists of
+\begin{itemize}
+\item $S$, with any number of leaves attached to its vertices,
+\item internally disjoint additional paths of length three
+between $s_i,s_{i+3}$ for various $i$, with arbitrary multiplicity.
+\end{itemize}
+There is at least one additional path. For $r=3$ we have a
+dominating hexagon. Assume $r\ge4$. Each internal vertex of
+an additional path has degree exactly two. Each cycle of length
+six consists of two parallel routes, since using an additional
+path forces its whole length and the other three edges must
+span the same interval. Every such hexagon is a retract of
+$J$. Fix its routes, send the corresponding main interval to
+one of them if necessary, extend along the main path, and use
+the resulting three-edge walks for the unused routes. This
+observation allows us to use the selectors at any such
+hexagon. If their diagonal has a simple six-cycle as image,
+composition with its retraction gives a satisfying assignment.
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.18cm,y=.95cm,
+  v/.style={circle,draw=ink,fill=white,inner sep=2pt,thick},
+  a/.style={v,fill=accent,draw=accent}]
+\foreach \i in {0,...,6}{
+ \node[v,label=below:$s_{\i}$] (s\i) at (\i,0) {};
+}
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/6}
+ \draw[ink,thick] (s\i)--(s\j);
+\node[a,label=above:$x$] (x) at (2,1) {};
+\node[a,label=above:$y$] (y) at (3,1) {};
+\draw[accent,very thick] (s1)--(x)--(y)--(s4);
+\draw[accent,dashed,->] (x)--(s2);
+\draw[accent,dashed,->] (y)--(s3);
+\foreach \i/\j in {0/-1,6/7}{
+ \node[v] (l\i) at (\j,0) {};
+ \draw[ink] (l\i)--(s\i);
+}
+\end{tikzpicture}
+\caption{A route parallel to $s_1,s_2,s_3,s_4$. The support of
+$x$ is $s_1$, even though folding the route sends $x$ to $s_2$.
+The dashed arrows illustrate the fold. In the input we reserve
+one place at each of $s_1,s_4$ for the route. A fold loses both
+places, which is why the endpoint counts matter.}
+\end{figure}
+
+\subsection{The profile of a competing path}
+
+Let $c_t$ count the outside vertices supported at $s_t$,
+including all pendant leaves there. If another induced dominating
+path $P$ has $r$ edges, contains no leaf of $J$ and is read in
+either direction, its corresponding profile is $c$ or its
+reversal. Here are the details.
+
+First the degree sum on $P$ is at least that on $S$, since every
+outside vertex needs at least one edge to $P$. It cannot be
+larger, since every vertex added to $S$ in forming $P$ has degree
+two and every removed vertex has degree at least two. Thus
+outside supports on $P$ are unique and all vertices of degree
+at least three are retained. The retained main vertices occur
+monotonically along $P$. Consecutive indices differ by one
+or three in absolute value. A direction change requires steps
+of different lengths to avoid repeating a vertex. In a turn
+using lengths one and three, two retained indices differ by
+two with their intermediate index skipped in the turn. If that
+intermediate vertex were outside $P$ it would have two supports.
+If inside it would give a cycle in the induced path.
+
+The only way a prefix $s_0,\ldots,s_{t-1}$ of positive length
+can be omitted is as follows. No support of an actual leaf can
+be omitted, because that leaf is outside $P$. Hence $s_0$ has
+degree two with one extra route $s_0,x,y,s_3$. The omitted
+internal main vertices have degree two, so $t\le2$ by domination
+of $s_1$ if $t\ge3$. The vertex $s_3$ is retained by its degree.
+If $t=1$, the unique-support condition at $s_0$ leaves $x$
+outside and forces $y$ inside. If $t=2$, domination of $s_0$
+and connectivity force $x,y$ inside. Thus the retained chain
+has to end at $s_3$, because of the extra tail there. It starts
+at $s_t$ by monotonicity. Since $r\ge4$ there is also a missing
+suffix. Applying the same argument there gives $t=r-3$.
+In particular $r=4$ or $5$. The two omitted end lengths
+are equal. In the first case the retained chain is $s_1,s_2,s_3$
+with one new vertex on either side. In the second it is $s_2,s_3$
+with two on either side. Thus the retained vertices keep their
+positions up to reversal. If no end is omitted,
+monotonicity already gives the same positions, since each step
+of length three uses exactly three edges. In all cases the
+replacement vertices have degree two and the profile is
+unchanged up to reversal.
+
+\subsection{A single six-cycle in the input}
+
+Select one extra route at $[i,j]$, $j=i+3$. Let $R$ be $S$ with
+just this extra route. It has $r+3$ vertices. It is an image of
+$D$, by folding all other additional paths onto the corresponding
+main intervals. To $R$ add
+\begin{equation}\label{eq:budget}
+                  c_t-\mathbf1_{t=i}-\mathbf1_{t=j}
+\end{equation}
+pendants at $s_t$ for every $t$. Call this fixed base $B$.
+It has a surjection to $J$ by construction, since the two
+reserved outside vertices were included on the chosen route.
+The unique pair at distance $r$ in $R$ is $s_0,s_r$. Indeed
+$R$ is a hexagon with one or two tails at opposite positions.
+
+Suppose a map of $R$ has a dominating image and the hexagon
+fails to map to a simple hexagon. The image of the hexagon
+then has at most four vertices. In a bipartite graph without
+squares a closed walk of length six other than a simple
+six-cycle reduces to backtracks. The image of $R$ consequently
+has at most $r+1$ vertices. By composition from $D$ it must
+be a minimum dominating image, hence a path of length $r$.
+Its endpoints have to come from $s_0,s_r$. Thus the main
+path maps bijectively and the chosen extra route folds onto
+its interval. The image path has no target leaf by minimality,
+so its outside profile in this order is
+\begin{equation}\label{eq:reverse}
+                  c'_t=c_t\quad\text{for all }t,
+        \qquad\text{or}\qquad c'_t=c_{r-t}\quad\text{for all }t.
+\end{equation}
+
+\paragraph{An end route, $r\ge5$.}
+If there is a route at either end, reverse if needed to
+have $i=0,j=3$. Use Lemma~\ref{lem:local} on $B$ with
+$w=s_3$ and the three neighbours of $w$ in $R$.
+For any feasible map, the image of $R$ dominates, since the
+extra colours are adjacent to its image. A fold as above would
+allow extra colours only at support positions $2,3,4$ in the
+image path. At position zero the budget \eqref{eq:budget}
+forces $c'_0\le c_0-1$, requiring reversal and $c_r<c_0$.
+But at position $r\ge5$ the budget gives $c'_r\le c_r$,
+a contradiction.
+
+A nonfolded map with dominating image must be injective on
+$R$. To see this, give vertices of $D$ their natural levels
+$0,\ldots,r$, increasing by one along all the forward routes.
+Any connected dominating set containing a hexagon uses all
+levels $1,\ldots,r-1$ and two extra vertices at the interior
+levels of that hexagon. In this count we may remove any target
+leaves from the set, since their supports remain in it. If
+$s_0$ is absent it has no pendant leaf, hence there is a route
+$s_0,x,y,s_3$. Dominating $x$ requires $x$ or $y$.
+Neither can be on a hexagon avoiding $s_0$. We can charge
+one of them as surplus at levels one and two. Indeed if
+both are present, dominating $s_1$ needs another vertex in
+these levels. If just $y$ is present, connectivity from level
+one to level three also requires a different level-two vertex.
+It is impossible to have just $x$, since it would be isolated.
+If the hexagon already used extra vertices at level two, it
+starts at $s_1$ and both $x,y$ lie off that hexagon, so the
+charge is still additional. The
+symmetric charge at the other end is disjoint for $r\ge5$.
+This gives at least $(r-1)+2+2=r+3$ vertices.
+The image of $R$ therefore has full size. This proves the
+distinctness required by Lemma~\ref{lem:local}.
+
+\paragraph{Selectors on the chosen route.}
+For all remaining cases use $B$ with the hexagon selectors
+of Section~\ref{sec:cycle}, anchored on the chosen route and
+its main interval. A satisfying assignment gives a surjection.
+A simple hexagon as the image of the diagonal yields a satisfying
+assignment by the retraction argument. To exclude other images
+we record two elementary facts about these selectors on a
+bipartite square-free target. We ignore occurrence edges when
+establishing the facts.
+
+\begin{enumerate}
+\item Every vertex of the binary blocks has a diagonal neighbour.
+If the three left diagonal images are not all equal, then the
+image of each exceptional left tuple $x$ is adjacent to a
+diagonal image as well. Indeed, the two right neighbours of $x$
+in each split have a common left neighbour in that binary block,
+obtained by taking a common neighbour coordinatewise with the
+repeated coordinates equal. If their images differ,
+square-freeness makes this binary vertex have the image of $x$.
+If all three pairs agree within their splits, the common
+right image in each split is adjacent to the images of two
+different left labels and to the image of $x$. If $x$ maps
+to a left diagonal image we are done. Otherwise any two splits
+have a shared left label, so the common right images agree
+by square-freeness. Since at least two left diagonal images
+differ, their unique common neighbour is a right diagonal image.
+This proves the assertion.
+\item If the diagonal maps to a path of length three by folding
+its two routes onto each other, no new selector vertex hits
+an outside vertex supported at an endpoint of this interval
+on the competing path. For a binary block, label both shores as
+in Section~\ref{sec:cycle}, using $a,b,c$ as the three labels.
+Suppose the two diagonal positions with label $c$, right and
+left, map to the endpoints $A,D$ of $A,B,C,D$ in that order.
+The other left diagonal positions then map to $B$ and the
+other right ones to $C$. An outside colour $X$ supported at
+$A$ could occur only on a left tuple $(a,b)$ or $(b,a)$.
+Assume the former by symmetry. Its right neighbour $(b,a)$
+has a colour $Y$ adjacent to $D$ and $X$. We have $Y\ne C$,
+since the only common neighbour of $A,C$ is $B$.
+The right tuple $(b,c)$ must map to $A$, since it is adjacent
+to $(a,b)$ and the left diagonal $(a,a)$, of distinct colours
+$X,B$. Similarly the left tuple $(c,b)$ must map to $D$,
+using its neighbours $(b,a)$ and the right diagonal $(a,a)$
+of distinct colours $Y,C$. But $(b,c)$ on the right and
+$(c,b)$ on the left are adjacent, whereas $A,D$ are not.
+The other endpoint follows by exchanging shores.
+
+For a full tuple the argument in item 1 either duplicates a
+binary image, gives a diagonal colour, or gives adjacency to
+the common neighbour of the two different left diagonal images.
+That common neighbour is internal on the length-three path.
+An outside vertex with unique support at an endpoint is
+therefore impossible.
+\end{enumerate}
+
+We first check that a nonsimple diagonal gives a dominating
+image of $R$. For $r=4$ the tail has one edge. Choose the left
+shore of the selector to contain the position on the hexagon
+where the tail attaches. If all left diagonal images coincide,
+every vertex of the input maps within distance two of this
+colour. This includes the tail with its pendants. No such
+vertex of eccentricity two exists in $J$, since $J$ retracts
+to its chosen hexagon of radius three. Otherwise item 1 gives
+domination by the image of $R$.
+
+For $r\ge5$ we are in the case where all routes are internal,
+so $s_0,s_r$ have actual pendant leaves. The target has a
+pair of pendants at distance $r+2$, by the level assignment.
+In the input, the only pairs this far apart are pendants at
+the two ends. Indeed each selector vertex is within three
+of each diagonal position in its block, including the
+exceptional tuple by its two-step paths to all left diagonal
+positions. Its distance to an end pendant is at most
+$3+1+\max(i,r-j)<r+2$, and the selector itself has diameter
+at most four by the hexagon argument. For pendants at
+positions on the main path, distance to such a selector is
+bounded by four on the interval and by the corresponding
+tail bound elsewhere. Consequently the main path between
+preimages of the two target pendants maps geodesically.
+In particular the diagonal cannot have three identical
+left images. Item 1 again gives domination.
+
+Thus in both cases the image dominates. We can now apply \eqref{eq:reverse}. The folded diagonal spans
+the interval of length three. Item 2 shows that at its two
+endpoints \eqref{eq:budget} forces $c'_i<c_i$ and $c'_j<c_j$.
+Thus the profiles must be reversed. Both reflected positions
+$r-i,r-j$ need more colours than their pendant budgets.
+By items 1 and 2, only the two internal positions $i+1,i+2$
+can receive such help. The reflected positions are three
+apart, a contradiction. This proves decision hardness in
+the remaining cases.
+
+
+\section{Classification and scope}
+
+\begin{theorem}\label{th:result}
+For every loopless square-free $H$ and for each of $\shc(H)$
+and $\ccp(H)$ separately, the count is
+\begin{enumerate}
+\item in $\fp$ if all components are stars,
+\item $\bis$-equivalent if all components are caterpillars and
+at least one is a nonstar,
+\item $\sat$-equivalent otherwise.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+A nonbipartite component gives $\sat$-hardness by component
+extraction (Theorem~\ref{th:surj}) and the Hell--Ne\v set\v ril decision
+dichotomy~\cite{HN} with~\cite{DGGJ}. For a bipartite target
+containing a cycle, Section~\ref{sec:hex} handles surjections
+even in the presence of hexagons. For compactions,
+Theorem~\ref{th:shortcut} applies when some $D_i$ branches,
+and otherwise each cyclic component has the form in
+Theorem~\ref{th:cycle}. The forest case was proved separately.
+\end{proof}
+
+The three cases coincide with those for retractions
+\cite[Theorem 18]{FGZR}. For noncaterpillar trees the hardness
+proof uses only inputs with solutions. The cycle constructions
+use the existence of a solution itself.
+
+\paragraph{Open questions.}
+Do surjections and compactions have the same approximation degree
+for every loopless bipartite target? A four-cycle breaks a key
+step of the cut argument. Two distinct colours can then have
+more than one common neighbour.
+
+For ordinary counts, which targets are $\bis$-equivalent and
+which are harder? Even the subdivided three-leaf star leads to
+the ferromagnetic Potts model~\cite{GJ}. Can an approximate
+counter for a fixed $H$ be used directly to sample its colourings?
+By Theorem~\ref{th:main}, an example with an FPRAS but no PAS
+would imply an FPRAS for $\bis$.
+
+\clearpage
+\small
+\bibliographystyle{../linkedtitles}
+\bibliography{../references}
+\end{document}

@@ -37,6 +37,12 @@ For fixed $k$, the $k$-matching polynomial on $K_n$ has symmetric circuit size $
 
 Over every field, the unrestricted circuit exponent for the colorful four-clique lies between $9/4$ and $25/8$. For the colorful five-clique it is between $9/4$ and $3.992353870$. For $K_{3,3}$, the colorful homomorphism polynomial has circuit lower exponent at least $4/\sqrt{3}$ over every field. Various other bounds are shown as well. [Paper](patterns/small-patterns.pdf)
 
+### Approximating homomorphism counts to a fixed graph
+
+Can adding a component to the target make counting colourings easier? Two degree tests give a deterministic approximation scheme and an exact sampler of polynomial expected cost when both tests hold, and #BIS-hardness otherwise. This addresses the mixed targets left open by [Galanis, Goldberg and Jerrum](https://arxiv.org/pdf/1502.01335#page=3).
+
+Requiring all colours to occur lets us recover the ordinary count to any one component. For loopless targets without four-cycles, surjections and compactions have the same FP / #BIS / #SAT classification as [retractions](https://arxiv.org/pdf/1807.00590#page=14). [Paper](patterns/hom-to-right.pdf)
+
 ### Counting subgraphs modulo a prime
 
 How many ordinary copies of a pattern occur in a host graph, modulo a fixed prime? The classification resolves the prime cases of an open problem posed by Curticapean, Dell and Husfeldt in [Conjecture 14](https://arxiv.org/pdf/2107.00629#page=12). The proof builds on the [exact-counting framework of Curticapean, Dell and Marx](https://arxiv.org/pdf/1705.01595#page=14).
