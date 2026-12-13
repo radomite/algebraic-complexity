@@ -64,6 +64,10 @@ For a fixed pattern $H$ without isolated vertices, the homomorphism polynomial h
 
 ## To the right
 
+### [A dichotomy for counting CSPs modulo two](csp/modular-csp.pdf)
+
+On the coordinatewise cube of a finite constraint language, mark the triples with equal first and second entries and those with equal second and third entries separately. Repeatedly take fixed points of involutions preserving the relations and both marks. If only diagonal triples remain, counting solutions modulo two is in polynomial time. Any surviving off-diagonal triple gives parity hardness. A [supplement](csp/odd-primes.pdf) gives partial classifications for odd primes.
+
 ### [Approximating homomorphism counts to a fixed graph](https://github.com/radomite/algebraic-complexity/blob/main/patterns/hom-to-right.pdf)
 
 Two degree tests settle the mixed cases left open by Galanis, Goldberg and Jerrum. Targets that pass both tests admit a deterministic approximation scheme and an exact sampler, while failing either test makes approximation #BIS-hard. For loopless targets without four-cycles, surjections and compactions have the same complexity classification as retractions.

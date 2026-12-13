@@ -1,0 +1,1806 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,xcolor,booktabs}
+\usepackage{enumitem,needspace,hyperref,bookmark}
+\definecolor{inklink}{RGB}{27,72,108}
+\hypersetup{colorlinks=true,allcolors=inklink,bookmarksnumbered=true,
+  pdftitle={Counting CSP solutions modulo odd primes}}
+\setlist{itemsep=2pt,topsep=5pt}
+\newtheoremstyle{result}{8pt plus 2pt minus 1pt}{5pt plus 1pt}{\normalfont}{}{\bfseries}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\AddToHook{env/lemma/before}{\Needspace{3\baselineskip}}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\Fstar}{\mathbb F_p^\times}
+\newcommand{\CSP}{\mathop{\#_p\mathrm{CSP}}}
+\newcommand{\FP}{\mathrm{FP}}
+\newcommand{\hard}{\#_p\mathrm P}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\mathcal R}
+\newcommand{\W}{\mathcal W}
+\newcommand{\per}{\operatorname{Per}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Malt}{Mal'tsev}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}[1]{\mathbf 1_{#1}}
+\newcommand{\criterion}{\textup{(U)}}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\hypersetup{bookmarksdepth=1}
+\newcommand{\AstraVersion}{6.3}
+\input{../page-notice}
+\title{Counting CSP solutions modulo odd primes}
+\author{}
+\date{}
+\begin{document}
+\vspace*{15pt}
+\begin{center}
+\LARGE \csname @title\endcsname
+\end{center}
+\vspace{10pt}
+
+\begin{center}
+Supplement to \emph{A dichotomy for counting CSPs modulo two}
+\end{center}
+
+The parity proof compares one solution with three solutions agreeing
+on two sets of variables. For one free variable on two values, requiring
+only the first two solutions to agree gives $4$ triples against
+$2$ single solutions. The counts differ modulo every odd prime. There is also no general way to cancel all but
+one choice by permutations of order $p$ when $p>2$.
+
+We give two partial results for odd primes. The first is a size
+bound on the domain. The second allows domains of unbounded
+finite size but asks for a unary gadget keeping several subsets
+simultaneously nonzero. We develop the proofs here independently
+of the classification at parity.
+
+\section{Results}
+
+Fix an odd prime $p$, a finite domain $D$ and a finite list $\Gamma$ of
+relations on $D$. An instance gives variables and constraints
+$R(v_1,\ldots,v_r)$ with $R\in\Gamma$. Arguments may repeat.
+The function $\CSP(\Gamma)$ returns the number of satisfying
+assignments modulo $p$. Which lists $\Gamma$ allow a polynomial-time
+algorithm?
+
+\begin{theorem}[Partial results at odd primes]\label{thm:mainodd}
+For each odd prime $p$ there is a decidable dichotomy between $\FP$
+and $\hard$-completeness under polynomial-time Turing
+reductions in each of the following cases.
+\begin{enumerate}
+\item The domain has at most $2p$ elements after repeatedly deleting
+the moving points of automorphisms of order $p$.
+\item The reduced, pinned language satisfies the unary condition
+\criterion\ below. Here the domain may have arbitrary finite size.
+In particular this covers all conservative languages, in which
+every unary subset is a predicate.
+\end{enumerate}
+\end{theorem}
+
+The class $\hard$ consists of residues of $\#\mathrm P$ functions.
+Our question concerns each \emph{fixed} list separately. No bound
+polynomial in the description of the language is claimed for
+recognition. The general odd-prime question remains open here.
+
+\newpage
+\subsection{Why a missing corner may be harmless}
+
+The counting effect of an automorphism of order $p$ is immediate.
+On assignments its nontrivial orbits have size $p$, so only the
+fixed points contribute. Iterating this deletion on the template
+gives the reduced language. We may then use pins to individual
+values by Lemma~\ref{lem:pin}. If the domain becomes empty, a
+variable already forces count zero. With no variables one checks
+the nullary constraints. Throughout, false nullary constraints
+give zero and true ones can be dropped.
+
+A gadget leaves some variables, called terminals, unsummed.
+Its table records the number of extensions in $\Fp$. A support
+consists of the entries with nonzero residue. We say a relation
+is \emph{rectangular} across a grouping of its positions into rows
+and columns if
+\[
+         (a,c),(a,d),(b,c)\in R\quad\Longrightarrow\quad (b,d)\in R .
+\]
+When no grouping is specified, we require this for every grouping.
+In a binary rectangle test the rows and columns are single letters.
+Nonempty row neighbourhoods of a rectangular matrix are equal or
+disjoint.
+
+The simplest hard example is the Boolean matrix
+$\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)$.
+The failure of rectangularity alone can be misleading. Replace
+its second row and column by $p$ identical copies. More explicitly,
+on $D=\{b\}\sqcup A$, $|A|=p$, use $D^2\setminus A^2$ and all
+pins. The template is rigid. Yet at any unpinned variable the
+choices in $A$ cancel. Only the assignment sending all unpinned
+variables to $b$ needs checking. This is the local symmetry
+phenomenon of Kazeminia and Bulatov~\cite[Example 12]{mc-kb}.
+The obstruction must keep both alternatives alive on both sides.
+
+\begin{definition}[Unary condition]\label{def:U}
+A pinned language satisfies \criterion\ if for every list of disjoint
+nonempty subsets $B_1,\ldots,B_t$ of one domain there is a single
+unary gadget table $u$ with
+\[
+                       \sum_{b\in B_i}u(b)\ne0
+                              \quad (1\le i\le t).
+\]
+\end{definition}
+
+If the language contains all unary relations, take a set meeting
+each part exactly once. On at most $p$ elements use the constant
+one for two or more parts, or a pin for a single part. Under
+\criterion\ a binary support missing a corner always suffices for
+hardness, and its absence yields an algorithm. In the case
+of the $2p$ bound we test for a binary obstruction after certain
+domain changes admitting counting reductions back to the original
+language. Individual domain restrictions may have no realizing
+gadget.
+
+\subsection{How to read the two proofs}
+
+Section~\ref{sec:finite} gives the hardness obstruction, a Boolean
+NAND with groups of letters in place of its two values on each side.
+Both groups on a side must have nonzero weight under a common
+unary test. The next tool is the compact representation of relations
+in Section~\ref{sec:operations}.
+
+For the unary condition one can go directly from compact
+representations to Sections~\ref{sec:odd} and~\ref{sec:phase}.
+We retain several tuples under summation, obtain a common \Malt\
+operation on the nonzero supports and recognize proportional rows
+by tests for zero. This last step allows us to eliminate variables
+without storing all the rows. Corollary~\ref{cor:parallel} gives
+a weaker sufficient hypothesis for the same test.
+
+For the $2p$ bound we additionally need the local reductions of
+Section~\ref{sec:operations} and their simulation in
+Section~\ref{sec:histories}. Sections~\ref{sec:products}
+and~\ref{sec:biggrid} show how failure to retain tuples would
+force a permutation of order $p$. Section~\ref{sec:twice} uses
+this to give a finite test and a uniform evaluation algorithm.
+The last section explains the obstruction to this argument on
+seven letters at $p=3$.
+
+\paragraph{Related results.}
+Faben~\cite{mc-faben} classified the Boolean case. Bulatov and
+Kazeminia~\cite{mc-graph} classified undirected graph targets,
+following the modular homomorphism programme of Faben and
+Jerrum~\cite{mc-fj}. The closest starting points for general
+relations are Kazeminia and Bulatov~\cite{mc-kb} and Bulatov and
+Kazeminia~\cite{mc-bk}. They develop modular definability, reductions
+using symmetries, the parity algorithm for supports with a common
+\Malt\ operation, and the parity classifications on three elements and on
+$p$-conservative languages, with partial results at odd primes.
+In their terminology $p$-conservativity allows every unary
+subset to be defined by a nonzero modular extension count. A preprint by Zheng~\cite{mc-zheng} gives an
+explicit odd-prime criterion for conservative relational languages.
+Our test under \criterion\ uses generated binary supports and
+does not require that criterion.
+
+We use compact representations in the tradition of Bulatov and
+Dalmau~\cite{mc-bd}, Dyer and Richerby~\cite{hol-diagonal-strong-balance}
+and Cai and Chen~\cite{mc-cc}. The analogy with the complex-weighted
+case is especially close for row equivalence. Liu and Meng~\cite{mc-lm}
+use tensor powers to test identities on generated tables and recover
+row equivalence from block orthogonality over the complex numbers.
+In positive characteristic even a full fibre can have zero sum.
+We give the finite-field arguments below.
+
+\section{Gadgets, finite tests and a hardness witness}\label{sec:finite}
+
+We allow finitely many sorts, each with its own finite domain.
+Each variable has one sort and each constraint has a prescribed
+list of argument sorts. Pins are singleton unary predicates.
+Equality between like sorts can always be implemented by identifying
+variables. Operations and automorphisms respect the sorts.
+The bounds on domain size apply separately to each sort. If a
+sort empties in the initial reduction, instances using it have
+value zero and otherwise only the remaining signature matters.
+
+In a gadget terminals may be repeated, pinned or unused. Repeated
+terminals give zero at inconsistent prescriptions. We also allow
+field-valued constraint tables where explicitly indicated. The
+value of a closed instance is
+\[
+        Z(I)=\sum_{\sigma}\prod_{(f,\mathbf v)\in I}
+                                  f(\sigma(\mathbf v)) \quad\text{in }\Fp .
+\]
+This is in $\hard$ even with weights, by using a number of
+accepting continuations in $\{0,\ldots,p-1\}$ for each factor.
+A relation denotes its indicator. Write $\W_r$ for the gadget tables
+on $r$ terminals, $\W$ for their union and $\cl$ for their supports.
+Multiplication uses fresh internal variables. In particular every
+support in $\cl$ has its exact indicator in $\W$ by taking the
+$(p-1)$st power. We may intersect, pin, identify and sum. In general
+we cannot project existentially. For a finite list of fixed gadgets,
+expansion into any instance costs only a constant per occurrence.
+
+\subsection{Pinning and finite enumeration}
+
+The following form of pinning uses the modular homomorphism
+method of~\cite{mc-fj,mc-graph,mc-kb}. As usual, an automorphism
+has to preserve every named relation or weight table.
+\begin{lemma}[Pinning]\label{lem:pin}
+If the template has no order-$p$ automorphism, adding all singleton
+constraints gives a polynomial-time Turing reduction to the original problem.
+\end{lemma}
+\begin{proof}
+Identify the variables pinned to each given value, reject incompatible pins
+and add a spare terminal if necessary, so there is one terminal per element
+of each sort. Remove the pins. Among assignments to these terminals, being a
+permutation preserving the tables is specified by the within-sort pairwise inequalities
+and the tests on each constraint table at every tuple. Each test $t=t_0$
+is the polynomial $1-(t-t_0)^{p-1}$, and an inequality is one minus an
+equality indicator. The product of the tests is a fixed linear combination
+of unpinned terminal gadgets. Glue these to the input and sum all variables.
+By change of variables, the resulting linear combination of oracle answers is
+the desired answer times $|\Aut(\Gamma)|$, nonzero as a multiplier by Cauchy's
+theorem. The fixed expansion has constant size.
+\end{proof}
+
+\begin{lemma}[Bounded witnesses]\label{lem:finite}
+Let $Q$ be any polynomial over $\Fp$ in the entries of an $r$-terminal
+table, of total degree at most $s$. If $Q$ is nonzero on any gadget table,
+it is nonzero on one with at most $d^s$ variables per sort, allowing repeated terminals, where $d$ bounds the domain sizes. In particular every $\W_r$ is computable for fixed $r$.
+\end{lemma}
+\begin{proof}
+For a gadget $I$ and a monomial of degree $k$, the monomial evaluated at its
+table is a sum over assignments of an element of the corresponding $k$th domain power to each variable.
+Use the product of the $k$ constraint values at each factor and prescribe
+the $k$ terminal coordinates as in the monomial. Inconsistent prescriptions
+give zero. For $k=0$ use the one-element target with all factors equal to one.
+
+If $I$ has more than $d^s$ variables of some sort, the sortwise injective part of this sum
+is zero for every monomial. By M\"obius inversion on partitions of the
+variables within sorts, the sortwise injective part equals
+\[
+                 \sum_\pi \mu(\hat0,\pi)\,M(F_{I/\pi}),
+\]
+where $F_J$ denotes the table of a gadget $J$, $M$ is the
+monomial and $I/\pi$ identifies variables in each block
+while retaining all constraint occurrences and terminal names. Indeed the
+sum on a quotient counts assignments constant on each of its blocks.
+The coefficients are independent of the monomial, so the same identity
+with zero left side holds for $Q$. The discrete partition has coefficient
+one. Thus some strictly smaller quotient retains nonvanishing. Iterate.
+
+For a prescribed table $g$ use
+$\prod_{\mathbf a}(1-(F(\mathbf a)-g(\mathbf a))^{p-1})$. At bounded
+variable count only finitely many labelled constraints can occur, and a
+positive multiplicity can be reduced to the range $1,\ldots,p-1$ without
+changing any values, including zeros. Exhaustive enumeration terminates.
+\end{proof}
+
+The pinning proof keeps the entire input apart from the pins in
+each term, possibly with identifications. In particular, if every
+unpinned instance using a specified sort has count zero but pinning
+one variable of that sort gives a nonzero count, there must be an
+order-$p$ automorphism. We use this implication also for a family
+of infinitely many relations on finitely many finite domains. In the
+absence of such an automorphism, one relation witnessing failure for
+each candidate permutation would already suffice.
+
+\subsection{Which binary tests give hardness?}
+
+A \emph{thick NAND}, called a thick $Z$-graph in the graph
+setting~\cite{mc-graph}, is a binary relation with nonempty
+appearing sets $X,Y$, given there by
+\[
+                         [x\in A]\lor[y\in C]
+\]
+for nonempty proper subsets $A\subset X$, $C\subset Y$.
+It is zero outside $X\times Y$. All four sets are obtainable by
+pinning. The two parts on either side need not have nonzero
+cardinalities modulo $p$.
+
+\begin{lemma}\label{lem:hard}
+Every nonrectangular binary support can be restricted to a thick
+NAND by pins and intersections with pinned copies of itself.
+\end{lemma}
+\begin{proof}
+For a missing corner $(b,d)$ restrict the rows to the neighbours of $c$ and
+the columns to the neighbours of $a$, where $(a,c),(a,d),(b,c)$ are present.
+The resulting matrix has a universal row and column and still has a zero.
+If a nonuniversal row meets a nonuniversal column in a one, restrict the rows
+to the neighbours of that column. The universal row and column persist and the
+chosen row still has a zero. This strictly shrinks the matrix. At termination
+the two nonempty groups on each side, universal and nonuniversal, interact by
+\[
+                           \begin{pmatrix}1&1\\1&0\end{pmatrix}.
+\]
+\end{proof}
+
+A position in a gadget is a variable restricted to a unary support
+$X$. Let $Z$ be the sum over all variables and $Z_A$ its restriction
+to $A\subseteq X$ at the position. A test of membership in $A$ is
+a \emph{selector} if $Z_A\in\{0,Z\}$ in every gadget. Otherwise call
+it \emph{active}. Equivalently a unary gadget gives nonzero masses on
+both $A$ and $X\setminus A$. Call the test \emph{jointly deterministic}
+if for any number of such positions, possibly overlapping, at most
+one string of membership bits has nonzero mass. A thick NAND with
+both tests active will be called an \emph{active witness}.
+
+\begin{lemma}\label{lem:conflict}
+For a selector with $A\in\cl$, failure of joint determinism is equivalent to
+a two-position gadget with bit masses
+\[
+           (Z_{00},Z_{01},Z_{10},Z_{11})=(-Z,Z,Z,0),\qquad Z\ne0 .
+\]
+In particular a selector is jointly deterministic if a weight
+$c+d\ind A$ on $X$ is available with $c,d\ne0$.
+\end{lemma}
+\begin{proof}
+For any set of positions impose all its positive tests. The resulting moments
+are zero or the original total, and a zero remains zero under further tests.
+If the original total vanishes, inclusion-exclusion makes every bit mass
+zero. Otherwise the nonzero moments form a down-set. If every subset of
+the live singletons is live, inclusion-exclusion gives just one nonzero bit
+mass. In the other case take a minimal dead subset of the live singletons and
+impose all but two of its tests. The remaining two have the displayed masses.
+Multiplying at the second position by $c+d\ind A$ now gives total $(c+d)Z$
+and first-test mass $cZ$, contradicting selectivity.
+\end{proof}
+
+\begin{lemma}\label{lem:select}
+For a thick NAND in $\cl$, either both tests are active or at least
+one is jointly deterministic. An active witness implies
+$\hard$-completeness.
+\end{lemma}
+\begin{proof}
+Suppose both tests are active. Place their unary gadgets, restricted
+to $X,Y$, on the vertices of a bipartite graph. Write $s_0,s_1$ and
+$t_0,t_1$ for their respective nonzero masses on the universal and
+nonuniversal parts. Put the thick NAND on every edge. For sides
+$L,R$ this gives
+\[
+ s_0^{|L|}t_0^{|R|}\sum_{J\ \mathrm{independent}}
+                  (s_1/s_0)^{|J\cap L|}(t_1/t_0)^{|J\cap R|}.
+\]
+The two activities are nonzero, so the weighted bipartite
+independent-set theorem of G\"obel, Lagodzinski and
+Seidel~\cite[Theorem 1.5]{mc-gls} gives hardness.
+
+If just one is active, plugging its context into the
+relation gives a weight $c+d\ind A$ (or its counterpart) with both
+coefficients nonzero. Apply Lemma~\ref{lem:conflict}.
+If both are selectors with conflict gadgets, take their product and connect
+the two first positions by the relation and likewise the two second positions.
+Just the pairs of strings $(01,10)$ and $(10,01)$ contribute. The total is
+twice the product of the original totals while imposing the first test on
+the first gadget gives the product itself. This violates selectivity.
+\end{proof}
+
+By Lemma~\ref{lem:finite}, looking for an active witness in a
+finite pinned language is decidable. Only binary and unary tables
+are needed. The same observation will apply to two larger families
+once we describe how to compute their bounded-arity tables.
+
+\section{Operations and local reductions}\label{sec:operations}
+
+An operation $m$ is a \Malt\ operation if
+\[
+                   m(x,y,y)=x,\qquad m(y,y,x)=x .
+\]
+A family of these operations preserves a relation if applying
+them at the respective positions to three tuples of the relation
+gives another tuple in it. The two identities imply rectangularity
+across every split by applying $m$ to three corners. We use
+\emph{algebra} for a set equipped with such an operation. A
+subalgebra is a nonempty closed subset, a homomorphism a map
+respecting the operation, and a congruence an equivalence respected
+by the operation. Congruences $X,Y$ permute, so their join satisfies
+\[
+                      X\vee Y=X\circ Y=Y\circ X .
+\]
+Indeed $a\,X\,b\,Y\,c$ gives $a\,Y\,m(a,b,c)\,X\,c$. Thus the
+two compositions coincide and already form an equivalence.
+We use $\wedge$ for intersection.
+
+\subsection{Compact representations}
+
+Following~\cite{mc-bd,hol-diagonal-strong-balance,mc-cc}, consider a relation $S$ closed under a fixed
+\Malt\ operation. Different coordinates may use different finite domains with
+their respective operations. Their sizes must be bounded by a constant.
+All sets in this construction are manipulated by the algorithm. We do not require gadgets realizing them.
+
+A fork at position $i$ consists of values $a,b$ and two tuples of $S$ agreeing
+before $i$ and having these values at $i$. Allow $a=b$. A frame stores a
+witness pair for every occurring $(i,a,b)$, so it has polynomial size.
+From any tuple of $S$ having $a$ at $i$ one can change that coordinate to $b$
+keeping the earlier prefix by applying $m$ to the tuple and the two witnesses
+in order. Starting at any stored tuple, this tests and constructs extensions
+of a specified prefix, one position at a time. If an extension exists, the
+fork required at each step exists. This also proves that the stored tuples
+generate $S$ under $m$. Handle the empty relation and zero coordinates
+by a flag.
+
+\begin{itemize}
+\item To exchange adjacent coordinates $i,i+1$, retain witnesses away from
+them, permuting their entries. For either new position and each value $a$,
+use one old tuple having $a$ there. A fork to $b$ exists exactly if its
+prefix followed by $b$ extends in the new order, by the same transport
+argument. Test this in the old order by trying all values of the single
+skipped coordinate if necessary. This permits any reordering.
+\item A prefix projection just truncates the frame. For restriction to a
+specified initial prefix, construct a tuple with that prefix or detect
+emptiness. For each later coordinate move it immediately after the prefix
+to find a restricted witness tuple for each feasible value. Back in the
+original order, test which other values extend that witness's preceding
+prefix. This recovers all forks of the restriction. Together with reordering
+this allows arbitrary pins, including retaining the fixed coordinates.
+\item Given a bounded list of frames whose union is known to be invariant,
+use one witness per occurring coordinate value and test prefix extension
+in each member of the union. This produces a frame of the union. Starting
+from the full product, impose a bounded-arity constraint by taking such a
+union over its allowed assignments on the distinct variables in its scope.
+The result is invariant when the constraint relation is preserved.
+\item Suppose a label of each tuple of $S$ can be queried in polynomial time,
+there are constantly many labels, and equality of labels is an invariant
+equivalence on $S$. This makes the quotient operation on labels well defined.
+Start with representatives of the labels of the frame tuples. Close them under
+$m$ by applying it to representatives, querying the resulting labels and
+adding a representative whenever new. Generation shows this finds all labels
+and computes their operation table. Append a final label coordinate to each
+frame tuple. This gives a frame of the graph of the label map after adding
+the trivial last-coordinate forks on the representatives. The graph is
+invariant with the quotient operation in its last coordinate. Pinning the last
+coordinate and projecting it away now gives a frame for each label class.
+\end{itemize}
+
+In particular we can find every value attainable at each variable
+of an instance preserved by known \Malt\ operations of bounded
+size, with witnesses, in polynomial time. This also applies to every
+subgroup or coset constraint in bounded finite groups, using
+$(x,y,z)\mapsto xy^{-1}z$.
+
+\subsection{Local symmetries}
+
+As in the consistent permutation reductions
+of~\cite{mc-kb,mc-bk}, in a given instance give each variable its
+own sort, called its \emph{role}. A constraint has a scope, an
+ordered list of distinct roles, after identifying any repetitions
+in its arguments. The template of the instance is the family of
+these named relations on the current alphabets $D_i$. Its
+automorphisms are tuples of permutations, one per variable, preserving
+each relation on its scope. In particular variables are never permuted.
+The automorphisms form a group $L\le\prod_i\operatorname{Sym}(D_i)$.
+Its projections can be found with the frame algorithm.
+For each scope, enumerate the subgroup of the product of its
+permutation groups preserving that constraint. Arity and alphabet
+sizes are bounded. Impose these subgroup constraints with
+$xy^{-1}z$ on group elements.
+If a projection has order divisible by $p$, find a tuple of $L$
+inducing a $p$-cycle or more generally an element of order $p$ there.
+The tuple has order $m$ divisible by $p$, bounded by a constant
+depending on $d$ since all coordinate orders divide $d!$. Take its
+$m/p$ power to get an order-$p$ tuple, possibly acting nontrivially
+on a different variable. Restrict to its fixed points by the orbit
+argument. Conversely any order-$p$ element would be visible at some
+projection.
+
+We call this step a local symmetry reduction. It preserves the
+count modulo $p$, including when some fixed-point set is empty.
+
+\subsection{Word witnesses}\label{sec:words}
+
+Fix a bound $d\ge2$ for the alphabet sizes. It is constant for
+each use of this procedure. To include all local permutation
+groups take
+\[
+                 b=d!\,.
+\]
+For a nonempty finite set $D$ of letters, form $F(D)$ by taking
+the product over all \Malt\ algebras of size at most $b$ on
+standard labelled sets and all assignments of the letters to
+these algebras. Use the subalgebra generated by the projections
+$[a]$, $a\in D$, each reading the entry for that letter. Its
+elements are words, that is, terms in one ternary operation with
+letters as inputs, identified by their evaluations. We can
+compute it by finite closure. A map of the letters into any
+subalgebra of a product of the listed algebras extends to a
+homomorphism by evaluating words coordinatewise.
+
+The \emph{word system} uses $F(D_i)$ at variable $i$. For a
+relation $R$ impose the subalgebra generated by
+\[
+                     \bigl([a_i]\bigr)_{i\text{ in scope}}
+                                    \quad(\mathbf a\in R).
+\]
+Treat empty constraints as immediate failure. Individual
+attainability of each $[a]$ is testable in polynomial time by
+frames. Every genuine solution lifts to its generators. Conversely,
+if the original constraints have simultaneous preserving \Malt\
+operations, evaluating any word solution at these operations gives
+a genuine solution, preserving all prescribed generators.
+
+\begin{lemma}[Word substitution]\label{lem:word}
+Consider $k$ systems with the same roles and scopes, with possibly
+different alphabets $D_i^j$ and relations $R^j$ at a scope.
+Let $K_i$ be algebras embeddable in products of the algebras used
+for the words and prescribe a subalgebra $H_R$ of the corresponding
+product at each scope. Suppose
+\[
+                   h_i\colon \prod_{j=1}^k D_i^j\longrightarrow K_i
+\]
+send every compatible list of columns, one tuple of each $R^j$,
+to a tuple in $H_R$. For each $j$ choose a solution of its word
+system. Substitution of these words into the arguments of the
+$h_i$, in order, gives a simultaneous solution of the conditions
+$H_R$. At a role with prescribed generators the output is their
+specified $h_i$ value.
+\end{lemma}
+\begin{proof}
+Hold the last $k-1$ inputs fixed at any compatible columns of a
+scope. Evaluating the first input sends the generators of its local
+word constraint into $H_R$, hence also the chosen word vector by
+closure. We have the same assertion with $k-1$ inputs. Iterate.
+At any specified generators evaluation gives the original value.
+\end{proof}
+
+\subsection{Pruning to a viable system}\label{sec:pruning}
+
+A system of nonempty subsets $V_i\subseteq D_i$ is \emph{viable}
+if every constraint restricted to these subsets projects onto
+every subset on its scope, and every letter of every subset is
+individually attainable as its generator in the restricted word
+system. A relation with all projections onto is called
+\emph{subdirect}. There is a largest viable system inside any
+given restrictions whenever there is one. Delete letters failing
+subdirectness or individual attainability, repeating to a fixed
+point. No viable subsystem loses a letter, by applying the letter
+inclusions to its words. An empty set signals failure.
+
+Keep the largest viable system and return zero on failure. Every
+genuine solution survives, since its singleton subsets are viable.
+Alternate this pruning with local symmetry reductions until no
+change is possible. There are only linearly many strict decreases.
+At termination without emptiness the whole remaining system is
+viable. The procedure takes polynomial time. The bound $b$ only
+affects constants.
+
+\section{Recording the domain changes}\label{sec:histories}
+
+The reductions of Section~\ref{sec:operations} depend on the input.
+We will need to simulate certain relations on the remaining
+alphabets by counting over the initial pinned language. A final
+alphabet need not itself be a gadget support. The following
+construction records exactly the checks we use to justify such a
+simulation.
+\subsection{Histories and admissible tables}
+
+Start with a fixed finite pinned language.
+A history starts with the name of an original sort and its domain.
+It specifies a sequence of strict decreases to nonempty subsets.
+Give each decrease a rational time, strictly increasing within a
+history. Each step is one of the following.
+\begin{enumerate}
+\item A support restriction, recording its new domain.
+\item A permutation of order $p$ on the current domain, recording
+the permutation and taking its fixed points as the new domain.
+\end{enumerate}
+If the two kinds of step occur in different histories at the same
+time, do support restrictions first. A history without its times
+is called its shape. There are finitely many shapes.
+
+Use the histories as sorts, with their final domains. A table on a
+list of histories is \emph{admissible} if obtained as follows. Begin
+with an original gadget table on the underlying sorts, allowing
+multiplication by a scalar in $\Fp$. The gadget has no history restrictions on
+its internal variables. Process the recorded steps in
+time order, checking these two conditions on the current table.
+\begin{enumerate}
+\item For a support restriction the table is already zero outside
+the indicated new domains at those positions.
+\item For a permutation step, applying all the specified permutations
+at that time simultaneously preserves the current table. Use the
+identity in positions with no step.
+\end{enumerate}
+Restrict to the new domains after each check. Let $\mathcal B$ be
+the family of all admissible tables. The rational times merely
+describe relative order and coincidences of events.
+
+\begin{lemma}\label{lem:admissible}
+Counting for every finite subfamily of $\mathcal B$ reduces to the original pinned language. Final pins are admissible. Products in which every
+variable is used, same-sort identifications and marginalization
+preserve admissibility. The full gadget closure, allowing free terminals
+and equality, is computable at bounded arity up to increasing
+reindexing of the times. The same bounded tables are obtainable by
+using only the history sorts of the terminals, up to scalar factors.
+\end{lemma}
+\begin{proof}
+For the reduction use an original table witnessing each factor,
+charging scalar factors separately. First remove isolated variables
+and charge the sizes of their final domains. The assignment sum with
+the original tables on the original variables survives each support
+restriction, since every variable used in the network occurs in
+a factor. At a permutation step all occurrences of a given variable
+call for the same permutation. The simultaneous action therefore
+preserves the weight and taking fixed points preserves the sum.
+This gives the reduction, expanding the original table gadgets only
+after this argument. Unused nonzero scalars and zero tables pose
+no difficulty.
+
+Pins to final values are preserved at every step.
+For products use the same time order and for identification use the
+same permutation at every occurrence. For a marginal, start by summing
+the discarded variables in the original witness. Maintain the invariant
+that the restriction of this marginal is the sum over the current
+domains of the discarded variables. A support restriction permits
+deleting the lost values in the sum. At a permutation step change
+variables in that sum to see invariance under the remaining permutations.
+When the remaining arguments take their new fixed values, apply the
+orbit argument to the discarded variables to obtain the next sum.
+Events confined to discarded variables can simply be omitted in the
+marginal history.
+
+An isolated equality table or a free terminal need not satisfy
+an earlier support restriction. Handle equality by wiring, first
+identifying the relevant variables. Partition the terminals according
+to the resulting names, with each part of one sort. The blocks that
+occur in actual factors now carry one admissible marginal by the
+preceding argument. All remaining blocks are free. Isolated internal
+variables contribute only scalars. Conversely each such description
+uses just the terminal sorts, with formal equality and free variables.
+There are finitely many descriptions and order types at bounded arity.
+Lemma~\ref{lem:finite} computes all original tables needed to test them.
+\end{proof}
+
+\subsection{A relation on the power of the terminal instance}
+
+Record the strict changes of a run as histories, with round numbers
+as times. A pruning step is recorded as a support restriction, a
+symmetry step by the actual local permutations on changed domains.
+Let $T$ now be the terminal variable-sorted template of a run.
+Write $S$ for the indicator of its full solution set on all its
+variables, and use the histories just recorded for the argument
+sorts. Define $P_k$ on variables $z_{i,\mathbf a}$ for each original
+variable $i$ and each $\mathbf a\in D_i^k$ in the final domain.
+Each such variable has the history of $i$. For every constraint of $T$
+and each $k$ of its allowed tuples, impose the constraint on the
+variables indexed by their coordinatewise input lists. All these
+variables remain terminals. Thus $P_k$ is the indicator of the
+sort-preserving homomorphisms from $T^k$ to $T$, including the $k$
+coordinate projections. This is the sorted form of the indicator
+problem of Jeavons, Cohen and Gyssens~\cite{mc-jcg}, also used in
+modular counting~\cite{mc-bk}. The algorithm never constructs these
+tables.
+
+\begin{lemma}\label{lem:guards}
+The indicators $S$ and $P_k$ are admissible for every positive $k$.
+\end{lemma}
+\begin{proof}
+Start with the unprojected conjunctions of the corresponding original
+factors. For $P_k$ use the same list of clauses throughout, determined
+by tuples in the \emph{final} domains. At each permutation step the
+required action preserves every clause, because it preserves that
+constraint of the instance at that step. This applies to every
+copy of a variable index, with the same permutation.
+
+At a pruning step, satisfying tuples of the current table for $S$
+are genuine solutions and survive. A satisfying tuple of the table
+for $P_k$ defines maps $\phi_i$ from the $k$th powers of the final
+alphabets into the alphabets just before pruning. They send any
+$k$ tuples of a final constraint to a tuple of that earlier constraint.
+Take the images of the products of the
+final alphabets under these maps. The resulting subsets are viable.
+Indeed subdirectness follows by choosing preimages and extending them
+in each column separately. For a given output letter choose a
+preimage and choose one word solution per input column attaining the
+respective generator at that role. Apply Lemma~\ref{lem:word} with
+$h_i=[\phi_i]$, meaning composition with the generator map on the
+image subsets, and with the local word constraints on those subsets
+as targets. Every output letter is individually attainable.
+
+The entire image family therefore survives pruning. This proves
+the required support condition at every step.
+\end{proof}
+
+\begin{corollary}\label{cor:noaction}
+On a terminal template $T$ there is no nontrivial family of
+permutations of order dividing $p$ that preserves every constraint
+for every compatible choice of controls. Here the permutation at
+a variable may depend on any fixed number of additional letters
+there, and compatibility requires each control column on a scope
+to be an allowed tuple of that constraint.
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:word} with local permutation groups and their
+subgroups preserving the constraints. Choose control generators
+at a role with a nontrivial action. The resulting simultaneous
+symmetry has order divisible by $p$, contradicting termination.
+\end{proof}
+
+\section{Keeping several fibres at once}\label{sec:odd}
+
+We will count on a remaining instance
+with several values per variable. This needs information about
+the weights produced by summing out variables.
+
+We work with gadget tables in $\Fp$ and their supports. The following
+criterion applies to weighted tables as well. Except for finite
+recognition and polynomial running times, the structural arguments
+also work for infinitely many tables on finitely many sorts, since
+each gadget uses finitely many tables.
+
+\begin{theorem}[Unary condition]\label{thm:unary}
+For a finite pinned language satisfying \criterion, the following
+test gives a dichotomy. If a binary gadget support is nonrectangular,
+the problem is $\hard$-complete. Otherwise it is in $\FP$. Both
+\criterion\ and the binary test are decidable.
+\end{theorem}
+
+We give the more general tools needed also without \criterion.
+
+\subsection{Partitions and activation}
+
+The first device lets us add all parts of certain partitions
+by oracle queries. A partition of a unary support $X$ is \emph{readable} if, for each
+two different parts, some unary gadget is constant on each part of the
+partition and takes different values on the specified two. Zeros are
+allowed. Call the partition jointly deterministic when, for any gadget
+with any number of positions restricted to $X$, at most one string of
+part labels has a nonzero mass. If a readable partition has this property
+we can adjoin its parts as unary predicates by a counting reduction. Replace all new occurrences by the predicate for $X$ and query the total. A nonzero total lets us read every part by single insertions of the distinguishing weights, dividing each answer by the total. Check the requested labels and return the total or zero accordingly. A zero total forces
+all strings to have zero mass. The partition is still jointly deterministic
+just after adjoining its parts.
+
+This is a finite test. A pair of strings of nonzero mass witnesses a
+nonzero sum over two assignments to the positions. Apply M\"obius inversion to these
+positions. If there are more than $|X|^2$ of them, a strictly coarser
+identification leaves the product of masses nonzero. Any contributing
+identification respects the pair of labels at each position, since
+distinct parts are disjoint. Thus the two strings remain distinct.
+Lemma~\ref{lem:finite} completes the test.
+Say a list $B_1,\ldots,B_q$ of disjoint nonempty unary supports
+of one sort admits parallel activation when some $k$-terminal gadget has
+nonzero masses on all $B_i^k$ for the same $k\ge1$. The same inversion
+on $q$ assignments shows that $k\le |D|^q$ suffices. We write
+$\mathrm{PA}_q$ if this holds for every list of up to $q$ parts.
+
+Both properties will be used in the following direction. Assume
+\begin{enumerate}[label=\textup{(A\arabic*)}]
+\item there is no nontrivial readable jointly deterministic
+partition of a unary support,
+\item $\mathrm{PA}_2$ holds, and
+\item there is no active witness.
+\end{enumerate}
+Under \criterion, (A1) and (A2) are automatic from unary gadgets
+alone. Under (A1), a thick NAND would give an active witness by
+Lemma~\ref{lem:select}, since the universal part on either side is
+a support and makes its binary partition readable.
+
+\begin{lemma}\label{lem:retain}
+Under \textup{(A1)--(A3)} all gadget supports are rectangular. We
+can delete one position of any support and obtain a support
+retaining any two specified tuples of its ordinary projection,
+with no tuples outside that projection.
+\end{lemma}
+\begin{proof}
+Two nonempty disjoint fibres at the deleted position are unary
+supports by pins. Use (A2) for the two fibres. Take a copy of the
+indicator of the relation at each of the $k$ terminals of the
+activating gadget, sharing all the other positions. Sum out the
+$k$ terminals and take the support. All entries with either fibre
+survive, and no new one is introduced. If the fibres intersect,
+pinning to a common letter suffices for the two tuples.
+
+If rectangularity fails across some split, restrict rows to those
+containing a column shared by two different row neighbourhoods.
+Pin as many row coordinates as possible while retaining two
+different neighbourhoods. Every remaining row coordinate then
+determines the entire neighbourhood, since a shared letter at
+different types could be pinned.
+
+When at least two row coordinates remain, delete one while retaining
+two different row types at the common column. A remaining coordinate
+distinguishes the two prefixes. For a fixed prefix, all possible
+completions have the same type. Thus the deleted fibre is unchanged
+throughout that neighbourhood, and the same construction retains
+the entire neighbourhood. No column is added. Repeating this and
+then interchanging the sides gives a binary failure.
+A binary failure gives a thick NAND by Lemma~\ref{lem:hard}, which
+was excluded.
+\end{proof}
+
+\subsection{The operation test}
+
+A common \Malt\ operation means one per sort preserving every
+support in $\cl$. To test a candidate operation, if preservation
+fails, identify all positions of the same sort carrying the same
+triple of input letters in a witness. This retains the failure
+and uses at most $d^3$ positions per sort. Hence this is a finite
+test by Lemma~\ref{lem:finite} for a finite language.
+
+\begin{lemma}\label{lem:malt}
+Under \textup{(A1)--(A3)}, if $\mathrm{PA}_3$ holds, there is a
+common \Malt\ operation on $\cl$. In particular this follows under
+\criterion\ in the absence of a nonrectangular binary support.
+\end{lemma}
+\begin{proof}
+Use the indicator argument of~\cite{mc-jcg,hol-diagonal-strong-balance,mc-bk}.
+Take a finite subfamily of $\cl$ already excluding all operations
+which fail any preservation condition, one relation per failing
+candidate if necessary. Form the indicator of the preserving
+ternary operations by taking one variable for each triple
+of each sort and a constraint for each three tuples of a chosen
+relation, using the corresponding triples as indices. It is itself
+a support, and contains the three projection operations. Retain
+only terminals indexed by $xyy$ and $yyx$, placing all constant
+triples in the first group. At every deletion keep the three
+projections. Their fibres are equal or disjoint by
+Lemma~\ref{lem:retain}, so the same construction with up to three
+fibres works by $\mathrm{PA}_3$. No spurious tuple is introduced.
+On the final two groups the projections give three corners, and
+rectangularity supplies the required fourth, satisfying both
+identities. It extends to the original support. Under \criterion,
+the unary condition itself activates the three fibres.
+\end{proof}
+
+We still need to show that elimination can be done without
+listing all distinct rows in a large table. In particular two
+supported rows can have different sums, one of them zero, even
+if their supports agree.
+
+\section{Recognizing proportional rows by zero tests}\label{sec:phase}
+
+On a nonempty unary support $Y$ call a nonvanishing weight $h$,
+available there by a gadget, \emph{invisible} if
+\[
+           \sum_{y\in Y}u(y)=0
+                   \quad\Longleftrightarrow\quad
+           \sum_{y\in Y}u(y)h(y)=0
+                     \qquad(u\in\W_1).
+\]
+These weights form a group. Inverses on a support are available
+by taking the $(p-2)$nd power there. If invisibility fails, some
+nonzero sum is taken to zero, by cycling powers of $h$.
+
+\begin{proposition}\label{lem:twoprop}
+Under \textup{(A1)--(A3)}, let $f(\mathbf x,y)$ be a gadget table
+with last position $y$. On the block of rows with a given nonempty
+support $Y$, proportionality of rows belongs to $\cl$.
+\end{proposition}
+
+Here a block consists of a full product $X\times Y$ in the
+support, where $X$ is the set of all rows with support $Y$.
+Both $X$ and $Y$ are supports by pinning and rectangularity.
+Already the matrix
+$\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$
+has full support and rows with different vanishing behaviour under
+summation. A general test may have to use more than the constant
+unary. We first reduce the proof to an assertion about a single binary
+matrix. Then we prove that assertion using $p-1$ copies.
+
+\begin{lemma}\label{lem:bundle}
+Assume \textup{(A1)}. Let $M$ be a full nonvanishing matrix in
+$\W$ on $X\times Y$ for unary supports $X,Y$, zero outside,
+with one row and one column of ones on this block. If all row
+ratios are invisible on $Y$, then $M$ is constant on the block.
+\end{lemma}
+
+\begin{proof}[Proof of Proposition~\ref{lem:twoprop} from Lemma~\ref{lem:bundle}]
+First identify rows whose ratios
+are invisible on $Y$. This equivalence belongs to $\cl$. For each
+unary $u$ whose sum on $Y$ is nonzero, require a nonzero sum of $u$
+times the ratio of the two variable rows. Use the two row variables restricted to $X$, multiply $f$
+on the first by $f^{p-2}$ on the second at a common column,
+weight by $u$, sum over the column and take the support. Intersect
+these tests. There are only finitely many unary tables. By cycling the powers
+of a ratio, these tests are equivalent to invisibility. Proportional
+rows certainly pass.
+
+If some class still contains two nonproportional rows, restrict the
+row domain to that class by pinning a representative. Normalize the
+rows at a base column and pin maximally retaining at least two different
+normalized rows. After this maximal pinning each remaining coordinate determines the normalized row, since otherwise one more pin is possible. Keep one such coordinate.
+Each other one can be deleted while retaining two different types,
+since all fibres of the row domain are disjoint or equal and we have
+parallel activation. Explicitly, attach several copies of the row-domain
+indicator, one for each copy of the coordinate used in the activating
+gadget, and use the normalized table on the first copy. For any
+remaining prefix the normalized row is independent of the deleted
+value, because the kept coordinate determines the type. Hence the
+sum is a scalar multiple of that row, with nonzero scalar for both
+chosen types at the selected prefixes. Normalize again and continue.
+The result, after division by one base row, is a full normalized
+nonconstant binary matrix all of whose row ratios are invisible.
+Lemma~\ref{lem:bundle} rules this out.
+\end{proof}
+
+\subsection{Aperiodic sets}
+
+The period subgroup of a set $S$ in an abelian group is
+$\per(S)=\{c:S+c=S\}$. The image of $S$ modulo this subgroup
+is aperiodic, meaning that its only period is zero.
+\begin{lemma}\label{lem:aper}
+Let $C$ be a finite abelian group written additively. Suppose $S\subseteq C$
+contains $0$, generates $C$, and has no nonzero translation period. Let $T$
+be a group automorphism of $C^k$ preserving $S^k$ and the map
+$(x_i)\mapsto\sum_i x_i$. If $T^p=1$ and $k<p$, then $T=1$.
+\end{lemma}
+\begin{proof}
+Write $e_i$ for the endomorphism that zeroes all coordinates except $i$.
+For any integer $r$ the idempotent $F=T^r e_i T^{-r}$ satisfies
+\[
+                     F u+(1-F)v\in S^k\qquad(u,v\in S^k).
+\]
+For $j\ne l$ vary $u_l$ and $v_l$ while $u,v$ agree elsewhere.
+The $j$th output coordinate is $v_j+F_{jl}(u_l-v_l)$.
+Thus $F_{jl}(a-b)$ translates $S$ into itself, hence onto itself, for
+all $a,b\in S$. The period condition and generation give $F_{jl}=0$.
+Every such $F$ commutes with every $e_j$. Conjugating this assertion shows
+that all the displayed idempotents commute with one another.
+
+Their common decomposition is obtained by taking the products of one choice
+of $F$ or $1-F$ for each idempotent in this finite family. These products
+are mutually orthogonal and sum to the identity. Each nonzero image lies in
+one coordinate, since the $e_i$ are among the idempotents. Conjugation by $T$
+permutes the products. For a point in one such image, its entire orbit thus
+consists of points supported on at most one coordinate, all with the same
+coordinate sum. There are at most $k$ such points, so an orbit of size $p$
+is impossible. This proves the assertion on every summand.
+\end{proof}
+
+\subsection{Testing several positions at one vertex}
+
+\begin{proof}[Proof of Lemma~\ref{lem:bundle}]
+Suppose $M$ is nonconstant. Regard its rows as elements of the
+group of functions $Y\to\Fstar$ under multiplication. Let $A$ be the
+group they generate and $B=\operatorname{Hom}(A,\Fstar)$. The column
+evaluations generate $B$, since they separate $A$. Here we use finite
+abelian duality for groups of exponent dividing $p-1$, which follows
+by decomposing into cyclic groups. Thus in additive notation for
+the groups we can write
+\[
+                    M(x,y)=\pair{a(x)}{b(y)}
+\]
+for a perfect pairing of abelian groups $A,B$ of exponent dividing
+$p-1$, with $a(X)$ and $b(Y)$ generating and containing zero by the normalization.
+Here the two maps need not be injective. Every character on either
+side is available by pins and products. All characters on $B$ are
+invisible when pulled back to $Y$, since the rows generate them
+and one row is constant one.
+
+For $r\ge1$ and any $r$-terminal gadget $F$ restricted to $X^r$ form
+a row vertex type. Its points are the tuples $u\in A^r$ for which
+\[
+               w(u)=\sum_{\mathbf x:\ a(\mathbf x)=u}F(\mathbf x)
+\]
+is nonzero, with this weight $w(u)$. Omit empty types. Similarly
+use column types in powers of $B$. The subgroup of $A$ generated by
+\[
+                u_i-v_i,\qquad
+          u,v\text{ in the same row type},\quad 1\le i\le r
+\]
+over all types is $A$. Otherwise its cosets on $X$ form a nontrivial
+readable partition, since characters of the quotient separate cosets.
+In any gadget all its nonzero label masses are in a single string of
+cosets, by definition of the subgroup. Thus this partition is jointly
+deterministic, a contradiction. The same holds for $B$. Choose a finite
+set of types witnessing generation on each side.
+
+Allow a graph edge between any slot of a row vertex and any slot of
+a column vertex, using the pairing on those two slots, and all individual
+slot characters as unary labels. These graphs are implemented before
+grouping the masses by tuples, using the gadgets $F$ at vertices.
+Consequently insertion of a character at any one right slot cannot
+change zero status. We may translate each type by a fixed point of
+that type to make its point set $S_t$ contain zero. This changes
+edge factors by available characters and nonzero constants, which
+do not affect the zero-status assertion. Keep the corresponding
+weight on the translated point. This convention is used below.
+
+Take $k=p-1$ tensor copies. Use the product edge entries,
+unary labels and vertex weights, with each weight counted once per
+vertex. Every graph value becomes the $k$th power of its former
+value. By Fermat, inserting the product of $k$ identical characters
+at a right slot now leaves each graph value \emph{equal}. On the row side use ambient
+group $A^k$, with the analogous $B^k$ on the column side. For a type
+$t$ of arity $r$ on the row side, put $C_t=\langle S_t\rangle\le A^r$,
+$P_t=\per(S_t)\le C_t$, and $Q_t=C_t/P_t$. Interchange the order of the
+$r$ slots and the $k$ tensor copies as convenient. Reduce by automorphisms of order $p$ preserving types,
+edges, vertex weights and every unary label, restricting to fixed
+points at each step. This preserves all graph values by orbit
+counting. We maintain the following properties.
+\begin{enumerate}
+\item The ambient subgroups $L_A\le A^k,L_B\le B^k$ are perfectly paired.
+\item At a row type $t$ the current points generate a subgroup
+$J_t\le (L_A)^r\cap C_t^k$, initially $C_t^k$. Its original quotient
+map to $Q_t^k$ is onto, and the current set is the complete preimage
+in $J_t$ of $(S_t/P_t)^k$. The analogous statement holds on the right.
+\item The images of all the $J_t$ under the individual slot projections
+on the row side generate $L_A$. The analogous statement holds for $L_B$.
+\end{enumerate}
+The initial claims follow from the construction and difference generation.
+For the second, a product set containing zero generates the product
+of the generated groups.
+
+An automorphism of the current weighted graph target preserves all
+slot-pair entries. It therefore extends to a pair of automorphisms
+of $L_A,L_B$, acting on every slot, by the generating property and
+the perfect pairing. In detail, any relation among the slot generators
+is detected by pairing with the opposite generators, so it remains
+true of their images, and the same applies to the inverse.
+In particular these maps act on each $J_t$. They preserve the sum
+of the $k$ entries at each slot by the character labels, first on
+generators and then on the group. The period subgroup of the current
+point set in $J_t$ is the kernel of its displayed quotient map by
+aperiodicity of $S_t/P_t$. Thus on $Q_t^k$ an order-$p$ action preserves
+the aperiodic subset power and the sum. The latter follows since the
+sum of the original $r$-vectors is measured slot by slot before
+taking the quotient. Lemma~\ref{lem:aper} implies that the induced
+action is the identity.
+
+For the action $g$ on either ambient subgroup use the averaging map
+\[
+                           E_g=p^{-1}\sum_{i=0}^{p-1}g^i .
+\]
+This is an average on the abelian groups. Multiplication by $p$ is
+invertible there since the exponents divide $p-1$. The map projects
+onto the fixed subgroup. The two fixed subgroups are still perfectly
+paired, since pairing a fixed element with the average of any
+opposite element gives the original pairing. This proves
+nondegeneracy on both sides.
+The average of each current point is fixed and is still a
+current point since its quotient is unchanged. The fixed subgroup of
+each $J_t$ still maps onto the entire quotient and contains the fixed
+point set as the indicated preimage. This set generates that subgroup,
+since it contains the kernel and projects onto a generating set.
+Averaging commutes with each slot projection, so the third property
+holds as well. Finally, all aggregate slot sums attained on the old
+points are attained on the new ones, since averaging preserves them.
+
+\medskip\noindent\textbf{Reading the characters on the final target.}
+Two distinct points in any remaining type are distinguished by a
+single edge to some opposite point, since the opposite slot
+projections generate the perfectly paired group. We spell out
+pinning in this weighted graph model. Use one terminal for every
+point of every type. In terminal tables omit weights on the
+terminals until they are summed out. Gluing graphs at like
+terminals then multiplies the tables pointwise.
+
+The linear span of such tables contains the indicator of the
+automorphism orbit of the assignment listing all the points.
+Indeed compare an assignment with this one on all single edges
+between terminals, all unary labels, and all stars with one
+internal vertex of any type and arbitrary edge multiplicities to
+opposite terminals. Equality of the edge tables forces a bijection
+on each type by the distinguishing property. The labels are preserved.
+The stars also force preservation of vertex weights. Their entries
+are precisely sums, weighted at the centre, of monomials in the
+edge entries to the enumerated opposite points. Polynomials in
+these entries interpolate the indicator of each possible centre
+by multiplying tests $1-(t-t_0)^{p-1}$. Thus the total weight of each
+singleton is preserved by the bijection. Conversely automorphisms
+preserve every test. Finitely many tests suffice, and multiplying
+the same equality polynomials on those tests gives the orbit
+indicator in the linear span.
+
+Sum out the terminals with their weights. The value is the order
+of the final automorphism group times the product of all remaining
+weights, nonzero by Cauchy's theorem. Inserting a product character
+at a right terminal multiplies it by the value of the character
+there, since the label is preserved. Insertion leaves every closed
+graph value unchanged and therefore leaves this linear combination
+unchanged. Each such character must be identically one. This
+argument uses linear combinations only for a proof of equality.
+
+Hence every aggregate sum of the $k$ entries at each right slot is
+zero by duality. This was then true initially by the preservation
+under averaging. Taking a point in one tensor copy and zero in
+all the others contradicts generation of the nontrivial group $B$.
+\end{proof}
+
+\subsection{Elimination}\label{sec:algorithm}
+
+We give the algorithm assuming a common family of \Malt\ operations
+preserving the supports and the proportionality equivalences in
+Proposition~\ref{lem:twoprop}. It also suffices to have preservation
+only for the initial constraint supports and the particular marginal
+supports and equivalences below.
+Let $F_i(x_1,\ldots,x_i)$ be the sum of the instance weight over the last
+$n-i$ variables. Each $F_i$ belongs to $\W$ by definition. Begin with a
+frame of $\supp F_n$ by imposing the supports of the constraints. Maintain a
+frame of $\supp F_i$ and an evaluation procedure for $F_i$.
+
+For each value $b$ of the last coordinate occurring in this frame, take one
+witness row and find all its supported last values by membership. This lists
+the at most $|D|$ distinct nonempty row supports $B$. For one such $B$ a frame
+of $X_B$ is obtained by pinning any $b\in B$ and projecting. On $X_B$ use the
+normalized row $v$ with $v(b)=1$ as label. At most $p^{|D|}$ labels occur.
+A query uses at most $|D|$ evaluations of $F_i$.
+The label equivalence is exactly proportionality on $X_B$. Compute frames of the individual label classes as above.
+The support of $F_{i-1}$ is the union of just those classes with
+$c_v=\sum_{y\in B}v(y)\ne 0$. Its invariance is one of the hypotheses.
+Thus the frame of the union is computable.
+
+Store this information. On input $\mathbf x$ to $F_{i-1}$, membership in
+the stored frames returns zero or a unique surviving class. In that class
+\[
+                 F_{i-1}(\mathbf x)=c_v F_i(\mathbf x,b).
+\]
+This needs only \emph{one} recursive call. An evaluation therefore costs a
+polynomial in the original instance size, since the depth is at most $n$
+and evaluation of $F_n$ is direct. There are polynomially many queries while
+building frames at all levels. The final unary table can simply be summed.
+Crucially we never construct exponentially large gadgets for the intermediate
+tables. Their existence is used only to justify the invariants of the algorithm.
+
+\begin{proof}[Proof of Theorem~\ref{thm:unary}]
+A nonrectangular binary support gives a thick NAND by
+Lemma~\ref{lem:hard}. Use \criterion\ on each of its two binary
+partitions. This gives an active witness and hence hardness by
+Lemma~\ref{lem:select}. Otherwise (A1)--(A3) hold. Lemma~\ref{lem:malt}
+gives common operations, and Proposition~\ref{lem:twoprop} gives
+the required equivalences as supports. The elimination algorithm
+therefore applies. The two finite tests use just unary and binary
+tables by Lemma~\ref{lem:finite}. This also proves the second case
+of Theorem~\ref{thm:mainodd}.
+\end{proof}
+
+\begin{corollary}\label{cor:parallel}
+On arbitrary finite domains, a pinned language satisfying both
+$\mathrm{PA}_3$ and \textup{(A1)} has the same decidable dichotomy
+by the binary test.
+\end{corollary}
+\begin{proof}
+A binary failure gives a thick NAND. By (A1) and
+Lemma~\ref{lem:select} both tests are active. In its absence
+(A1)--(A3) hold, so the operation and proportionality arguments
+still apply. Section~\ref{sec:odd} gives the finite checks.
+\end{proof}
+
+\section{Products of disjoint unary supports}\label{sec:products}
+
+To reach $2p$ without \criterion, the plan is to derive (A1)--(A3)
+and common \Malt\ operations on the final history sorts. The two
+potential obstructions are a failure of $\mathrm{PA}_2$ and the
+need to retain three distinct fibres in Lemma~\ref{lem:malt}.
+Both give product domains on which every instance using certain
+sorts has count zero. The constructions use paired or tripled evaluations
+of one gadget. We must account for its nonzero weights as well
+as its support.
+
+\subsection{Two copies}
+\begin{lemma}\label{lem:pairproduct}
+Suppose parallel activation fails on disjoint nonempty unary
+supports $A,B$ of the same sort. In the twofold power of
+the supports, there is a set $T$ of points including every diagonal
+point, and a covering of its complement by products $C\times E$ of
+disjoint nonempty unary supports with the following property.
+Use singleton sorts at the points in $T$, and a sort for each product.
+Use all the twofold products of support relations restricted to
+these sorts, including equality across sorts over the same domain.
+Every instance using any product-sort variable has value zero.
+\end{lemma}
+\begin{proof}
+Call $T$ good if the following experiment always has zero result.
+Take an ordinary gadget with terminals prescribed to pairs from $T$.
+At least one internal variable is marked, with marked variables required
+to lie in $A$ in the first evaluation and in $B$ in the second.
+Multiply the two results. When $T$ consists of the diagonal this
+is zero precisely by failure of parallel activation, since the prescribed
+pins coincide. Choose a maximal good $T$. It omits $A\times B$ by
+identifying a marked variable with such a terminal via equality.
+
+For each excluded $q$, take a witness using the extra terminal $q$.
+Use a single terminal for all occurrences of $q$, and now free it.
+The two unary supports obtained with marks and other terminals prescribed
+are $C,E\in\cl$ because $A,B$ are available. Their product contains $q$
+and misses $T$, so $C,E$ are disjoint. Use these products and also
+$A\times B$. To see the asserted vanishing, expand each product label
+by its witness on the two copies with the $T$ terminals prescribed,
+using power $p-1$ for its indicator. The original product $A\times B$
+can be imposed by a mark itself. Replace the product relations by the
+corresponding original indicators in each copy. We obtain precisely
+the zero product of evaluations in the definition of goodness.
+Here the twofold product of a relation uses the same relation in
+both copies, and singleton-sort variables are terminals fixed at
+their points of $T$.
+\end{proof}
+
+\subsection{Three copies}
+
+\begin{lemma}\label{lem:maximal}
+Suppose every support is rectangular, $\mathrm{PA}_2$ holds, and
+there is no common \Malt\ operation on the supports. In the threefold
+power there is a proper set $T$ of points including all triples
+with repeated letters, and a covering of its complement by products
+of three disjoint nonempty unary supports. With singleton sorts
+at points of $T$, one sort per product, and all threefold powers
+of support relations restricted to these sorts, every instance
+using any product-sort variable vanishes.
+\end{lemma}
+\begin{proof}
+For several sorts take triples within each sort. Call a set $T$ of triples
+containing all repeated-entry triples \emph{good} if every gadget support
+on terminals indexed by $T$ containing the three coordinate projections
+contains a tuple satisfying the indicated \Malt\ identities on the
+$x y y$ and $y y x$ terminals. The set consisting just of repeated-entry
+triples is good. Indeed eliminate the other $x y x$ terminals one at
+a time, retaining the three projections. The first and third fibres
+coincide since they contain the same value and the relation is rectangular.
+Thus at most two nonempty fibres need be preserved. Rectangularity on
+the identity positions now gives the missing corner. Each of the
+projections used in this argument produced a subset of the ordinary
+projection, so this gives an extension in the original support.
+
+The full cube is good exactly when a common \Malt\ operation exists,
+by the indicator construction in Lemma~\ref{lem:malt}. Choose a maximal good
+$T$. For every $q$ outside $T$ let $R_q$ witness failure on $T\cup\{q\}$,
+and let $P_q$ be the product of the three fibres at its last terminal
+over the three projections on $T$. We have $q\in P_q$ and $P_q\cap T=\varnothing$, since a point in the
+intersection would allow identification with that old terminal.
+As $T$ contains every repeated triple, the three unary fibres must be pairwise disjoint.
+
+Use a target with sorts $P_q$ and the singleton sorts of points of $T$.
+On any appropriate sorts allow the threefold product of any support,
+including equality between sorts lying over the same original domain.
+Every closed instance with a variable on a $P_q$ sort has value zero.
+To see this, replace the singleton-sort variables by their corresponding
+terminals of $T$ and use the original relations on the remaining
+variables. Impose $R_q$ on the $T$ terminals and each variable of
+sort $P_q$, then sum all these variables. At the three projections the
+new constraints implement exactly the three fibre restrictions. The
+product of the three evaluations equals the closed instance value.
+If it were nonzero the resulting support on $T$ would contain the three
+projections, but none of its tuples could satisfy the required identities,
+by even one of the $R_q$ constraints.
+\end{proof}
+
+\subsection{Where the size bound enters}\label{sec:obstruction}
+
+The size of each product just obtained is divisible by $p$, by
+taking an isolated variable. Some factor therefore has size a
+positive multiple of $p$. When every original sort has size at most
+$2p$, disjointness and the presence of at least two nonempty factors
+force that size to be $p$, and every factor has size at most $p$.
+This also holds for the product of the original marks in
+Lemma~\ref{lem:pairproduct}. Moreover every domain of a component
+is an available unary support, including the singleton cases.
+
+In the absence of an active witness, all the component relations
+then admit common sortwise \Malt\ operations within each component.
+Indeed consider the language of restricted support relations,
+with a new sort for each of the small domains needed, retaining
+copies as different sorts if desired. Any gadget in this language
+is realizable using the original sorts by attaching the corresponding
+unary indicators at each variable. An active witness would therefore
+lift. On domains of size at most $p$, condition \criterion\ holds.
+Lemmas~\ref{lem:hard}, \ref{lem:retain} and \ref{lem:malt} give the
+operations. This reasoning also applies to an infinite family on
+the given finite sorts, using a finite subfamily to exclude every
+failing candidate.
+
+There is an order-$p$ symmetry of the product target by pinning.
+It could mix the components. We need a symmetry that changes one
+component when all other entries are fixed. The following section
+obtains precisely this conclusion.
+
+\section{Separating components of a product}\label{sec:biggrid}
+
+The next step treats several factors of size $p$ on the same variable.
+There are two issues. First we need a single network giving nonzero
+counts for several relations at once. Second we need those relations
+to be free of order-$p$ symmetries at the same time. We solve the
+first problem with the congruence lattice of a set of tuples, and the
+second with positive rational measures and a finite construction using
+lists of values.
+
+Throughout the section, a relation has one \emph{role} per position.
+Even when several roles use the same domain we can give them separate
+variable sorts. An automorphism of the relation is a list of permutations
+of the appearing values, one per role, preserving the relation. Call the
+relation $p$-rigid if there is no such automorphism of order $p$.
+A restriction by unary subsets intersects the relation with a product
+of sets, without projecting out any positions.
+
+\subsection{Transporting symmetries}
+
+By Section~\ref{sec:operations}, congruences in a \Malt\ algebra
+permute and their composition equals their join.
+In a nonempty relation $S$ preserved by rolewise \Malt\ operations,
+the tuples themselves form such an algebra. Write $E_i$ for equality
+in role $i$. For a congruence $X$ on $S$, the images of its blocks
+in role $i$ are disjoint or equal, since the saturation by $E_i$
+of an $X$-block is an $X\vee E_i$ block.
+
+\begin{lemma}\label{lem:transport}
+Let $S$ have these operations, with at most $p$ values per role.
+Suppose a congruence $X$ has a block of $p$ tuples in which a nonempty
+set $N$ of roles each display $p$ distinct values, and suppose $X$
+fixes every role outside $N$ throughout $S$. Then $S$ has an order-$p$
+automorphism. Consequently $p$-rigidity is hereditary under all unary
+restrictions in this setting.
+\end{lemma}
+\begin{proof}
+Every $X$-block projects onto all $p$ values in every role of $N$.
+For $i\in N$ the congruence $X\wedge E_i$ has singleton blocks inside
+the given block. Every value of every $j\in N$ occurs there, so all
+images in role $j$ of $(X\wedge E_i)$-blocks are singletons. This
+congruence is equality, as the remaining roles are fixed. Every
+$X$-block therefore has $p$ points with bijections between the roles
+of $N$.
+
+Choose $j\in N$ and a reference block $M$. For a block $L$ write
+$t_{L,i}$ for the bijection from role $j$ to role $i\in N$ in $L$.
+Each $t_{M,i}$ is an isomorphism of the role algebras since $M$ is
+closed under the operation. Applying the operation to one tuple from
+$L$ and two from $M$ gives a tuple in $L$. Consequently
+$t_{M,i}^{-1}t_{L,i}$ commutes with every transformation
+$a\mapsto m_j(a,b,c)$. The group of permutations commuting with all
+these transformations acts freely. A permutation in it fixing $a$
+must fix every $c=m_j(a,a,c)$. The group has order $1$ or $p$.
+Take a $p$-cycle $\pi$ commuting with the group, a generator if it is
+nontrivial. On each role $i\in N$ use $t_{M,i}\pi t_{M,i}^{-1}$, and
+use identity elsewhere. This preserves every block and has order $p$.
+
+For heredity, suppose the restricted relation has an automorphism
+of order $p$. All its moved roles have all $p$ values, so no restriction
+was imposed there. Fix the others to some one appearing tuple of values.
+This gives a genuine fibre $R$ of $S$ on the moved roles, invariant
+under the corresponding $p$-cycles. Take a minimal nonempty support
+$N$ of a difference between two tuples of $R$. On $R$ take the
+congruence fixing every role outside $N$. Its projected equivalence
+on each $i\in N$ is nontrivial and invariant under a transitive
+$p$-cycle. Hence it is universal, since the blocks have equal size.
+Each block of the congruence therefore projects onto all $p$ values
+in each such role, and does so bijectively by minimality of $N$.
+In $S$ the congruence fixing the roles outside $N$ has this same
+block, since the other values were pinned. Apply the first assertion.
+\end{proof}
+
+\subsection{A simultaneous network}
+
+\begin{lemma}\label{lem:multigrid}
+Let $S_1,\ldots,S_k$ be nonempty $p$-rigid relations sharing a list
+of roles. In each component, allow at most $p$ values per role and
+assume preservation by some \Malt\ operations on the roles. The sets
+and operations may differ between components. There exists a network
+using at least one copy of the role list as a constraint, identifying
+only like roles between copies, whose number of solutions is nonzero
+modulo $p$ for every interpretation of the constraints as $S_j$.
+\end{lemma}
+\begin{proof}
+View an edge as a state, taking a value in $S_j$ on component $j$.
+A network imposes the relations $E_i$ between states by identifying
+role variables. Thus solutions count state assignments exactly. Call
+a tuple of congruences, one per component, expressible if one network
+on two distinguished states gives their respective indicators modulo
+$p$ after summing all other states. The $E_i$, equality, and universal
+equivalence are expressible, the last by two unconstrained states.
+To reuse such a gadget glue by identifying every role of the
+corresponding distinguished states. Repeating the same state
+constraint has no effect, since it is an indicator. Hence we
+may take intersections.
+
+Call an expressible congruence tuple reachable if it is the endpoint
+of an increasing chain of expressible congruences starting at equality,
+in which each block at each step contains fewer than $p$ previous
+blocks, on every component. Any expressible subequivalence of a
+reachable one is reachable by intersecting the chain with it.
+
+For expressible $A,B$, if $A\wedge B$ is reachable, then $A\vee B$ is expressible. For
+states $s,t$ the possible intermediate states $u$ with
+$s\,A\,u\,B\,t$ form one $(A\wedge B)$-block if nonempty.
+We can count a nonempty such block with weight one. Take a tree based on
+the chain to $A\wedge B$, with a state at each leaf and the
+intermediate-state condition at all leaves. At level zero take
+one leaf. At step $i$ take $p-1$ copies of the previous tree and
+require their first leaves to agree modulo the $i$th congruence.
+Within any allowed block at that level the contribution is the number
+of its previous blocks to power $p-1$, hence one, by induction.
+The resulting indicator implements the join.
+
+Reachable congruences are closed under joins. Given reachable $A,B$,
+take a chain $B_i$ to $B$ and follow the chain to $A$ by the
+congruences $A\vee B_i$. They are expressible by the preceding
+argument. Each block at a new step is the $A$-saturation of one
+$B_i$-block, by permutability, so contains fewer than $p$ previous
+blocks. There is a greatest reachable tuple $C$ by finiteness.
+If it is universal, the same tree with unrestricted leaves gives
+the desired answer, using at least one state.
+
+Otherwise take a minimal expressible congruence tuple $X$ not below
+$C$ and set $Z=X\wedge C$. For each role $i$ either $X\le E_i$
+or $X\wedge E_i\le Z$, by minimality in the tuple order. Let $N$
+be the nonempty set of roles for which $X\not\le E_i$. Some
+$X$-block in some component must contain at least $p$ different
+$Z$-blocks, since otherwise $X$ would be reachable by one more
+step from $Z$. In each role of $N$ those $Z$-blocks have disjoint
+images, so there are exactly $p$ of them, using all $p$ values
+once each. Outside $N$ the roles are fixed. The $Z$-blocks there
+are singletons. Lemma~\ref{lem:transport} gives an order-$p$
+automorphism of this component, a contradiction.
+\end{proof}
+
+\subsection{Positive rational measures}
+
+\begin{lemma}\label{lem:canonical}
+Every finite nonempty algebra with a \Malt\ operation admits a
+strictly positive rational probability distribution such that
+every surjective homomorphism between such algebras sends the
+chosen distribution to the chosen distribution.
+\end{lemma}
+\begin{proof}
+Take a saturated chain of congruences going down from universal to
+equality. Start with mass one and at each refinement divide the mass
+of each block equally among its new subclasses. This is independent
+of the chain. For distinct immediate predecessors $A,B$ of $C$,
+their join is $C$ and their meet is an immediate predecessor of both.
+For the latter fact, if $A\wedge B\le D\le A$, then
+\[
+                      (D\vee B)\wedge A=D .
+\]
+Indeed for two $A$-equivalent points joined by a $D$-step followed
+by a $B$-step, that last step also lies in $A$, hence in $D$.
+If $D>A\wedge B$, then $D\vee B=C$, so $D=A$.
+Within a $C$-block each $A$-class meets each $B$-class in one
+$(A\wedge B)$-class, by permutability. Thus the two successive
+uniform splittings in either order give equal mass to all the
+intersections. Induct on the interval of congruences, using the
+common refinement when the first two choices differ. This proves
+independence. Finally choose a chain passing through the kernel of
+the surjective homomorphism. The part down to the kernel is just a
+saturated chain for the quotient, proving the claim.
+\end{proof}
+
+\subsection{Combining the components}
+
+Let $K$ be a finite sorted product template. Each sort $U$ is a
+product $U_1\times\cdots\times U_k$ of nonempty sets. Each relation
+is specified by a list of component relations, one on the corresponding
+sets in each component, and is their product. A solution in $K$ is
+an independent choice of a solution in each component. The
+\emph{line template} for component $l$ has a sort for each $U$
+and each choice of elements in the sets $U_j$ for $j\ne l$ there.
+The domain of this sort is $U_l$. Include the $l$th component relation
+of each constraint for every such choice of sorts for which the
+other chosen elements satisfy their component relations.
+
+\begin{lemma}\label{lem:cover}
+Assume all component domains have size at most $p$ and each component
+admits common sortwise \Malt\ operations on its relations. If all the
+line templates are $p$-rigid, there exists a $K$-instance using every
+sort with nonzero value modulo $p$.
+\end{lemma}
+\begin{proof}
+Include a full unary predicate on each sort, which changes neither
+the hypothesis nor the conclusion. Let $J$ be a smallest retract of
+$K$, with the induced relations. It meets every sort. Every endomorphism
+of $J$ is an automorphism, since otherwise a positive power would be a
+retraction with smaller image. View $J$ as an instance with a variable
+for each element and all its relation tuples as constraints. Every
+solution in $K$ is a homomorphism $J\to K$.
+
+For each component $l$ give the variables of $J$ the line sorts
+specified by their own other entries in $K$. Pin their remaining
+entries to their own values. This pinned instance has value one.
+By Lemma~\ref{lem:pin} on this line template there is an unpinned
+instance retaining $J$ with nonzero value. Indeed the orbit-indicator
+proof retains the original constraints in each term. Forget the line
+labels and replace the relations by their original products, obtaining
+an instance $G_l$ extending $J$. The $l$th component has nonzero
+value, and each other component has a solution given by the forgotten
+labels. Thus $G_l$ has a solution in $K$. Composing with the retraction
+to $J$, then the inverse of the resulting automorphism on the copy of
+$J$, gives a homomorphism $G_l\to J$ identical there. In particular
+the term of the pinning expansion cannot have identified distinct
+vertices of $J$, since the composition restricts to an automorphism.
+
+Use vertices $q$ of $J$ as roles, labelling the variables of each
+$G_l$ by this last map. Trim the domain in role $q$ to the possible
+images of $q$ under all homomorphisms $J\to K$. These sets are products
+by independence of components. In each component they are closed under
+its \Malt\ operation by projection. Take as local relations the sets
+of solutions of the instances $J,G_1,\ldots,G_k$ with the trimmed
+domains, on all their variables. Each projects onto the entire trimmed
+domain at every position, by composing its fixed map to $J$ with all
+solutions of $J$ in $K$. In the $l$th component the solution relation
+of $G_l$ before trimming is $p$-rigid. Otherwise a moved role would use
+$p$ values and all solutions would occur in orbits of size $p$, despite
+the nonzero value. Lemma~\ref{lem:transport} gives $p$-rigidity of this
+component after trimming too.
+
+Each local relation has a positive rational distribution with the
+same marginal at each occurrence of a given role. Apply
+Lemma~\ref{lem:canonical} to the solution algebras and their surjective
+projections, taking products across components. Take a common
+denominator $m$ for all these distributions. In role $q$ create one
+variable for every list of $m$ elements having the prescribed marginal
+frequencies. For each local relation and each list of $m$ of its tuples
+having its prescribed distribution, take the variables specified by
+its columns, and impose the underlying instance on them. Impose only
+the original $K$ constraints, with no explicit trims.
+
+Every variable occurs at every position with its role, by reordering the
+$m$ rows. In particular every variable occurs in the required position
+of $J$, so every solution respects all the trims. Each row index gives
+a global solution, reading the entry at that index from each list.
+Consequently the solutions project onto the full trimmed local relation
+at every imposed copy. This also holds separately in each component.
+Thus in component $l$ any coordinatewise order-$p$ automorphism of the
+global solution relation would restrict to automorphisms at the copies
+of $G_l$, and so be trivial at every variable. The argument still
+applies if column lists coincide, since the projections are onto.
+
+Take the nonempty global solution relations of each component, using
+a separate role for every variable. They are $p$-rigid and preserved
+by the given operations. Apply Lemma~\ref{lem:multigrid} and expand
+each edge back to the just constructed instance. The result uses all
+sorts and has nonzero value, as required.
+\end{proof}
+
+\subsection{From one component to a conditional permutation}
+\begin{proposition}\label{prop:biggrid}
+Let every sort have size at most $2p$ and assume there is no active
+witness. In either of the following situations there is a
+nonidentity conditional action of order dividing $p$ preserving all
+gadget supports.
+\begin{enumerate}
+\item Some pair of disjoint unary supports fails parallel activation.
+The action uses one control.
+\item All supports are rectangular, $\mathrm{PA}_2$ holds, and there
+is no common \Malt\ operation on the supports. The action uses two
+controls.
+\end{enumerate}
+The assertion allows any family of relations on a fixed finite set
+of sorts, with pins.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:pairproduct} in the first case and Lemma~\ref{lem:maximal} in the second.
+We have singleton points and product sorts covering the power, with
+each product made of disjoint nonempty unary supports. Every instance
+using even one such product sort vanishes. By an isolated variable
+the product size is divisible by $p$. Some factor thus has size at
+least $p$ and divisible by $p$. Since there are at least two disjoint
+factors within $2p$ values, that factor has size exactly $p$ and all
+others have size at most $p$.
+
+Use these product and singleton sorts for $K$ and all the indicated
+power relations, including equality across sorts. The component
+relations have common \Malt\ operations by Section~\ref{sec:obstruction}. If all line templates were $p$-rigid, this
+would already be witnessed by a finite list of constraints excluding
+each of the finitely many candidate permutations. This contradicts
+Lemma~\ref{lem:cover} and vanishing.
+
+Take an order-$p$ automorphism of one line template. By cross-sort
+equality the permutations agree on all overlaps for the same fixed
+controls. Since the products cover the whole power these give
+permutations of the chosen entry on each entire line, their inverses
+also agreeing. For any tuple of a support and any allowed control
+tuples, assign each position a covering sort. The line template
+contains the required constraint since the controls satisfy it. This
+proves preservation for all supports. The action is nontrivial on
+at least one such line.
+\end{proof}
+
+\section{The test through twice the prime}\label{sec:twice}
+
+We prove the first case of Theorem~\ref{thm:mainodd}. Use the
+original relational signature after reduction and pinning. This keeps every alphabet within the bound $2p$.
+Prune to the largest viable system, alternating with local symmetry
+reductions. Place the histories and admissible tables of
+Section~\ref{sec:histories} on this signature.
+
+\subsection{Two finite searches}
+Use the following two tests. We always allow formal equality and
+free terminals when forming gadgets.
+\begin{enumerate}
+\item Test for an active witness over $\mathcal B$.
+\item For every readable jointly deterministic nontrivial partition
+of a unary support on one history sort, repeat the first test with
+the parts of \emph{just that partition} freely adjoined on that sort.
+\end{enumerate}
+A positive result in either test gives hardness. All used gadgets
+involve some finite list of admissible tables. The additional parts
+in the second test reduce by the reading argument in
+Section~\ref{sec:odd}, keeping the distinguishing weights and
+the support of the partition in the finite family.
+
+Both tests are finite. The first uses only unary and binary tables.
+Readability and joint determinism in the second test use a bounded
+number of positions by Section~\ref{sec:odd}. To compute a table
+on a bounded list of terminals after one partition has been adjoined,
+replace every new occurrence by the background restriction to
+the partitioned set. At each terminal assignment there is at most
+one nonzero string of labels. If this string is rejected by the
+new restrictions, keep one occurrence witnessing rejection. Do this
+for every terminal assignment, and discard all other new restrictions
+while retaining their background sets. Every entry of the table is
+unchanged. Thus the number of new occurrences can be bounded by the
+number of terminal assignments. Expose their positions, use
+Lemma~\ref{lem:admissible} at the resulting bounded arity, and then
+impose the labels and sum. All relative time orders, including
+coincidences with the chosen history, can be enumerated. This is a
+decision procedure irrespective of the cost of the finite searches.
+\subsection{Removing dependence on the times}
+
+Suppose both hardness tests are negative. Take any finite collection
+of completed runs without emptiness and any increasing reindexings of their times.
+Collect the history sorts that appear, identifying equal histories.
+Use the family of all admissible tables on precisely these sorts,
+allowing arbitrary finite gadgets. Its unary and other bounded gadget
+tables agree with those of $\mathcal B$ on these same terminal sorts,
+up to scalars, by Lemma~\ref{lem:admissible}.
+
+There is no nontrivial conditional permutation of order dividing $p$
+on these sorts, with one or two controls, preserving all the gadget
+supports. Indeed take a run using any sort with a nontrivial action
+and use $P_3$ from Lemma~\ref{lem:guards}. Apply the conditional action
+to its first projection, using its other projections as anchors.
+For any input constraint of the terminal $T$ this checks preservation
+on every allowed tested tuple and all allowed anchor choices, by
+the clauses of $P_3$. Bijectivity gives preservation on the entire
+table. This contradicts Corollary~\ref{cor:noaction} for
+that run. The same impossibility holds if we adjoin any extra
+predicates on the selected sorts.
+
+There cannot be a nontrivial readable jointly deterministic partition
+on a selected sort. Otherwise it is also such a partition globally
+by the bounded-table observation. Adjoin its parts. They still form
+a jointly deterministic partition, so any two distinct parts fail
+parallel activation. The second negative test says there is no active
+witness. Proposition~\ref{prop:biggrid} now gives the forbidden
+conditional permutation. Without any addition the first negative test
+and the same proposition imply $\mathrm{PA}_2$. Thus (A1)--(A3) all hold.
+By Lemma~\ref{lem:retain} all supports are rectangular, and by
+Proposition~\ref{lem:twoprop} proportionality of rows within each
+support block is a gadget support. If there is no common \Malt\
+operation, the second case of Proposition~\ref{prop:biggrid} again
+gives the forbidden action. We obtain a common operation on the
+selected sorts. Infinite families on these finitely many sorts cause
+no difficulty in these arguments. When seeking a preserving operation
+or an automorphism one may retain a witness against each failing
+candidate.
+
+In particular the operations on the sorts of any one run preserve
+its individual final constraints. Apply the operation to the three
+projection tuples of $P_3$, as in the preceding argument. They also
+preserve the support of $S$, the supports of all its successive
+counting marginals, and the proportionality equivalences used in
+the frame algorithm.
+
+It remains to justify the uniform choice of operations as the
+number of sorts grows. Fix any finite list of runs of at most $L$
+rounds each. For sufficiently large $N$ include in our collection
+all increasing reindexings of their times into $\{1,\ldots,N\}$.
+Choose a common operation as just proved. For each size $s$ up to
+$d$, colour the $s$-subsets of $\{1,\ldots,N\}$ by the list of
+operations on the shapes with $s$ changes using those times in
+increasing order. Fill unused histories with arbitrary \Malt\
+operations. There are boundedly many colours, depending only on
+the initial language. By the finite Ramsey theorem applied successively
+for the finitely many sizes, there is a subset of size $L$ homogeneous
+for all these colourings. Use it to reindex every original run.
+We have obtained one choice of operations depending only on the
+untimed shapes that works for this finite list. As there are only
+finitely many such choices, one works for all finite runs at once.
+Otherwise choose one defeating run for each candidate and use the
+finite-list conclusion.
+
+For the resulting choice one can perform the two local procedures,
+recording just the local shapes for the frame algorithm. Build the
+initial solution frame from the actual remaining factors with the
+chosen operations. Then eliminate variables by
+Section~\ref{sec:algorithm}. The preceding argument with $S$ proves
+that every required preservation condition holds. The frame bounds
+are polynomial for bounded domain sizes even with one sort per variable.
+Neither the large indicators nor the Ramsey colourings need to be
+constructed on an input.
+
+\subsection{Comparing candidate evaluators}
+
+We do not need to find the guaranteed choice. Try every family of
+\Malt\ operations on the finitely many local shapes. For each,
+run the frame procedure, retaining the evaluators for all prefix
+lengths. Discard a candidate if its construction fails, for example
+through division by zero. Enforce the evident bounds on the sizes of
+frames and label sets and discard candidates trying to exceed them.
+Use a fixed order of choices, and return zero at a failed lookup
+in an evaluator after construction. Every candidate now gives
+polynomial-time functions $H_i$ of prefixes of length $i$. For at
+least one candidate they are all the true marginals $F_i$.
+
+While two candidates disagree at the empty prefix, start with that
+prefix. At a disagreement on $\mathbf x$ of length $i<n$, test both
+identities
+\[
+             H_i(\mathbf x)=
+                  \sum_{a\in D_{i+1}}H_{i+1}(\mathbf x,a)
+\]
+for the respective candidates. Discard any failing candidate. If
+both pass, at least one summand differs, so extend the prefix there.
+At length $n$ check the product of the original remaining factors
+directly and discard a candidate giving a wrong value. Thus each
+comparison removes at least one candidate in polynomial time.
+A correct family survives, so when the answers agree their common
+answer is correct. There are only constantly many families for
+the fixed language, all effectively enumerable. Together with the
+finite hardness tests this proves the first case of Theorem~\ref{thm:mainodd}.
+\hfill$\square$
+
+\section{Examples and limits}\label{sec:limits}
+
+\paragraph{Boolean domains.}
+For odd $p$ the known explicit test~\cite{mc-faben} is affinity
+over $\mathbb F_2$. In the affine case a consistent system of
+rank $r$ on $n$ variables has $2^{n-r}$ solutions. This distinguishes
+the field used to describe the solutions from the modulus of the
+answer.
+
+\paragraph{The unary condition can fail on the easy side.}
+On $D=\mathbb F_p^2$, take the graph of addition and all pins.
+Every gadget is an affine system with the same coefficients on the two
+components. A nonzero unary table is either a pin up to scale or constant
+on the entire domain, since a one-coordinate linear projection is a
+point or all of $\mathbb F_p$ and the kernel sizes are constant.
+Two disjoint parallel lines of size $p$ violate \criterion.
+Ordinary linear algebra evaluates this language.
+
+\paragraph{Larger domains can support opposing cancellations.}
+The size bound in Section~\ref{sec:obstruction} cannot simply be
+dropped. At $p=3$ take two sorts $X,Y$ of sizes seven and five.
+Use the graph of a surjection $f:X\to Y$ with two labelled parts
+on both sides, the two part predicates on each sort, and all pins.
+The first part maps four letters onto three with fibre sizes
+$(2,1,1)$. The second maps three letters onto two with fibre sizes
+$(2,1)$. An instance can be counted directly. In each connected
+component of the graph constraints, all the $Y$ variables must
+have the same value. Try each value and multiply the numbers of
+choices at the $X$ variables after imposing the unary constraints.
+Isolated variables are immediate.
+
+Yet the two parts of $X$ do not admit parallel activation. In a
+connected component with $m\ge1$ variables of sort $X$ and at least
+one marked there, either a pin or part predicate already chooses
+a side, or the two possible sums on that component are
+\[
+                        2^m+2,\qquad 2^m+1 .
+\]
+This follows by summing the $m$th powers of the respective fibre
+sizes. It includes an isolated marked $X$ for $m=1$. The two
+sums are never both nonzero modulo three. Equality constraints
+can first be wired. This proves failure for every gadget.
+
+There is no nontrivial order-three conditional permutation with
+one control. Fix any control pair $(x,f(x))$. The permutations
+at these controls must preserve the graph and each must preserve
+the part containing its control, hence also the complementary
+part. On each part a graph-preserving permutation of the targets
+can exchange only fibres of equal size, and each individual
+fibre has size at most two. The resulting group has order a
+power of two. Both permutations are therefore identity, and
+every letter occurs in a control pair. This disproves the first
+implication of Proposition~\ref{prop:biggrid} beyond the size bound,
+even for this tractable language. The hypothesis on active witnesses
+also holds directly. A component with terminals of sort $Y$ fixes their common value
+once any one is prescribed. A terminal of sort $X$ fixes that
+same value by $f$. Consequently every binary gadget support is
+rectangular. Indeed if the two terminals lie in different components
+the table is a product. In one component, for each common target
+value the allowed terminal choices form a full rectangle, and the
+internal sum is constant on it. Distinct target values use disjoint
+sets on both sides. If the terminals coincide the support lies in
+equality. Thus no active witness is present.
+
+The unresolved cases at odd primes require a way to count through
+such cancellations or a different hardness argument. The example
+does not rule out a dichotomy.
+
+\small
+\let\originalbib\thebibliography
+\renewcommand{\thebibliography}[1]{\originalbib{#1}\setlength{\itemsep}{0pt}}
+\bibliographystyle{../linkedtitles}
+\bibliography{../references}
+\end{document}

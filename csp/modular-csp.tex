@@ -1,0 +1,2339 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,xcolor,booktabs}
+\usepackage{enumitem,needspace,hyperref,bookmark}
+\definecolor{inklink}{RGB}{27,72,108}
+\hypersetup{colorlinks=true,allcolors=inklink,bookmarksnumbered=true,
+  pdftitle={A dichotomy for counting CSPs modulo two}}
+\setlist{itemsep=2pt,topsep=5pt}
+\newtheoremstyle{result}{8pt plus 2pt minus 1pt}{5pt plus 1pt}{\normalfont}{}{\bfseries}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\AddToHook{env/lemma/before}{\Needspace{3\baselineskip}}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\FP}{\mathrm{FP}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Malt}{Mal'tsev}
+\newcommand{\ind}[1]{\mathbf 1_{#1}}
+\newcommand{\hard}{\#_2\mathrm P}
+\newcommand{\CSP}{\mathop{\#_2\mathrm{CSP}}}
+\newcommand{\NAND}{\mathsf{NAND}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\agree}{\eqref{eq:agreement}}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\hypersetup{bookmarksdepth=1}
+\newcommand{\AstraVersion}{6.3}
+\input{../page-notice}
+\title{A dichotomy for counting CSPs modulo two}
+\author{}
+\date{}
+\begin{document}
+\vspace*{15pt}
+\begin{center}
+\LARGE \csname @title\endcsname
+\end{center}
+\vspace{10pt}
+
+Fix a finite set $D$ and a finite list $A$ of relations on it.
+An input gives variables and constraints $S(v_1,\dots,v_r)$ with
+$S\in A$. We want to know whether the number of solutions is odd.
+We give a dichotomy in terms of symmetries of a single structure
+on $|D|^3$ points.
+
+\section{The marked cube}\label{sec:result}
+
+On the triples in $D^3$ take each relation of $A$ coordinatewise.
+Thus a list of triples satisfies a relation exactly when the three
+columns of the list satisfy it separately. Add two named unary relations
+\[
+           L=\{(a,a,b):a,b\in D\},\qquad
+           R=\{(a,b,b):a,b\in D\}.
+\]
+Write $\C(A)$ for this structure and $\Delta=L\cap R$ for its diagonal.
+
+\begin{center}
+\fbox{\begin{minipage}{0.91\linewidth}
+\textbf{Test.} Start with $\C(A)$. Find any permutation of order two
+preserving every current relation, including $L$ and $R$ separately.
+Keep its fixed points and restrict all relations to them. Repeat
+until no such permutation exists.
+
+\smallskip
+\textbf{Does every remaining triple have three equal entries?}
+\end{minipage}}
+\end{center}
+
+\begin{theorem}[Marked cube dichotomy]\label{thm:mainparity}
+The answer is independent of every choice. For every fixed finite $A$
+the following conclusions hold.
+\begin{itemize}
+\item If yes, $\CSP(A)$ is in $\FP$. On each instance a polynomial-time
+algorithm reduces the count to checking at most one assignment.
+\item If no, $\CSP(A)$ is $\hard$-complete under polynomial-time Turing
+reductions. A failure of the agreement identity
+\eqref{eq:agreement} on at most $|D|^3$ variables witnesses hardness.
+\end{itemize}
+The empty remainder gives a yes answer. For explicitly listed
+templates the yes side is in $\mathrm{NP}$ and the test can be
+performed in polynomial time with a graph isomorphism oracle.
+\end{theorem}
+
+Here $\CSP(A)$ returns the residue modulo two, and $\hard$ consists
+of the residues of $\#\mathrm P$ functions. The output bit can
+equivalently be viewed as an $\oplus\mathrm P$ decision problem.
+Variables can repeat in a constraint and can be unused. If the
+domain is empty, an instance with a variable has no solutions. With
+no variables, check the nullary constraints. Throughout, false
+nullary constraints give zero and true ones can be dropped.
+
+\paragraph{Why three copies?}
+Think of each solution as contributing one unit of amplitude to
+a pair of registers displaying two sets of variables. A swap on
+two copies gives a purity test whose integer numerator always
+has the parity of the solution count. A cyclic shift on three
+copies can break that agreement. The two marks describe exactly
+which labels must coincide in the resulting parity test.
+Section~\ref{sec:shift} turns a discrepancy into a hardness witness.
+
+\newpage
+\subsection{Two examples and the role of partial operations}
+
+For Boolean affine relations, add $a+b$ to all three entries of
+$(a,b,c)$ over $\F$. This exchanges the first two entries and sends
+the third to $a+b+c$. It preserves both marks and every cubed
+relation, since each output is a sum of an odd number of inputs.
+It is an involution leaving exactly $a=b$. There add $b+c$ to all
+three entries, leaving just the diagonal.
+
+For $\NAND=\{00,01,10\}$ the cube records disjointness of two
+subsets of three coordinates. An automorphism preserves set sizes
+by degrees. On the singleton sets the mark $L$ singles out $\{3\}$
+and $R$ singles out $\{1\}$. This fixes all three singletons and
+therefore every set, by testing disjointness from singletons. All
+eight points survive. The next section will give a numerical
+explanation of the same obstruction.
+
+An equivalent algebraic test uses three partial ternary
+polymorphisms $f_1,f_2,f_3$ on the current $U\subseteq D^3$.
+Each $f_i$ must send three tuples of a relation to a tuple of that
+relation whenever the input triples at all positions lie in $U$.
+Require that $F=(f_1,f_2,f_3)$ maps $U$ into itself, satisfies
+$F^2=\id$, differs from $\id$ and preserves the two marks.
+Replace $U$ by $\{u:F(u)=u\}$. These are exactly the steps of the
+test. The first step uses total polymorphisms.
+
+\begin{example}[The same total polymorphisms on opposite sides]\label{ex:tags}
+On $D=\{0,1,2\}$ include all singleton predicates and the relation
+\[
+         T=\{(0,a,b):a,b\in\{0,1\}\}\ \cup\ \{(1,0,2)\}.
+\]
+Every unpinned variable used only in third positions admits the
+exchange of $0,1$, leaving $2$. Variables used in first or second
+positions are Boolean in every solution. After the exchanges every third argument is
+forced to $2$ or known to be Boolean. In the first case the two
+other arguments must be $1,0$. In the second the first must be $0$
+and the second can be either Boolean value. What remains is a
+product of unary restrictions. Repeated exchanges reduce this to
+at most one solution. By Lemma~\ref{lem:local} below this language passes.
+
+Add the ordinary projection $\exists z\,T(x,y,z)=\NAND(x,y)$.
+Every total polymorphism already preserves it, by choosing witnesses
+and applying the operation to all three entries. Yet the expanded
+language fails the test, already on this one constraint. Both
+languages have all pins. In particular removing symmetries of the
+original domain cannot eliminate the distinction.
+\end{example}
+
+\subsection{The two directions}
+
+A triple of assignments can be required to agree in its first two
+entries at some variables and its last two at others. The test asks
+whether these triples always have the same parity as single solutions.
+Section~\ref{sec:agreement} proves this equivalence. The proof of
+hardness in Section~\ref{sec:paths} needs nothing from the algorithm.
+A disagreement gives a bipartite graph with an odd number of induced
+four-vertex paths. We show directly how to reduce this graph to
+Boolean NAND. Section~\ref{sec:moments} will also give a
+formulation by counting matchings. A single identity for
+matchings of sizes one, two and three forces a whole family
+of identities.
+
+\paragraph{An equivalent criterion on solutions.}
+Imagine listing all solutions of an instance as rows of a table.
+Permute values separately in each column so as to permute the
+rows by an involution. Keep only the fixed rows and repeat.
+The cube test answers yes precisely when every instance admits
+a sequence leaving at most one row (Corollary~\ref{cor:local}).
+The algorithm finds the cancellations without making this table.
+
+Section~\ref{sec:algorithm} gives the
+algorithm. It looks for a symmetry which may use a different
+permutation at every variable. It also deletes individual constraint
+tuples using an auxiliary problem with a \Malt\ operation.
+Section~\ref{sec:transfer} proves that the agreement identity
+continues to hold on a single relation encoding the third power
+of the final instance. This is the only information about the run
+needed in the rest of the proof.
+
+Sections~\ref{sec:factor}--\ref{sec:finish} use this relation to
+show that two surviving choices at even one variable force another
+cancellation. We isolate the structural result about symmetries of
+powers and prove it separately in Sections~\ref{sec:exchange}--\ref{sec:splitproof}.
+The final conversion of a \Malt\ operation into a permutation
+of order two also has a separate proof.
+
+\paragraph{Related results.}
+Faben~\cite{mc-faben} classified Boolean languages. Faben and
+Jerrum~\cite{mc-fj} developed the reduction by involutions for
+parity graph homomorphisms. Bulatov and Kazeminia~\cite{mc-graph}
+classified graph targets modulo a prime. Their work covers
+bipartite targets with prescribed sides. We prove the special
+case supplied by the two marks directly.
+
+For general relations, Kazeminia and Bulatov~\cite{mc-kb} and
+Bulatov and Kazeminia~\cite{mc-bk} developed modular definitions,
+pinning and consistent permutations. Their results include a
+parity algorithm under a common \Malt\ operation on the modular
+relations, and parity classifications for three-element domains
+and $p$-conservative languages. The latter allow every unary subset
+to be defined by a nonzero modular extension count. Example~\ref{ex:tags}
+illustrates the local cancellation phenomenon of~\cite[Example 12]{mc-kb}.
+Our use of powers is also related to the homomorphism tests of
+Dyer and Richerby~\cite{hol-diagonal-strong-balance} for exact counting
+and to the tensor tests of Liu and Meng~\cite{mc-lm} for complex
+weights. Here a single marked third power suffices.
+
+The companion \emph{Counting CSP solutions modulo odd primes}
+gives partial results there. Already a free variable on two values
+shows why the agreement identity below is specific to parity.
+With the first mark alone the two counts are $2$ and $4$.
+
+\section{Comparing one solution with three}\label{sec:agreement}
+
+For an instance $I$ write $S$ for its set of solutions. For sets
+$X,Y$ of variables, allowing overlap, consider
+\begin{equation*}\tag{A}\label{eq:agreement}
+  |S|\equiv
+  |\{(s,t,u)\in S^3:s|_X=t|_X,\ t|_Y=u|_Y\}|\pmod 2 .
+\end{equation*}
+At a variable in $X\cap Y$ all three values agree. Outside $X\cup Y$
+there is no agreement requirement. We say a language satisfies
+\agree\ if the identity holds in every instance with every choice
+of marks. We will also use this definition for sorted languages,
+where each variable has a specified domain and each argument of
+a relation has a specified sort.
+
+\begin{lemma}\label{lem:id}
+The cube test answers yes exactly when $A$ satisfies \agree. If it
+fails, some witness uses at most $|D|^3$ variables.
+\end{lemma}
+\begin{proof}
+The two sides count homomorphisms from the same marked input to
+$A$ with both marks full and to $\C(A)$ respectively. Taking fixed
+points of an involution preserves these parities by pairing every
+nonfixed homomorphism with its image.
+
+Recall the modular Lov\'asz argument~\cite{Lov,mc-fj,mc-graph,mc-kb}.
+Two involution-free targets with equal homomorphism parities from
+all inputs up to the larger target size are isomorphic. By
+inclusion-exclusion over identifications of variables the same
+parities hold for injective maps. From either target to itself
+the injective maps are its automorphisms, odd in number by Cauchy's
+theorem. Thus there are injections both ways. The domain sizes
+and corresponding relation sizes agree, so either injection is
+an isomorphism.
+
+In a run on the cube, the action on the current diagonal is identity
+or an involution of the current diagonal structure. Thus the
+surviving diagonal still has the parities of $A$ with both marks
+full. If only diagonal points remain, \agree\ follows. Conversely,
+if the two sides agree up to the stated size, reduce both targets
+until involution-free. Their reductions are isomorphic by the
+preceding argument. Both marks are full on the reduction of $A$,
+so both are full on the surviving cube. This places it on the diagonal.
+\end{proof}
+
+\begin{lemma}[Local cancellations]\label{lem:local}
+Suppose every instance can be reduced to at most one solution
+by the following step on its full solution set. Permute the
+appearing values independently at each variable so as to preserve
+the solution set and induce a permutation of order two on it.
+Keep only the fixed solutions. Then the language satisfies \agree.
+\end{lemma}
+\begin{proof}
+Apply the same permutations to all three solutions. Both agreements
+are preserved, and a triple is fixed exactly when its three members
+are fixed. Both parities survive the step and agree at the end.
+\end{proof}
+
+Section~\ref{sec:finish} will give the converse. The point of
+the algorithm is to find suitable permutations without access to
+the full solution set. We may first reduce $A$ itself by
+involutions, since this preserves the count on each input. Such a
+step can also be taken on the cube by applying the same permutation
+in all three coordinates. Once the original template has no
+involution, every subsequent cube involution fixes the surviving
+diagonal pointwise. Thus on the yes side, \agree\ holds on the
+reduced template \emph{with all singleton constraints}, called pins.
+Indeed their cubes are diagonal singletons. Equalities can always
+be wired by identifying variables and taking the images of both
+mark sets under this identification.
+
+\paragraph{Recognizing the yes side.}
+With explicitly listed relations the cube has polynomial size.
+A certificate consists of at most $\lfloor |D|^3/2\rfloor$
+permutations ending inside the diagonal. No maximality check is
+needed there.
+
+For the oracle bound, encode tuples by vertices coloured by relation
+name, with incidence vertices coloured by argument position connecting
+to the domain vertices. This preserves the permutation group on the
+domain exactly. Coloured graph isomorphism reduces to ordinary graph
+isomorphism, for example by attaching to each vertex a number of
+leaves equal to its positive colour index plus one. Orbit tests with
+prescribed points fixed use extra individual colours. By successively
+fixing points and multiplying orbit sizes one finds the group order.
+If it is even, take an even group in this chain for which fixing
+the next point $v$ gives odd order. Some involution moves $v$.
+Try all $w\ne v$ for an automorphism exchanging $v,w$, obtaining
+one by successively prescribing images using the oracle.
+Its order is even. Take the power given by half that order, computed
+from its cycles. This finds a valid step in polynomial time with
+the oracle.
+
+\section{Hardness from an odd number of paths}\label{sec:paths}
+
+\subsection{The three-copy test}\label{sec:shift}
+
+Fix an instance with solution set $S$ and two sets of variables
+$X,Y$ as in \agree. Display the restrictions of each solution in
+two registers. Put
+\[
+  |\psi\rangle=\sum_{s\in S}|s_X\rangle\,|s_Y\rangle
+              =\sum_{x,y}E_{xy}|x\rangle\,|y\rangle,\qquad
+  G=EE^{\mathsf T},\qquad Z=\operatorname{tr}G .
+\]
+Here $s_X,s_Y$ denote the two restrictions and $E_{xy}$ is the integer number of solutions extending the
+displayed assignments, zero if they disagree on the overlap.
+Private witnesses add in the amplitude. In particular $Z$ counts
+pairs of solutions agreeing on the displayed variables.
+
+For $Z>0$ the normalized state has reduced matrix $\rho_X=G/Z$
+on the first register. Take $k$ copies and cyclically shift just
+their first registers. The expectation of this permutation is
+$\operatorname{tr}(\rho_X^k)$ by the shift identity of
+Ekert et~al.~\cite[Eq.~(4)]{mc-ekert}. One can see it by following
+the labels around the cycle. Within each copy the two amplitudes
+share their $Y$ index, and the shift identifies the $X$ index of
+one with that of the next. Removing the normalization gives
+\[
+ \operatorname{tr}(G^k)=
+ \sum_{x_1,\ldots,x_k}\ \prod_{i=1}^k
+     \left(\sum_{y_i} E_{x_i y_i} E_{x_{i+1}y_i}\right),
+ \qquad x_{k+1}=x_1 .
+\]
+We use these integer contractions throughout, so the identities
+also cover the zero state.
+
+For two copies the shift is a swap. Its numerator
+$\operatorname{tr}(G^2)$ always has the parity of
+$\operatorname{tr}G$, since $G$ is symmetric and the off-diagonal
+terms pair up. For three copies, cut the six factors into two
+paths of length three. The two paths have common endpoints and
+the same amplitude, giving
+\[
+ \operatorname{tr}(G^3)=\sum_{x',y'} (GE)_{x'y'}^2,\qquad
+ (GE)_{x'y'}=\sum_{x,y}
+       E_{xy'}E_{xy}E_{x'y}.
+\]
+Read the three factors from left to right. Choosing one witness
+per factor gives a walk whose edges are solutions $s,t,u$,
+\[
+   y'\ \xrightarrow{\ s\ }\ \underbrace{x}_{s_X=t_X}\
+       \xrightarrow{\ t\ }\ \underbrace{y}_{t_Y=u_Y}\
+       \xrightarrow{\ u\ }\ x'.
+\]
+These two successive
+agreements are precisely the two marks of the cube. Since
+squaring preserves parity, the two identical halves contribute
+just the parity of one path.
+
+Put $M=E\bmod 2$ and view it as a bipartite graph with named
+sides. In $\F$ the two sides of \agree\ are therefore
+\[
+ \begin{aligned}
+ e(M)&=\sum_{x,y} M_{xy}
+      =\operatorname{tr}G=\operatorname{tr}(G^2),\\
+ w(M)&=\sum_{x,y,x',y'} M_{xy'}M_{xy}M_{x'y}
+      =\operatorname{tr}(G^3).
+ \end{aligned}
+\]
+The first equality with a trace uses $Z=\sum_{x,y}E_{xy}^2$.
+Thus the cube test asks whether the second and third moment
+numerators always have the same parity.
+
+\paragraph{What a measurement detects.}
+The three-cycle has eigenvalues among $1,\omega,\bar\omega$
+with $\omega=\exp(2\pi i/3)$. Since its expectation is real,
+the two nonreal outcomes have equal probabilities. Each is
+$Q/Z^3$, where
+\[
+                 Q=\frac{Z^3-\operatorname{tr}(G^3)}{3}.
+\]
+Rotating the three indices in the trace leaves only
+$\sum_x G_{xx}^3\equiv Z^3$ modulo three, so $Q$ is integral.
+It is odd exactly when \agree\ fails. The integer scale matters,
+as these examples with one displayed bit per side illustrate.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Relation & $Z$ & $\operatorname{tr}(G^2)$ & $\operatorname{tr}(G^3)$
+ & $Q$ & $\Pr[\omega]$\\
+\midrule
+Equality & 2 & 2 & 2 & 2 & $1/4$\\
+$\NAND$ & 3 & 7 & 18 & 3 & $1/9$\\
+$\NAND$ with a private free bit & 12 & 112 & 1152 & 192 & $1/9$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $\NAND$ the three choices of middle edge contribute $4,2,2$
+walks. Thus $3$ solutions give $8$ agreeing triples.
+The free bit doubles every amplitude. It leaves the normalized
+state unchanged but makes the discrepancy even for these marks.
+The algorithm uses the exact combinatorial identity and requires
+no estimation of a probability.
+
+\subsection{Closing the walk}
+
+The third moment gave us an open three-step walk. Expanding
+the second moment closes that walk with a fourth edge.
+Subtracting it leaves
+\begin{equation*}
+ w(M)-e(M)=
+ \sum_{x,y,x',y'} M_{xy'}M_{xy}M_{x'y}(1-M_{x'y'})
+                       \quad\text{in }\F .
+\end{equation*}
+Each surviving term is an induced four-vertex path, counted once.
+The middle edge specifies the central row and column, and the
+missing edge specifies the peripheral row and column. The same
+calculation works for every binary matrix. We return to the
+higher moments in Section~\ref{sec:moments}.
+
+\subsection{Reducing to a single path}
+
+Suppose \agree\ fails. Fix one such witness $I,X,Y$.
+Counting homomorphisms to $M$ respecting the two sides reduces to
+$\CSP(A)$. At each vertex use a block of variables for its assignment.
+For each edge glue in a fresh copy of $I$, identifying its $X,Y$
+variables with the two blocks. An overlapping position is identified
+at both ends. Inconsistent assignments contributed zero anyway.
+Charge isolated vertices separately. This is a fixed-size construction
+per edge and vertex.
+
+\begin{lemma}\label{lem:paths}
+If $e(M)\ne w(M)$, parity counting to $\NAND$ with prescribed sides
+reduces to parity counting to $M$ with prescribed sides.
+\end{lemma}
+\begin{proof}
+Among all bipartite targets with an odd number of these paths whose
+counting problems reduce to that of $M$, take one with fewest
+vertices. Denote this graph by $H$. It has no isolated vertices, since these
+could be dropped after charging isolated input vertices. It has no
+side-preserving involution. Taking fixed points would preserve the
+two parities by orbit counting. In particular no two vertices on
+the same side have identical neighbourhoods.
+
+\paragraph{Available restrictions.}
+We can use pins in $H$. Here is the pinning argument
+of~\cite{mc-fj,mc-graph,mc-kb} in the form we need.
+Identify all variables pinned to each particular value, rejecting
+incompatible pins. Remove the pins and add unused terminals as needed
+to have one terminal for each target vertex. Impose on these
+terminals every edge of $H$ and all within-side inequalities.
+The resulting assignments on the terminals are automorphisms.
+Each gives the original count by a change of variables, and their
+number is odd. Expand each inequality as one minus equality to
+evaluate the sum by constantly many unpinned queries. The same
+proof works for any finite sorted relational template without an
+involution, using every true relation tuple in place of the edges.
+
+A gadget leaves some named variables unsummed. Its table gives the
+parity of the number of extensions at each prescription to them.
+A unary table can restrict a whole side of $H$ by putting a fresh
+copy at each input vertex on that side. Available restrictions
+include intersections of neighbourhoods by pinning. They also
+include the vertices with an odd number of neighbours in any
+available subset of the other side, by attaching one new neighbour
+restricted to that subset. We can combine any of these restrictions
+by intersection. Minimality implies that every proper available
+restriction of the two sides has an even number of induced paths.
+
+\paragraph{Two forced vertices on either side.}
+For each nonuniversal column consider the event that it is adjacent
+to both rows of the path. For each nonuniversal row use the analogous
+event. Intersecting any nonempty list of events counts paths in
+a proper restriction by neighbourhoods. These counts are all even.
+By inclusion-exclusion an odd number of paths avoid every event.
+
+On such a path the central row and column must be universal.
+The peripheral vertices must then be leaves, since any other
+neighbour would be common with the corresponding universal vertex.
+By distinctness of neighbourhoods there is exactly one universal
+vertex and one leaf on each side. They give exactly one avoiding
+path. Consequently
+\begin{quote}
+\emph{Every available subset on one side containing its universal
+vertex and its leaf is that entire side.}
+\end{quote}
+Indeed if that subset were proper, repeat the same calculation
+with the extra restriction. All intersections, now including the
+empty list of events, would have even counts, while the unique
+avoiding path survives.
+
+\paragraph{Parity of intersections.}
+Let $Y$ be an intersection of row neighbourhoods, allowing the
+empty intersection of sets to mean the whole column side. It
+contains the universal column. If $|Y|$ is odd, the rows with
+odd degree into $Y$ include the universal row and the leaf.
+Hence they include every row. It follows by induction that every
+further intersection with row neighbourhoods is odd.
+
+This forces $Y$ to be just the universal column. Otherwise
+choose a nonuniversal column in $Y$. Within $Y$ prescribe its
+entire neighbourhood by requiring adjacency to its neighbours
+and nonadjacency to the remaining rows. Expanding the nonadjacencies
+by inclusion-exclusion gives an even number of odd terms, since
+there is at least one nonadjacency. Yet the prescription isolates
+exactly one column. We conclude that every such intersection with
+at least two columns has even size. The same holds on the other side.
+
+\paragraph{Isolating the path.}
+Set aside the universal vertex and the leaf on each side.
+If nothing remains, $H$ is already $\NAND$ up to names. Otherwise
+the remaining graph has no isolated vertices, since any such vertex
+would have been another leaf. Its column side has even size by the
+empty-intersection case.
+
+Take all remaining rows whose remaining neighbourhoods are maximal
+under inclusion. Their neighbourhoods cover the remaining columns.
+If they had a common neighbour, every nonempty intersection of this
+family would have odd size. Indeed restoring the universal column
+adds exactly one and gives an intersection of size at least two
+in $H$. Inclusion-exclusion over a nonempty family would make its
+union odd, a contradiction.
+
+Choose a maximal remaining column and a maximal remaining row
+missing it. In $H$, requiring adjacency to all neighbours of that
+row isolates the row together with the universal row, by maximality
+and distinct neighbourhoods. Do the same for the column. This
+gives exactly $\NAND$, as required.
+\end{proof}
+
+\paragraph{From Boolean formulas.}
+For completeness we give a direct parity reduction to the bipartite
+independent set problem represented by $\NAND$~\cite{mc-faben,mc-gls}.
+Use two left vertices per Boolean variable, one per literal.
+A right neighbour shared by both enforces selection of at least
+one, since two choices cancel if neither is selected. A fresh
+path of length four between the two excludes selecting both.
+Indeed, over $\F$,
+\[
+      B=\begin{pmatrix}1&1\\1&0\end{pmatrix},\qquad
+      B^3=I,\qquad B^4=B .
+\]
+A right vertex adjacent to the literals of each clause enforces
+the clause by the same cancellation. The remaining contributions
+are exactly the satisfying assignments. This proves hardness,
+since a Boolean verifier has a circuit encoding with a unique
+extension to the gate values and a clause encoding enforcing
+those values. Membership follows by guessing and checking an
+assignment. This completes the no case of Theorem~\ref{thm:mainparity}.
+
+\section{Finding local cancellations}\label{sec:algorithm}
+
+We now assume the cube test answers yes and start with the
+involution-free reduction of $A$. The empty-domain and nullary
+cases were settled in Section~\ref{sec:result}. Section~\ref{sec:agreement} gives
+\agree\ there with all pins. Our goal is to implement the cancellations
+of Lemma~\ref{lem:local}. The solution set can be very large and
+we never need to compute it.
+
+In the given instance, give each variable $i$ its own alphabet $D_i$,
+initially a copy of the reduced domain. We call $i$ a \emph{role}.
+Each constraint has a scope, an ordered list of distinct roles, after
+identifying repetitions within the constraint. Give each constraint its
+own name, even on a repeated scope. We shall shrink both the alphabets
+and the individual constraint relations. Write $T$ for the current
+system. A local symmetry is one permutation per role, together
+preserving each current relation. Roles themselves are never permuted.
+Here is the algorithm.
+
+\begin{enumerate}
+\item Test every remaining letter and every remaining constraint tuple
+by the word test below. Delete all failures and restrict the constraints
+to the remaining alphabets.
+\item If a local symmetry of order two exists, restrict to its fixed
+letters at all roles.
+\item Stop with zero if an alphabet or constraint is empty. Otherwise
+repeat until neither step changes anything. Check the unique candidate
+assignment on singleton alphabets.
+\end{enumerate}
+
+We will prove that at this stopping point all alphabets are singletons.
+Already a triangle illustrates why the first step looks at tuples.
+Consider Boolean variables with the constraints $x=y$, $y=z$ and
+a full binary relation on $(x,z)$. Each letter at every variable
+is realized. Prescribing the tuple $(0,1)$ at the last constraint
+forces incompatible requirements at $y$. The test removes the
+tuple even though neither of its letters can be removed.
+
+The two tests and their running times make sense on arbitrary inputs,
+without the hypothesis on the cube. We begin with their common
+algorithmic tool.
+
+\subsection{The auxiliary solver}\label{sec:solver}
+
+A ternary \Malt\ operation satisfies
+\[
+                        m(x,y,y)=x,\qquad m(y,y,x)=x .
+\]
+An algebra here is a finite set with such an operation. A
+subalgebra is a nonempty closed subset. In products the operations
+are applied coordinatewise. We allow a different operation at
+each role. Preservation of a relation means closure under the
+respective operations on its positions. We use the following
+compact representation argument~\cite{mc-bd,hol-diagonal-strong-balance}.
+\begin{lemma}\label{lem:solver}
+With given preserving \Malt\ operations on bounded alphabets and
+bounded constraint arity, one can find all attainable letters and
+a witness solution for each in polynomial time.
+\end{lemma}
+\begin{proof}
+Order the coordinates of a preserved relation $S$. A fork
+$(i,a,b)$ consists of two tuples agreeing before $i$, with entries
+$a,b$ there. Include $a=b$. A \emph{frame} stores one pair of
+witnesses for every fork, with a flag for emptiness or zero arity.
+It has polynomial size. Given any tuple with entry $a$, apply $m$
+to it and the two witnesses in order. This changes $a$ to $b$
+keeping the earlier prefix. Starting with any stored tuple, one
+can therefore extend a prescribed prefix or certify failure by
+fixing it one entry at a time. If an extension exists, the required
+fork exists at every step. This also proves generation of all tuples
+by the stored ones.
+
+To exchange adjacent coordinates keep witnesses away from the two
+positions. At either changed position take one stored tuple with the
+desired first letter $a$. A fork to $b$ exists precisely if its new
+prefix followed by $b$ extends, by the same transport. Test this in
+the old order by trying all values of the single skipped coordinate
+if necessary. This gives arbitrary reordering. Prefix projection just
+truncates the frame.
+
+To restrict to a fixed prefix, first test extension. Move each later
+position in turn immediately after the prefix to find a tuple for each
+possible value there. In the original order test which other values
+extend that tuple's preceding prefix. This gives all the restricted
+forks. By reordering this handles arbitrary pins. To form a union
+known to be preserved, take one witness per occurring coordinate
+value and test prefix extension in the individual frames. Starting
+with the full product, impose a constraint by taking such a union
+over its boundedly many allowed assignments. This constructs a
+solution frame, as required.
+\end{proof}
+
+For the symmetry step use the group $\operatorname{Sym}(D_i)$ at
+role $i$. For each constraint enumerate the subgroup of the product
+on its scope preserving its current table. These constraints are
+preserved by $(x,y,z)\mapsto xy^{-1}z$. The solver gives the
+projection of the full symmetry group to each role and lifts of
+its elements. An involution would show up as an involution in
+some projection. Conversely a lift of such a projected element
+has even order. Raise it to half its order, which can be computed
+from the cycles. This finds a local involution. Pairing nonfixed
+solutions preserves the desired parity.
+
+\subsection{Words and their substitution}\label{sec:words}
+
+We do not know a preserving operation on $T$. To test a letter,
+we will ask whether it can occur formally in a system in which
+one may take \Malt\ combinations of the tuples of each constraint.
+The formal solution can later be evaluated in different algebras.
+
+Choose a fixed bound $d\ge 2$ on the alphabets. Take
+$b=\max\{(d^2)!,d^{d^3}\}$, to include permutation groups of pairs
+and sets of ternary operations used below. On letters in $D$ a
+word is a term in the letters and one formal ternary operation.
+Identify words agreeing in every \Malt\ algebra of size at most
+$b$ under every assignment of the letters. Equivalently, take the
+product of the finitely many evaluation tables and close the
+letter vectors $[a]$, $a\in D$, under the operation. Write $F(D)$
+for the resulting algebra. It can be precomputed by finite closure.
+Every map of the letters into a subalgebra of a product of the
+listed algebras extends to a homomorphism on $F(D)$ by evaluation.
+
+The \emph{word system} uses $F(D_i)$ at role $i$. For each constraint
+$R$ take the subalgebra generated by the tuples
+$([a_i])_{i\text{ on the scope}}$ for $(a_i)\in R$.
+Empty constraints signal immediate failure. Individual attainability of
+$[a]$ is testable by Lemma~\ref{lem:solver}. Every real solution
+lifts to a word solution. If preserving operations on the original
+alphabets are available, evaluating word solutions gives real ones.
+
+\begin{lemma}[Word substitution]\label{lem:word}
+Take $k$ systems on the same roles and scopes, with possibly
+different alphabets $D_i^j$ and relations $R^j$. Suppose
+\[
+                h_i:\prod_{j=1}^k D_i^j\longrightarrow K_i
+\]
+take values in algebras embeddable in products of the listed
+algebras. On each scope suppose the outputs belong to a prescribed
+subalgebra $H_R$ whenever the inputs are compatible columns,
+one tuple from each $R^j$. Choose a word solution for each system.
+Substituting their words into the arguments of $h_i$ in order
+gives one simultaneous solution of all $H_R$. At a role with
+prescribed generators the result is the indicated $h_i$ value.
+\end{lemma}
+\begin{proof}
+Fix compatible columns in all arguments except the first. Evaluation
+on the first argument sends every generating tuple into $H_R$, so
+it sends the chosen word vector there by closure. Now this is
+true for every compatible choice of the remaining columns.
+Repeat for each argument. At a generator the evaluation is literal.
+\end{proof}
+
+\subsection{The word test}\label{sec:pruning}
+
+A relation is \emph{subdirect} if it projects onto each of its
+alphabets. Call a family of nonempty subsets $V_i\subseteq D_i$
+\emph{viable} if, on restricting the current constraints to these
+subsets,
+\begin{itemize}
+\item every constraint is subdirect, and
+\item every letter of every subset is attainable individually as
+its generator in a solution of the restricted word system.
+\end{itemize}
+Inside any initial restrictions delete letters failing either
+condition until stable. No viable family loses a letter. For the
+second condition apply the letter inclusions to the witnessing
+words. Hence this finds the largest viable family if one exists.
+
+To test a letter require its subset to be the indicated singleton
+and look for a viable family. To test a tuple do this simultaneously
+on its whole scope. Every solution provides a viable family of
+singletons, so deletion preserves every actual solution. The tests
+are polynomial for fixed $A$, since all auxiliary alphabets have
+constant size. Strict changes are bounded by the initial total
+number of letters and constraint tuples.
+
+At a nonempty fixed point the full system is viable, by including
+the witnesses for its letters. Moreover it has the property
+\begin{equation*}\tag{W}\label{eq:W}
+\begin{gathered}
+  \text{Every letter and every constraint tuple can be prescribed}\\
+  \text{by singletons in some viable family.}
+\end{gathered}
+\end{equation*}
+The symmetry group has odd order. The proof must exclude the
+possibility that several letters remain. For this it matters that
+the algorithm tests whole tuples, including tuples of constraints
+whose original arguments repeated.
+
+\section{One relation surviving the algorithm}\label{sec:transfer}
+
+Let $T$ now be a final nonempty system. Its individual constraints
+may have lost tuples during the run. There is no reason to suppose
+that these smaller constraints can simply be used in new instances
+of the original problem. Instead we keep all the preservation
+conditions for ternary operations together in one relation.
+
+For each role $i$ take a position $z_{i,\mathbf a}$ of sort $i$
+for every $\mathbf a\in D_i^3$. For each constraint $R$ of $T$ and
+each three tuples in $R$ impose $R$ on the positions indexed by
+their row triples. Keep every position as an argument of the resulting
+relation $P$. Thus a member of $P$ is a family of ternary operations
+preserving $T$. In particular all three projections belong to $P$.
+For example, a binary constraint $R$ at $i,j$ contributes the
+clause $R(z_{i,(a,b,c)},z_{j,(a',b',c')})$ for each
+$(a,a'),(b,b'),(c,c')\in R$.
+This is the sorted indicator construction of Jeavons, Cohen and
+Gyssens~\cite{mc-jcg}, also used in modular counting~\cite{mc-bk}.
+The algorithm never constructs $P$.
+
+\begin{lemma}[Transfer of agreement]\label{lem:guards}
+The language with just $P$, pins and equality on its role sorts
+satisfies \agree.
+\end{lemma}
+\begin{proof}
+Take any marked network of copies of $P$. Wire equalities. Pins
+are to final letters. Variables outside the copies are independent
+unary problems and satisfy \agree\ by Lemma~\ref{lem:local}, so
+we can omit them. Both sides of the identity multiply over disjoint
+components.
+
+At every stage of the run keep the very same list of clauses in
+each copy, indexed throughout by triples of \emph{final} tuples.
+In each clause use the corresponding constraint as it stood at
+that stage, with the current alphabets. Initially this is an
+ordinary instance over the reduced pinned language. At a symmetry
+step apply the permutation at $i$ everywhere on sort $i$. It preserves
+all clauses and pins. Acting simultaneously on triples preserves
+both parities, just as in Lemma~\ref{lem:local}.
+
+At a pruning step it suffices to show that no solution of even one
+copy is lost. Such a solution gives maps $\phi_i$ from triples
+of final letters to current letters, taking any three final tuples
+into a current tuple on each scope. Consider the output at a position
+or at a whole clause. In each of the three input columns choose
+a final viable family prescribing the indicated letter or tuple
+there by \eqref{eq:W}. Write $V_i^j$ for its subsets. We claim that
+the sets
+\[
+                      U_i=\phi_i(V_i^1\times V_i^2\times V_i^3)
+\]
+are viable at the current stage.
+
+Indeed a preimage of any letter can be extended on any incident
+scope by subdirectness separately in the three columns. Thus the
+current restricted constraints are subdirect. For individual word
+attainability take a preimage and a word solution in each column
+realizing its prescribed generator. Apply Lemma~\ref{lem:word}
+to $h_i=[\phi_i]$, meaning composition with the generator map
+into $F(U_i)$. Use the current word constraints on the subsets
+$U_i$ as targets. They contain the images of every compatible
+choice of input columns, by the clauses of this copy. This gives
+the required word solution on the image subsets.
+
+At the tested position or scope these subsets are singletons
+with the prescribed outputs. Thus every output letter and every
+clause tuple survives. Both counts are unchanged at pruning,
+which finishes the proof.
+\end{proof}
+
+We will use agreement only through one consequence. In any gadget
+over $P$ and pins with two terminals, the parity table $M$ satisfies
+$e(M)=w(M)$. Take $X$ to consist of the first terminal and $Y$
+of the second, just as in Section~\ref{sec:paths}. In particular
+this excludes a NAND with every row and column replaced by an
+odd number of copies. Adding zero rows or columns has no effect.
+
+\section{Finding a common Cartesian factor}\label{sec:factor}
+
+Suppose the terminal system $T$ has two letters at some role.
+In two copies of $T$, swapping the copies is an involution.
+Yet $T$ itself has no involution. We exploit the gap between
+these two facts. We will find subsets of the alphabets on which
+one Cartesian factor can be exchanged independently. It is on that
+factor that we can build a \Malt\ operation.
+
+\subsection{Powers with independently chosen relations}
+Colours let us remove a variable from consideration by giving each
+of its possible values its own name on each remaining constraint.
+A symmetry must preserve every named slice separately.
+A template here has a finite set of roles $i$ with nonempty alphabets
+$D_i$. Each scope $R$ has a list of distinct roles, a finite set of
+colours and one relation $R_z$ on this list for each colour $z$.
+Write $Q_R=\bigcup_z R_z$ and require that it projects onto each of
+its alphabets. Initially there is just one colour per scope, and we
+discard true nullary constraints. An empty constraint can be detected
+directly. A system of gates on $n$ registers has one permutation of
+$D_i^n$ at each role, preserving every
+$R_{z_1}\times\cdots\times R_{z_n}$ for each scope and every list
+of colours of that scope. The colours in distinct registers are chosen independently.
+We refer to these products as the independent $n$th power and
+write $G_n$ for its gate group, allowing $n=1$.
+The support of a gate is the set of roles where it is nonidentity.
+We use the word algebras of Section~\ref{sec:words} with bound
+$b\ge(d^2)!$ for alphabet sizes at most $d\ge2$.
+
+The conditions of viability and \eqref{eq:W} in
+Section~\ref{sec:pruning} refer to the uncoloured unions $Q_R$.
+A control column is compatible at a scope if its tuple there
+lies in $Q_R$. A square gate is
+\emph{noncrossing} if it fixes each diagonal pair, and at every
+unequal input $(a,b)$ the first output differs from $b$ and the
+second differs from $a$. We use \emph{involution} for an element
+of order exactly two.
+\begin{theorem}\label{thm:tapes}
+Suppose \eqref{eq:W} holds, $G_1$ has odd order and $G_2$ has even
+order. Then there are a nonempty set $U$ of roles and nonempty
+subsets $A_i\subseteq D_i$ for $i\in U$ with the following
+properties.
+\begin{enumerate}
+\item The hypergraph on $U$ given by the scopes meeting $U$ is
+connected. In every tuple of every scope, membership in $A_i$ agrees
+across the positions in $U$.
+\item There are encodings $A_i=C_i\times B_i$, with $|B_i|>1$,
+such that on each scope meeting $U$ the restriction to membership
+has the form
+\[
+                 R_z\big|_{A}=L_{R,z}\times F_R.
+\]
+Here $F_R$ is a fixed relation on the $B$ positions, and $L_{R,z}$
+uses the $C$ positions and all roles outside $U$ on that scope.
+The relations $F_R$ are subdirect.
+\item On $U$ restrict to the $A_i$ and give the exterior positions
+to the colours, obtaining a template $H$ satisfying \eqref{eq:W}.
+Its independent square
+has no noncrossing involution, and its independent cube has no
+involution fixing all triples with a repeated letter at each role.
+The system of the $F_R$ satisfies \eqref{eq:W} and has no
+simultaneous involution.
+\end{enumerate}
+\end{theorem}
+
+Here giving positions to the colours means taking all slices
+at fixed values of those positions as separately named relations.
+For any nontrivial uncoloured system $G_2$ has even order, by the
+register swap. In particular the theorem applies to any nontrivial
+terminal instance satisfying \eqref{eq:W}.
+
+\begin{example}[Why the colours matter]\label{ex:swap}
+Take $D_1=\{0,1\}^2$, $D_2=\{0,1\}$, one scope and the two
+colours $z=0,1$. Use
+\[
+           R_z((c,a),b)=[c=z]\,[ab=0] .
+\]
+Each role of each allowed tuple can be prescribed by using that
+tuple. The colours distinguish the two $c$-values. Within a colour,
+degrees distinguish both Boolean alternatives at either position,
+so $G_1$ is trivial. On two registers $G_2$ contains the action
+\[
+         ((c,a),(d,a'))\longmapsto ((c,a'),(d,a)),
+         \qquad (b,b')\longmapsto(b',b).
+\]
+The two $c$-coordinates stay in place. Exchanging them as well
+would fail on different colours. The common second factor here
+is NAND, with the trivial first coordinate at role 2.
+\end{example}
+
+\subsection{What remains to prove}
+
+The proof of Theorem~\ref{thm:tapes} occupies
+Sections~\ref{sec:exchange}--\ref{sec:splitproof}. We use it now
+for the terminal $T$. Our goal is to find simultaneous \Malt\
+operations on the $B_i$ preserving the relations $F_R$. This
+suffices for a contradiction, for two reasons.
+
+\begin{enumerate}
+\item By \eqref{eq:W}, every letter of each $B_i$ occurs in a word
+solution of the $F_R$. Evaluating at the operations would realize
+it in an actual solution.
+\item On a nontrivial finite algebra with a \Malt\ operation some
+unary term with constants acts as an involution
+(Theorem~\ref{thm:polyinvol}, proved in Section~\ref{sec:involution}).
+Apply this to the algebra of solutions, taking the constants to
+be solutions as well. Since all letters occur, this induces a
+simultaneous involution of the $F_R$ (Corollary~\ref{cor:subdirect}).
+This is excluded by Theorem~\ref{thm:tapes}.
+\end{enumerate}
+
+There is a reason for passing to a Cartesian factor. On
+$\{0,1,2\}\times\{0,1\}$, consider the permutation of triples
+which exchanges the first two bits when the labels are $0,1,2$
+in that order and otherwise does nothing. It fixes both marked
+faces pointwise. Yet its three coordinate operations with constants
+generate no nonidentity unary permutation. A unary term has either
+the input label or a constant label. On each fixed input label
+its bit is either the input bit or constant, by induction. A
+permutation must preserve both. Thus just having a nontrivial
+involution on triples need not give a cancellation on single
+letters by term composition.
+
+We will use the two exclusions on $H$ separately. The square
+will let us eliminate a coordinate from a relation while keeping
+two prescribed possibilities. The cube will extend the \Malt\
+identities to all triples at once. The bridge to the marked cube
+of the original language is the agreement identity for $P$.
+
+\section{Reading the factor through the indicator}\label{sec:guards}
+
+Take the set $U$ and the encodings $A_i=C_i\times B_i$ from
+Theorem~\ref{thm:tapes}. Neither membership in $A_i$ nor
+the projection onto $B_i$ is given as a constraint. We explain
+how to work around both difficulties.
+
+\subsection{Three slices of the same relation}
+
+In $P$ from Section~\ref{sec:transfer} retain exactly the positions
+\[
+           z_{i,\mathbf a}\qquad(i\in U,\quad\mathbf a\in A_i^3).
+\]
+For $s=1,2,3$ pin all other positions to the $s$th projection of
+their index triple and restrict the retained positions to $A_i$.
+Call the resulting relation $D_s$, with one sort per role in $U$.
+The $s$th projection is a witness for $D_s$.
+
+A clause involving any retained position has \emph{all} its
+$U$ positions retained, by agreement of membership in each of
+the three input columns. Consequently the following facts hold.
+\begin{enumerate}
+\item Join two retained positions if they occur in the same clause.
+Even before restricting the outputs to $A_i$, membership in the
+respective $A_i$ agrees on every connected component. The
+components are independent. In particular we may realize any
+one unrestricted component by a copy of $P$ with every other
+position pinned to its $s$th projection.
+\item After restriction we have
+\[
+                            D_s=L_s\times K ,
+\]
+where $L_s$ uses the $C_i$ and $K$ uses the $B_i$. The latter
+is independent of $s$. Indeed each retained clause tests $F_R$
+on the second coordinates and the corresponding slice with
+exterior letters fixed on the first. Clauses without retained
+positions are satisfied by the pins.
+\end{enumerate}
+
+Use the three relations as three colours of one relation on these
+sorts. Include all pins, regarding the pins to $(c,b)$ for fixed
+$b$ as one relation with a colour for each $c$. Include equality
+with a single colour. Write $\mathcal E$ for this sorted language.
+Its gates act by one permutation per sort, wherever the sort occurs.
+
+\begin{lemma}\label{lem:guardgate}
+The independent square of $\mathcal E$ has no noncrossing
+involution. Its independent cube has no involution fixing all
+triples having a repeated letter.
+\end{lemma}
+\begin{proof}
+A gate of either power preserves the corresponding independent
+power of $H$. Indeed take two or three tuples of any independently
+coloured scope of $H$. Restore their exterior letters. They are
+now tuples of $T$ and give a clause of $P$, repeating one column
+in the square case. Apply the gate to the first two or all three
+projection assignments, in their respective colours $D_s$.
+The outputs on the clause satisfy the same restrictions with the
+exterior letters of each register. These are precisely the required
+coloured relations of $H$. Now apply Theorem~\ref{thm:tapes}.
+\end{proof}
+
+\subsection{A consequence of agreement}
+
+A binary table is \emph{rectangular} if three ones on the corners
+of a rectangle imply the fourth. Equivalently, two row neighbourhoods
+are equal or disjoint. A row is universal if it meets every
+appearing column, and likewise for columns.
+
+\begin{lemma}\label{lem:lift}
+If the binary table $N$ of an $\mathcal E$ gadget is nonrectangular
+and has a universal row and column, then $e(N)=w(N)$.
+\end{lemma}
+\begin{proof}
+Split the $D_s$ constraints into their independent components
+as above and wire all equalities. The terminals are in the same
+connected component of the resulting gadget, since otherwise
+the table is a product of unary tables. Omit closed components,
+which all have value one.
+
+Undo the $A_i$ restrictions in this connected component by using
+the indicated pinned copies of $P$. Membership propagates through
+a component of any one copy and through shared variables.
+Consequently the new table $M$ agrees with $N$ on the two
+restricted alphabets and vanishes whenever just one of the
+two arguments belongs to its restricted alphabet.
+
+Take a universal row $x_0$ and column $y_0$ of $N$. The gadget
+over $P$ with pins giving
+\[
+                   M(x,y)M(x,y_0)M(x_0,y)
+\]
+has table exactly $N$ padded with zeros. Apply Lemma~\ref{lem:guards}
+to this gadget. Padding changes neither count.
+\end{proof}
+
+\subsection{Preserving two alternatives}
+
+To use Lemma~\ref{lem:lift}, we will need to make certain row
+and column classes odd. The difficulty is that we can see the
+desired classes on $B$ but can attach gadgets only on $C\times B$.
+We first allow many copies of a class to be tested at once.
+Inclusion-exclusion will then reduce the number of copies to one.
+
+A pattern over $\mathcal E$ specifies a gadget up to choice of
+colours. For each colouring $\mathbf z$ its table in $\F$ factors as
+\[
+                 M_{\mathbf z}(\mathbf c)\,N(\mathbf b).
+\]
+Indeed the two sets of variables sum independently. Call the
+relation $\supp N$ on the second alphabets \emph{visible} if
+$M_{\mathbf z}$ is nonzero somewhere for some colouring.
+Visibility does not entitle us to combine unrelated witnesses
+on the first coordinates.
+
+We use one pinning observation twice. For $k=2,3$, cover the
+$k$th powers of the alphabets by sets of the following two kinds.
+Use singleton sets for points in $J$ and products of $k$ nonempty
+subsets for the other points, disjoint from $J$ but allowed to
+overlap one another. Each set is a separate sort. Include all
+independent products of $k$ colours of each relation restricted
+to every compatible list of these sorts, including equality
+between sorts on a common alphabet.
+\begin{lemma}\label{lem:cover}
+Suppose some point lies outside $J$ and every closed instance
+using a sort outside $J$ has even count. Then the independent $k$th power
+has an involution fixing $J$ and preserving each covering product.
+\end{lemma}
+\begin{proof}
+Pinning a variable of such a sort in an otherwise empty instance
+gives count one. If the sorted target had no involution, the pinning
+argument of Section~\ref{sec:paths} would express this count by
+unpinned instances still using that sort, which is impossible.
+The resulting permutations agree on all overlaps by equality.
+The cover then gives a nonidentity permutation of order two on
+the full alphabets preserving all the independent products.
+\end{proof}
+
+\begin{lemma}\label{lem:two}
+At any sort $C\times B$ let $X\subseteq C$ and $Y_0,Y_1\subseteq B$
+be nonempty with $Y_0,Y_1$ disjoint. Some gadget with $k\ge1$
+marked variables has odd total on restricting all marks to
+$X\times Y_0$, and also on restricting all to $X\times Y_1$.
+These restrictions are only used to measure the two totals.
+\end{lemma}
+\begin{proof}
+Suppose this fails. Evaluate the same pattern twice, colouring
+independently, imposing the first restriction at every mark in
+the first evaluation and the second in the second evaluation.
+Allow terminals prescribed to pairs in a set $J$. Call $J$ good
+if for every such pattern with at least one mark the product of
+the two values is zero.
+
+All pairs agreeing on $B$ form a good set. Turn terminal
+prescriptions into pins, which have the same second part in
+both evaluations. If both values were nonzero, we could take
+the first colouring in both evaluations, including the pin
+colours. The first coordinates use the very same restriction $X$
+at every mark, and the second-coordinate totals are independent
+of these colours. This would give the forbidden gadget.
+
+Enlarge to an inclusion-maximal good $J$. It misses the product of the
+two marked sets, by marking a variable prescribed to such a pair.
+For any omitted point $q$ take a witness against goodness of
+$J\cup\{q\}$. Identify the terminals prescribed to $q$ and
+free this one variable. The product of its two unary supports
+contains $q$ and misses $J$ by goodness. Each support is a
+product in $C,B$ since all restrictions in each evaluation are
+products. In particular the two second-coordinate sets are disjoint.
+
+Use these covering products in Lemma~\ref{lem:cover}, with two
+registers. This is a new target for applying the pinning argument.
+The products need not be unary gadgets in $\mathcal E$. A closed instance with a variable outside $J$ has
+value zero. Indeed attach the witnessing pattern to each such
+variable and prescribe the singleton sorts as terminals. The
+two evaluations have a common pattern, with at least one mark.
+After summing each witness privately its two unary tables are
+exactly its two support indicators. The product of the two totals
+is therefore the instance count, zero by goodness.
+The resulting involution fixes all pairs agreeing on $B$. On
+each remaining pair it preserves a product whose two second-coordinate
+sets are disjoint, so neither output can equal the opposite input.
+This contradicts Lemma~\ref{lem:guardgate}.
+\end{proof}
+
+\begin{corollary}\label{cor:one}
+In Lemma~\ref{lem:two}, suppose that $X\times Y_0$ and
+$X\times(Y_0\cup Y_1)$ are supports of unary gadgets. Then one marked variable suffices.
+\end{corollary}
+\begin{proof}
+Suppose no unary gadget has odd mass on both sets. In the gadget
+of Lemma~\ref{lem:two} restrict the marks first to
+$X\times(Y_0\cup Y_1)$.
+For a subset $S$ of the marks let $z(S)$ be the total after also
+restricting the marks of $S$ to $X\times Y_0$. If $z(S)=0$,
+then $z(S\cup\{v\})=0$ for every further mark $v$. Otherwise
+leaving $v$ free would give the forbidden unary gadget.
+Since $z$ of the full set is one, all $z(S)$ are one. But their
+sum is the all-$Y_1$ total by inclusion-exclusion, a contradiction.
+\end{proof}
+
+\section{Constructing the operations and finishing the proof}\label{sec:finish}
+
+\subsection{Rectangles on the second coordinates}
+
+A relation is rectangular across a split of its positions if its
+matrix with those row and column groups is rectangular. Our next
+goal is to prove this for all visible relations across all splits.
+
+\begin{lemma}\label{lem:delete}
+At any position of a visible relation choose two nonempty fibres
+over tuples of the remaining positions. If they are disjoint or
+identical, there is a visible subrelation of the projection
+retaining both tuples.
+\end{lemma}
+\begin{proof}
+Fix a colouring and a first-coordinate witness. For identical
+fibres pin to a common letter and the corresponding first letter.
+For disjoint fibres $Y_0,Y_1$, take the first-coordinate fibre
+$X$ at the remaining first letters of the witness. Take the
+gadget of Lemma~\ref{lem:two}. At each mark attach a copy of the
+original table using that variable for the position being deleted.
+Share all the remaining positions across the copies, and sum over
+the marks and all private variables. Evaluating at the chosen
+first letters and either remaining tuple gives precisely the
+corresponding odd total. Nothing outside the projection can
+occur, since at least one copy is used.
+\end{proof}
+
+\begin{lemma}\label{lem:visrect}
+Every visible relation is rectangular across every split.
+\end{lemma}
+\begin{proof}
+\emph{Reduction to two positions.}
+In a failure choose a column common to two different row
+neighbourhoods. Intersect with the row restriction obtained by
+pinning that column in a fresh copy. Pin as many row positions
+as possible while retaining two different row neighbourhoods.
+All these operations preserve visibility by using the corresponding
+first letters of one fixed witness. Among the remaining rows each
+individual coordinate now determines the entire neighbourhood.
+Otherwise its common value on two rows of different types could
+be pinned.
+
+If at least two row positions remain, choose one $z$ to delete.
+Take two rows of different types. Their prefixes with $z$ removed
+still determine their respective neighbourhoods. Over each prefix
+the $z$-fibre is the same at every column of its neighbourhood,
+since any completion has that type. The two fibres at the common
+column are disjoint since $z$ itself determines type.
+Apply Lemma~\ref{lem:delete} there. The very same evaluation
+retains each of the two entire neighbourhoods, since its fibre
+is unchanged throughout that neighbourhood. No new column appears
+for either prefix. We have reduced the number of row positions
+while keeping a failure. Repeat, then interchange rows and columns.
+This gives a binary visible failure.
+
+\emph{Reduction to NAND.}
+Take three corners of a missing rectangle. Restrict the rows
+to the neighbours of the common column and the columns to the
+neighbours of the common row. There are now a universal row and
+column and a zero. If any nonuniversal column meets a nonuniversal
+row, restrict the rows to its neighbours. This strictly shrinks
+the matrix, keeping the universal row and column and a zero in
+the chosen row. Each step uses pinned copies and the same
+first-coordinate witness as before. At termination the second
+part is NAND with nonempty sets in place of its two rows and
+two columns. An entry is one precisely when at least one of its
+arguments is universal, within the appearing sets.
+
+We can make the first part a nonempty rectangle. For a missing
+pair of appearing first letters, intersect with the rows adjacent
+to its column in a pinned copy, using a universal second-coordinate
+column. This shrinks the first part, keeping at least one pair,
+and leaves the second part unchanged. Repeat until done.
+
+\emph{The parity contradiction.}
+On each side of the actual gadget the universal and nonuniversal
+parts are now $X\times Y_0$ and $X\times Y_1$ with the same $X$
+on that side. The universal part and the whole appearing set are
+available by pinning a nonuniversal or universal opposite letter,
+respectively. Corollary~\ref{cor:one} provides a unary gadget with
+odd mass on each of the two parts. Multiply the binary gadget by
+these unary tables on both sides. The result is NAND with each
+row and column repeated an odd number of times, apart from zeros.
+Its edge and walk counts thus have the parities of $3$ and $8$,
+contradicting Lemma~\ref{lem:lift}.
+\end{proof}
+
+\subsection{Extending the two identities}
+
+For each sort $A_i=C_i\times B_i$ prescribe the following outputs
+on the \emph{second} letters of triples, for arbitrary first letters.
+\[
+                  (b,b,b')\longmapsto b',
+             \qquad (b',b,b)\longmapsto b' .
+\]
+These are exactly the two faces marked in the test. We must realize
+the prescriptions simultaneously in the second part $K$ of a
+single $D_s$.
+
+\begin{lemma}\label{lem:three}
+Let a pattern have a terminal for each point of the cubes $A_i^3$.
+Suppose each of the three projections at the terminals gives a
+nonzero value in some colouring, allowed to depend on the projection.
+Then the second-coordinate support contains a tuple satisfying
+all the prescriptions.
+\end{lemma}
+\begin{proof}
+Call a set $J$ of points good if the assertion holds with terminals
+only for the points of $J$, for every such pattern.
+
+First take all triples having a repetition on $B$. The three projected
+tuples lie in a visible relation. At an unprescribed position the
+first and third second-letter projections agree. Their fibres
+are identical by Lemma~\ref{lem:visrect}, and the other fibre
+is identical or disjoint. By Lemma~\ref{lem:delete} we can delete
+that position retaining all three projected tuples. Repeat.
+At the prescribed positions split according to which consecutive
+pair agrees, assigning constant triples to either group.
+The three projections give three corners, so rectangularity
+gives the fourth, precisely the desired tuple. It extends back
+through the successive deletions. This proves goodness.
+
+Enlarge to a maximal good $J$. For each omitted point $q$ take
+a witness against goodness on $J\cup\{q\}$. In the three witnessing
+colourings form the three unary fibres at $q$ over the respective
+full projections at $J$. Their product contains $q$ and misses $J$.
+Indeed a point of $J$ in the product would allow identification
+of the extra terminal with that point. Goodness would then satisfy
+the old prescriptions and also those at $q$, since $q$ has three
+distinct second letters and carries no prescription.
+
+Suppose any point is omitted. Use these covering products in
+Lemma~\ref{lem:cover} with three registers. To see the required
+vanishing, take a closed instance using a sort outside $J$.
+Regard its singleton variables as terminals prescribed to their
+points of $J$. At each variable outside $J$ attach the witness
+of its covering product, with the variable as extra terminal.
+Use common $J$ terminals and otherwise private witness variables.
+This gives a single pattern with three colourings. At the three
+projections the attached witnesses give exactly the three fibre
+indicators. Thus the product of the three evaluations equals
+the closed instance count.
+
+If this count were odd, goodness would give a tuple on the
+second letters satisfying the prescriptions at $J$. Sum the
+private variables of every witness \emph{first}. At that tuple
+the remaining sum on the second coordinates is nonzero, so some
+summand is nonzero. Each attached witness then has a nonzero
+second-coordinate table entry extending the prescribed tuple,
+contrary to its choice. A raw satisfying assignment would not
+suffice here, since an even fibre could cancel.
+
+Lemma~\ref{lem:cover} now gives a cube involution fixing all
+triples having even a repeated second letter. This contradicts
+Lemma~\ref{lem:guardgate}. Hence the whole cube is good.
+\end{proof}
+
+\subsection{Returning to the algorithm}
+
+Apply Lemma~\ref{lem:three} to a single constraint with all
+positions retained as terminals, taking colours $D_1,D_2,D_3$
+at the respective projections. The resulting tuple in $K$
+specifies operations
+\[
+             m_i(c_1,c_2,c_3)\colon B_i^3\longrightarrow B_i
+\]
+satisfying both \Malt\ identities for every choice of first letters.
+For any scope and three compatible columns on the $C$ alphabets
+the indicated operations preserve $F_R$. Here compatibility
+means membership in the projection of the union of the coloured
+relations of $H$ to the first coordinates. Indeed each such column
+can be combined with any tuple of $F_R$ and extended by exterior
+letters. The corresponding indicator clause tests exactly this
+preservation on the second coordinates.
+
+We can remove dependence on the first letters. On the set of all
+\Malt\ operations on $B_i$ the operation
+\[
+           (f,g,h)\longmapsto
+           [\mathbf x\mapsto f(f(\mathbf x),g(\mathbf x),h(\mathbf x))]
+\]
+is itself a \Malt\ operation. Closure uses idempotence.
+The two identities use those of $f$. Tuples of operations
+preserving $F_R$ are closed under it by composition. The sizes of
+these algebras are at most $d^{d^3}$. The control system on the
+$C$ alphabets satisfies \eqref{eq:W} by projection, since $H$
+does so by Theorem~\ref{thm:tapes}. Use a word solution in this system
+and apply Lemma~\ref{lem:word} to $c\mapsto m_i(c,c,c)$.
+We obtain simultaneous \Malt\ operations preserving all the $F_R$.
+
+As explained in Section~\ref{sec:factor}, this forces a simultaneous
+involution of the $F_R$, contrary to Theorem~\ref{thm:tapes}.
+Thus every nonempty terminal system has singleton alphabets.
+The polynomial bounds of Section~\ref{sec:algorithm} now give
+the yes case. Subject to the two structural results proved below,
+this completes Theorem~\ref{thm:mainparity}.\hfill$\square$
+
+\subsection{Two consequences}
+
+\begin{corollary}\label{cor:local}
+The cube test answers yes exactly when every solution set reduces
+to at most one solution by local cancellations as in
+Lemma~\ref{lem:local}. It suffices to check this on instances
+with at most $|D|^3$ variables.
+\end{corollary}
+\begin{proof}
+On the yes side follow the algorithm, including the initial
+template reduction. Pruning changes no solution. A permutation
+acting trivially on all surviving solutions can be skipped in
+this description. Every other permutation restricts to the
+appearing values and gives a local cancellation. Conversely
+Lemma~\ref{lem:local} gives agreement on each checked instance,
+which suffices by Lemma~\ref{lem:id}.
+\end{proof}
+
+\begin{corollary}\label{cor:single}
+For one relation with a separate variable sort at each position,
+repeatedly trim to the appearing letters and restrict to the fixed
+points of an involution acting separately on the positions until
+neither applies. With at most one tuple left, parity counting
+is in $\FP$. Otherwise it is $\hard$-complete.
+\end{corollary}
+\begin{proof}
+Charge isolated variables separately. On the remaining variables
+the reductions preserve the count, and at most one tuple gives
+the stated algorithm. For the other case apply the proof to the
+trimmed relation. All arguments work sort by sort, taking the
+cube of each sort separately and using blocks of the specified
+sorts in Section~\ref{sec:paths}. Consider one constraint on
+distinct variables. Each letter and tuple occurs in a solution,
+so all tests pass, and there is no local involution. Since some
+alphabet is nontrivial, the proof of the yes case rules out
+agreement. The resulting hardness transfers to the original
+relation by using the same constraints on nonisolated variables.
+\end{proof}
+
+\subsection{All moments and all matching sizes}\label{sec:moments}
+
+Section~\ref{sec:shift} compares the first and third moments.
+The cancellations just proved show that agreement at these two
+orders across the language forces agreement at every order.
+This has a classical
+consequence for subsets of solutions. For fixed $I,X,Y$ let $m_j$
+be the number of $j$-element subsets of solutions in which the
+restrictions to $X$ are pairwise distinct and the restrictions to
+$Y$ are pairwise distinct. Thus $m_0=1$, $m_1=|S|$, and $m_j$
+counts matchings of size $j$ when each solution is a separate
+edge between its two restrictions.
+
+\begin{corollary}\label{cor:moments}
+The following are equivalent for a fixed language. Congruences
+are modulo two and $G=EE^{\mathsf T}$ as in Section~\ref{sec:paths}.
+\begin{enumerate}
+\item The cube test answers yes.
+\item For every $I,X,Y$ and $k\ge1$,
+$\operatorname{tr}(G^k)\equiv m_1$.
+\item For every $I,X,Y$ and $j\ge0$, $m_{2j+1}\equiv m_1m_{2j}$.
+\item For every $I,X,Y$ on at most $|D|^3$ variables,
+$m_3\equiv m_1m_2$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+On the yes side use the cancellations of Corollary~\ref{cor:local}.
+The expansion of $\operatorname{tr}(G^k)$ counts lists of $2k$
+solutions around a cycle, agreeing alternately on $Y$ and $X$.
+A simultaneous cancellation preserves these agreements and fixes
+a list precisely when it fixes every member. This proves the
+moment assertion by reducing to zero or one solution. Conversely
+$k=3$ gives \agree.
+
+For the matching assertion act on subsets of solutions by the
+same cancellation. An invariant matching consists of a matching
+on fixed solutions together with a union of two-element orbits
+forming a matching. These choices are independent. If a moved
+solution shared an endpoint with a fixed solution, its mate
+would share it too, so that orbit could not be used. Thus each
+step factors the generating polynomial $\sum_j m_j t^j$ over
+$\F$ into that for the surviving solutions times a polynomial
+in $t^2$. The final polynomial is $1$ or $1+t$ according to the
+parity of $m_1$. This gives the claimed coefficients.
+
+It remains to show why the first nontrivial coefficient test
+suffices. For parities we may replace each multiplicity by its
+residue, since a matching uses at most one edge of any parallel
+class. Count a matching of size two with one extra distinguished
+edge. A matching of size three occurs three times. Choosing the
+extra edge in the original matching gives two choices. If it
+meets just one edge, exchange those two edges to pair the choices.
+If it joins the two edges, the result is a three-step path. Paths
+with a fourth edge occur four per complete square. We are left
+with precisely the induced paths. Thus $m_1m_2+m_3$ is the
+discrepancy in \agree. Apply Lemma~\ref{lem:id}.
+\end{proof}
+
+The quantifier over instances is essential. For example, take
+the binary relation with rows $11100,10010,10000,01000,00001$.
+Its matching counts in order are $(1,8,20,20,8,1)$. This table
+passes the size-three test and fails the size-five test. To see
+a size-three failure, attach a fresh neighbour at each endpoint
+using the same relation and expose the original endpoints.
+Only odd degrees survive, leaving NAND on letters $1,3$ and
+an isolated edge on letter $5$, numbering from one.
+
+\section{Exchanges from a loss of rank}\label{sec:exchange}
+
+We now prove Theorem~\ref{thm:tapes}. This part uses ordinary
+extension counts over the integers. The parity identity has
+already done its work in Sections~\ref{sec:guards} and~\ref{sec:finish}.
+
+We will take a minimal set of roles supporting an even-order square gate.
+First we show that a loss of information in a section of a gate
+makes a two-letter exchange possible, simultaneously at all affected
+roles. Minimality will make the loss uniform after restricting to
+one common label. We then compare circuits with the same permutation
+of the registers. This will give two coordinates at each role,
+one which stays in place and one which changes registers. Finally we
+make the coordinate choices consistent across all the scopes.
+
+\subsection{Transferring local choices}
+We record two general observations about \eqref{eq:W}.
+\begin{enumerate}
+\item We can transfer any conditional permutation of one or two
+registers to an actual gate with its prescribed action on any one
+scope. More precisely, the permutation at a role may depend on
+a list of letters there, the controls. At a scope require the
+resulting permutations to preserve every independent product of the
+target relations whenever each control column is an allowed tuple of
+its own union. Each control may use a different template satisfying
+\eqref{eq:W} on the same scopes. Take word solutions prescribing
+the desired tuples on that one scope for each control. Indeed
+\eqref{eq:W} supplies a viable system with singletons there,
+so every word solution on it makes the prescribed choice. Substitute
+these words into the permutations by $xy^{-1}z$. All the local subgroup
+conditions are preserved by Lemma~\ref{lem:word}. The relevant permutation groups have size at most $(d^2)!$. The same argument
+works for a prescribed action at one role. It works also for bijections
+between different alphabets of equal sizes that are required to
+carry each local relation onto a specified other one. Use arbitrary
+enumerations and note that the possible tuples of bijections are
+closed under $xy^{-1}z$ by composition.
+\item We can discard roles, adding their letters to the colours on
+each scope they meet. This projects each union and preserves
+\eqref{eq:W} by projecting witnesses. For a tuple we first take an
+extension in its original union. More generally one can also apply
+surjections on the individual alphabets and take the images of the
+unions. The images of the viable systems are viable by subdirectness
+and by applying the letter maps to the words. We discard any
+scopes that become empty lists.
+\end{enumerate}
+
+\begin{lemma}[Ordered pairs]\label{lem:ordered}
+Suppose $g(a,b)=(F_b(a),G_a(b))$ is a permutation on a product of
+two finite alphabets and $g^2=1$. Suppose all $F_b$ lie in a
+single odd-order permutation group on the first alphabet, and all
+$G_a$ in such a group on the second. Then $g=1$.
+\end{lemma}
+\begin{proof}
+Colour $(a,b)$ by the orbit of $(a,F_b(a))$ under the first
+group. For $c=G_a(b)$ we have $F_c(F_b(a))=a$, so applying
+$F_c$ to the reversed pair gives the colour at $(a,c)$.
+Every cycle of $G_a$ is odd, so all these orbits are self-reverse.
+No element of an odd-order group can exchange two distinct letters.
+Thus $F_b(a)=a$, and each $G_a$ now squares to identity and is
+itself identity.
+\end{proof}
+
+\subsection{Sections and conditional laws}
+For a list of positions, a gate on $n$ copies acts by a permutation
+of the $n$th power of each alphabet. A section uses one designated
+register as the variable input, fixes the other inputs as anchors,
+and reads the output in the designated register. In a word of
+sections the result of each step is the variable input of the
+next step. When the letters are tuples, the choices of registers
+are the same at all positions and each anchor is a whole tuple.
+The rank of a transformation of a
+finite set is the cardinality of its image. A word of minimum rank
+can be included as a subword to guarantee minimum rank. In particular
+one can minimize ranks simultaneously on a finite list of sets
+by concatenation. Taking a sufficiently large positive power then
+gives an idempotent. For an idempotent $e$, write $e_*$ for pushforward
+of distributions, using the same notation for general transformations.
+
+\begin{lemma}[Two stationary laws]\label{lem:entropy}
+Let a probability law on $A\times C$ be preserved in product by a
+collection of gates. Thus a gate of arity $n$ preserves the product
+of $n$ independent copies. It acts by a permutation of $A^n$
+independent of the letters in $C^n$, and conversely. Work on the
+letters of positive marginal probability on each side.
+Let $P_a$ be the conditional law of $C$ given $a$.
+Take two words of sections with anchors in the joint support, giving
+maps $e,d$ on $A$ and the same map $E$ on $C$. Suppose that $e,E$
+are idempotent and $ed=d$. Then
+\[
+                           P_{e(a)}=P_{d(e(a))}\qquad(a\in A).
+\]
+In particular if $de=d$ then $P_{e(a)}=P_{d(a)}$.
+\end{lemma}
+\begin{proof}
+Write $Q_c$ for the conditional law of $A$ given $c$.
+For a section with $A$ anchors $b$ let $s_b$ be its $A$ map,
+and let $t_y$ be the corresponding map with $C$ anchors $y$. Write
+$P_b$ for the product of the laws at the letters of $b$. Conditioning
+the product identity on all input $A$-letters and taking one output
+marginal gives
+\[
+                 P_{s_b(a)}=\sum_y P_b(y)(t_y)_*P_a.
+\]
+Indeed all output $A$-letters together specify all the input ones.
+The identity with the two sets interchanged also holds. Iterating
+the formula for a word on $A$ gives a single stochastic operator
+on $C$ pushing each input law to the appropriate output law. It
+contains the deterministic map of that word on $C$ with positive
+weight, since the specified anchors are in the joint support.
+
+For any finite stochastic operator, a stationary law is supported
+on closed communicating classes. On each such class all stationary
+laws are proportional, allowing a zero restriction. To see the first
+fact, the set reachable from a point is closed, hence in stationarity
+has no positive incoming mass from outside. This gives a return path
+for every step from the support. For the second, a nonzero stationary
+restriction is strictly positive on the whole class. Subtract from
+one such restriction the largest possible multiple of another,
+retaining nonnegativity. The remaining restriction is stationary
+and has a zero entry, so vanishes.
+
+Put $x=e(a)$ and $x'=d(x)$. Both are fixed by $e$. The two laws
+$P_x,P_{x'}$ are stationary under the operator for the first word
+on $C$, which includes $E$. Each closed class meets $E(C)$, so it
+suffices to prove that their restrictions to $E(C)$ are proportional
+with a single positive constant. Use the second word in the opposite
+direction. Every $Q_c$ with $c\in E(C)$ is stationary under the
+same operator on $A$, which includes $d$. There is such a $c$ with
+$Q_c(x)>0$ since $P_x$ has positive mass on $E(C)$. Thus $x,x'$
+are in the same closed class. This gives a common positive ratio
+between the coordinates $x,x'$ of every $Q_c$ for $c\in E(C)$,
+allowing both to vanish. Multiplying by the marginal masses and
+conditioning in the other direction gives the required proportionality.
+Normalization proves the result.
+\end{proof}
+
+\subsection{Rooted counting}
+
+We use a rooted form of Lov\'asz's homomorphism counting
+argument~\cite{Lov,mc-fj,mc-graph}. A rooted pattern is a sorted
+instance with an ordered list of distinguished variables. We
+count ordinary extensions after prescribing their letters. If
+two lists of letters in a finite sorted template give equal
+counts on every rooted pattern, an automorphism takes one list
+to the other. Indeed use as instance the full diagram, one
+variable per element of each sort and all true tuples as
+constraints. Mark the first list. By inclusion-exclusion over
+identifications within sorts, equality of counts also holds for
+injective maps. Identity gives at least one with the first
+prescription, so there is one with the second. Such a map is an
+automorphism by finiteness. Repeated roots are allowed. The same
+proof works with named colours treated as separate relations.
+
+We will use this argument on the independent square. If two lists
+$s,t$ of letters at the roots are to be interchanged, we must
+compare the prescriptions $(s,t)$ and $(t,s)$. An instance of
+this square is a common pattern with two arbitrary choices of
+colours. Its counts factor, so the required equality is
+\[
+           N_{\mathbf z}(s)N_{\mathbf w}(t)
+                        =N_{\mathbf z}(t)N_{\mathbf w}(s),
+\]
+where $N_{\mathbf z}$ counts extensions in a single copy with
+colour list $\mathbf z$. This holds when the two response vectors
+as functions of the colours are proportional, or when either
+vanishes. To prescribe many interchanges at once, use the whole
+list of their ordered pairs as the roots.
+
+\subsection{Exchanges with controls}
+Take two fixed words of sections of gates of the coloured
+template. Both may draw anchors, with repetitions, from a common
+list of controls. At every role and every local list of control
+letters suppose the resulting maps $e,d$ satisfy
+\[
+                        e^2=e,\qquad d^2=d,\qquad ed=de=d.
+\]
+Call a role with its control list active if $e\ne d$ there. Then
+$d$ has strictly smaller rank, since its image lies inside that of
+$e$ and equality of images would give $de=e$.
+
+\begin{lemma}\label{lem:controlled-exchange}
+There is a conditional gate of two registers that is identity
+at inactive positions, and at each active role with its controls
+exchanges all ordered pairs of letters fixed by $e$ and having
+the same $d$-image.
+\end{lemma}
+\begin{proof}
+Make a new role for each original role and each possible local list of
+control letters. For every scope include every labelling by such lists
+that gives allowed control columns in the union. Retain only active
+positions and add all other positions to the colours, one colour per choice of the old colour and omitted letters.
+
+Consider a pattern of these new scopes, with any identifications at
+equal roles and any list of roots on the retained variables. Before fixing colours, give
+every outside position of each occurrence its own variable. Consider
+the uniform law on assignments with their choices of old colours.
+If no assignments exist then every rooted count for this
+pattern is zero and there is nothing to compare.
+The prescribed control columns give actual assignments with some
+choices of colours, since each shared variable has just one list of
+control letters. For any gate used in the two words, its action on the original letters acts on copies of this law by permutations,
+keeping old colours unchanged, and the same is true on marginalizing
+to the roots and all colours, including the exterior letters. Indeed
+before treating exterior letters as colours, a gate acts by
+a permutation on the registers of each variable individually,
+including each fresh exterior variable. It acts as identity on
+the old colour names. Thus in Lemma~\ref{lem:entropy} we may take
+$A$ to record the roots and $C$ to record the old colours and
+all exterior letters. A control
+used multiple times can use the same assignment each time.
+
+On the exterior letters the maps of the two words agree and are
+idempotent. Apply Lemma~\ref{lem:entropy} to the roots against the
+colours. It follows that the ordinary extension counts for two root
+lists fixed by $e$ and identified by $d$ are proportional as vectors
+over all colours, provided both lists occur. If one never occurs,
+the cross products used below are zero.
+
+In the independent square of this new coloured template, mark each
+pair specified for exchange. The preceding assertion says precisely
+that every rooted counting test has equal counts before and after the
+exchanges. In fact the two choices of colour lists on a common pattern
+give the two sides of the cross-product identity above. Root identifications are respected
+since the proposed partial exchange is injective. For any isolated
+roles one can add a full unary predicate, or choose the exchange
+directly. Inverting identifications in the full diagram now gives an
+automorphism extending these exchanges. With identity at the
+exterior positions this is the required conditional gate.
+\end{proof}
+\subsection{Minimal support and common labels}
+
+Choose an inclusion-minimal support $U$ of an even-order element of
+$G_2$, and give all positions outside it to the colours. This keeps
+an even-order gate and odd order in $G_1$, since all gates of the new
+template extend by identity. No independent square gate of even order
+can have proper support on the retained roles. Their incidence
+hypergraph is connected, since on disconnected components one can
+act separately. There is an involution by taking a power.
+Use the letter graph on the retained roles, joining letters on
+different roles if they occur together in some union tuple. The
+connected components of this graph give a common label $L$, meaning
+the label is the same at all positions of every tuple. Every label
+is represented at each role by connectedness and subdirectness.
+
+Here are two useful facts about this label.
+\begin{enumerate}
+\item On each role identify letters joined by a walk using a
+prescribed path of roles and scopes followed by the reverse of that
+path, allowing different intermediate letters on return. Take the
+equivalence generated by such steps. Across any one edge of the
+role graph the resulting classes match bijectively. Indeed a step
+at an adjacent role can be surrounded by the edge and its reverse,
+and the projections of a union on these two roles are subdirect.
+More explicitly, all neighbours of a single letter on a given
+edge are equivalent via the walk out and back. Transport along
+the edge is unchanged by a generating step at the source, by
+surrounding the step with that edge. The reversed edge defines
+the inverse transport.
+Every cycle of these matchings is identity. For a chosen starting
+letter take a viable system fixing it. Subdirectness forces the
+sets at all the successive roles into the transported classes, so
+the initial class returns to itself. These classes are therefore
+exactly the fibres of $L$.
+\item In a power of the unions, the analogous common label is the
+list of the individual labels. For a step along a path and back in
+one register, each other register can use the same path and retrace
+its letters exactly. Thus the individual fibres are connected even
+when varied one register at a time. In particular every gate induces
+a permutation on lists of labels, by preservation of the union
+powers and their simultaneous occurrences.
+\end{enumerate}
+
+Restriction to a single label gives a template $H^a$ satisfying
+\eqref{eq:W}. The unions are subdirect on their fibres and a viable
+system pinning any one letter or tuple of this label already lies in
+these fibres by propagation. The $H^a$ are pairwise nonisomorphic
+as coloured templates, since an isomorphism and its inverse could
+exchange the fibres in $G_1$.
+
+\begin{lemma}\label{lem:labelreduce}
+If there is more than one label, some $H^a$ has an even-order
+independent square gate.
+\end{lemma}
+\begin{proof}
+Suppose otherwise. Take an involution $g$ of the independent square.
+For any transition of label pairs $(a,b)\to(a',b')$, it maps the
+corresponding product of fibres bijectively to the other product,
+also for every pair of colours separately. Fixing letters in the
+second register gives maps from the $a$- to the $a'$-fibre in the
+first. We claim all these maps are bijective, and likewise in the
+other register.
+
+Follow this transition by the inverse transition, using fresh
+controls from the $b'$-fibre. A singular composite on the $a$-fibre
+would give a conditional independent square gate on $H^a$ exchanging
+at least one unequal pair. Here are details of this variant of
+Lemma~\ref{lem:controlled-exchange}. Use both controls as labels,
+with columns in the unions of $H^b,H^{b'}$. Keep all the roles
+with those lists, even where the composite is injective. For any
+rooted pattern
+the ordinary counts at a root list on the $a$-fibre, normalized over
+the colour lists, are unchanged under the first transition to the
+$a'$-fibre. Indeed take the product with the counts for the control
+root list on the $b$-fibre, which is feasible by the prescribed
+column. For example, writing $s,u$ for the root lists on the
+two input fibres and $s',u'$ for the output lists, the equality is
+\[
+       N^a_{\mathbf z}(s)\,N^b_{\mathbf w}(u)=
+       N^{a'}_{\mathbf z}(s')\,N^{b'}_{\mathbf w}(u')
+                        \quad\text{for all }\mathbf z,\mathbf w.
+\]
+It holds by applying the transition to each variable of the
+pattern. Normalize by the sum over both colour lists and take
+the first marginal.
+The same reasoning applies to the second transition. Thus two root
+lists with the same composite image have proportional response
+vectors whenever both occur. As before, independent square rooted
+counts give an exchange of every such pair, conditional on the two
+controls. Transfer it at the designated role by \eqref{eq:W} on
+$H^b,H^{b'}$. The resulting gate has even order, a contradiction.
+
+All the composites are therefore injective. The same proof in
+reverse gives the other inequality between the fibre sizes. Thus
+each section of the transition gives a bijection. It carries each
+local coloured relation onto its corresponding one for compatible
+controls, since there are also injections in reverse using any
+compatible reverse controls. Transfer to actual simultaneous
+bijections using the word witnesses of $H^b$. Hence $H^a,H^{a'}$
+are isomorphic, so $a=a'$. Likewise $b=b'$. The restriction of $g$
+to a pair $(a,a)$ is identity by the assumption on $H^a$.
+For $(a,b)$ all its sections at any one role lie in projections
+of the odd-order one-register groups of the respective fibres by
+the same transfer. Lemma~\ref{lem:ordered} forces identity here too, a contradiction.
+\end{proof}
+
+Restrict to such a label while there is more than one. An independent
+square gate on this restriction extends by identity at all pairs
+outside the selected label square, since agreement on the label is
+linked throughout a scope. The same holds for a single-register gate.
+Thus minimal support and odd order of $G_1$ persist. The subset of
+letters remaining at every role is the set $A_i$ in the theorem.
+In fact the first label used above was finest, so one such restriction
+already leaves a connected letter graph. Denote the resulting coloured
+template by $H$.
+
+\subsection{Uniform singularity}
+For the rest of the proof use the groups of $H$.
+\begin{lemma}\label{lem:uniform}
+For any gate on any number of registers, designate one register.
+Either all its sections at all roles are permutations or none are.
+At any one role its minimum rank among words of these sections
+is achieved by iterating the section at any one fixed list of
+anchor letters.
+\end{lemma}
+\begin{proof}
+More generally take the comparison in
+Lemma~\ref{lem:controlled-exchange}, with $d$ idempotent. In any
+scope with compatible controls either all roles are active or none
+are. Otherwise transfer the exchange at that scope by \eqref{eq:W}.
+It has even order since the strict rank drop forces an exchanged
+pair, yet is identity on an inactive role, contradicting minimal
+support. Consequently the activity flag is constant over the entire
+template for all control lists of the specified length, by the
+connectedness statement for powers.
+
+First take $e$ identity and $d$ a common idempotent positive power
+of the given section. This proves uniform singularity. For the
+second assertion use several independent lists of controls. Let $e$ be
+the idempotent power of the section with the first list, and $d$
+the idempotent power of $eve$, with $v$ a word with further
+independent controls. Here we may choose as many further lists as
+the length of the desired word. When all the lists agree the section acts on the image of $e$ as a permutation. Consequently $d=e$,
+so there is no activity. The same is true for all choices.
+If a smaller rank than that of $e$ were attainable by some $v$,
+this would be impossible.
+\end{proof}
+
+All sections of an independent square gate which are permutations
+for a given register lie in projections of $G_1$, by transfer on
+the control column and Lemma~\ref{lem:uniform}. An involution
+with permutation sections in both registers would therefore be
+identity by Lemma~\ref{lem:ordered}. Thus some section is singular.
+
+\begin{corollary}\label{cor:nocross}
+The independent square of $H$ has no noncrossing involution.
+\end{corollary}
+\begin{proof}
+Otherwise take a register with a singular section, and at one
+role choose a letter $y$ outside the image of a minimum-rank
+word in the sections of this register of the involution. The
+section with anchor $y$ fixes $y$ and sends no other letter to
+$y$. A power of this section has minimum rank by
+Lemma~\ref{lem:uniform}. But any minimum-rank map sends any
+minimum image onto its whole range, by composing the two maps.
+The image missing $y$ cannot be sent onto a set containing $y$
+by that power.
+\end{proof}
+
+\section{Splitting the registers}\label{sec:splitproof}
+
+We continue the proof of Theorem~\ref{thm:tapes} on the template
+$H$ of Section~\ref{sec:exchange}. Its independent square has an
+involution. We now use gates of arbitrary arity. These gates can
+be composed, expanded by identity on fresh registers and conjugated
+by arbitrary permutations of registers, since the colours are already
+tested in every order. A register permutation alone need not preserve
+the colours.
+
+The argument starts with a gate acting as a swap on some blocks
+of letters at a single role. We compare different ways of composing
+that gate on many registers. Two compositions moving the blocks in
+the same way have tightly constrained differences. These constraints
+will identify the letters' two coordinates, first locally and then
+on all scopes at once.
+
+\subsection{Minimum kernels}
+Choose a square involution. At one role $i_0$ with a singular section choose a minimum-rank
+idempotent $d_0$ in the monoid of sections of all gates of all
+arities. Express it by a word with prescribed anchors and take a
+common idempotent positive power of that word, now allowing the
+anchors to vary. Apply Lemma~\ref{lem:controlled-exchange} with
+$e$ identity, then transfer at $i_0$ with the prescribed anchors.
+We have a single gate $h\in G_2$ that swaps all pairs from each
+kernel block of $d_0$ at $i_0$.
+
+Write $D=A_{i_0}$ for this paragraph and $M$ for the monoid
+just used there. Thus for every kernel block $C$ of $d_0$,
+\begin{equation}\label{eq:matched}
+             h_{i_0}(a,b)=(b,a)\qquad (a,b\in C).
+\end{equation}
+We will use the following uniformity of minimum kernels within
+one alphabet.
+\begin{lemma}\label{lem:minblocks}
+At this role, let two letters be in the same class if they
+are connected by the steps of $M$, ignoring orientation.
+Every step has a return path. On any such class all kernel blocks
+of all minimum-rank maps have the same cardinality.
+\end{lemma}
+\begin{proof}
+A gate with uniformly random independent letter anchors gives
+a doubly stochastic transition matrix, since the gate is a
+permutation of the whole alphabet power. Take a positive mixture
+of finitely many such choices of gates and designated registers
+that includes every section as a possible step. Finiteness of the
+alphabet permits this. As in Lemma~\ref{lem:entropy} the stationary
+uniform distribution gives return paths. On a given class $B$
+the walk is irreducible and doubly stochastic.
+
+All maps preserve each class. Two minimum-rank maps have equal
+image sizes on $B$, say $r$, since their composition in either
+order still has minimum rank and cannot increase any of these
+sizes. Each minimum image on $B$ meets each minimum kernel block
+there exactly once, again by composition. The random step acts
+on these minimum images, carrying them to minimum images without
+identifications. Take a stationary distribution on this finite
+collection, for example by taking a limit point of arithmetic
+averages of successive distributions. Its point inclusion
+probabilities are stationary under the walk on $B$. Therefore
+they are constant, equal to $r/|B|$. For the constancy, a maximum
+of a stationary vector of a doubly stochastic irreducible chain
+propagates to all predecessors. Summing the inclusion probabilities
+on any minimum kernel block gives one. Its size must be $|B|/r$.
+\end{proof}
+
+\subsection{Updating one register at a time}
+
+Let $\mathcal K_n\le G_n$ consist of all gates fixing $C^n$
+pointwise for every block $C$ of $d_0$ at the single role $i_0$.
+This definition puts no separate restriction on any other role.
+\begin{lemma}\label{lem:closed}
+Every section of every member of $\mathcal K_n$ is a permutation
+of its alphabet. For any one register, retaining only its update
+and leaving the other registers unchanged again gives an element
+of $\mathcal K_n$.
+\end{lemma}
+\begin{proof}
+Fix a gate and a designated register. For $n=1$ the assertions are immediate. For $n\ge2$ consider first the role $i_0$. Suppose the monoid of these
+sections has a rank drop, and take a letter $y$ outside some minimum
+image in this monoid. The section $f$ with all its anchors equal to
+$y$ fixes the block $C$ of $y$ pointwise. Since $d_0 f$ has
+minimum rank in the \emph{full} monoid $M$, the block containing
+$y$ in its kernel has size $|C|$ by Lemma~\ref{lem:minblocks}.
+It already contains $C$. Thus no other letter is sent to $y$ by
+$f$, and the same is true of its powers. No such power attains the
+minimum rank in the monoid of the designated sections. Otherwise
+it would be injective on the minimum image missing $y$, and map
+that image onto its whole range, including $y$. This contradicts
+Lemma~\ref{lem:uniform}. Thus the sections here are permutations,
+and by the same lemma they are permutations at every role.
+
+Updating just the designated register is consequently a bijection.
+It preserves each independent product since that output register
+still satisfies its own colour, and the other registers have not
+changed. The fixed-point property on each $C^n$ is retained.
+\end{proof}
+
+Call such an update of just one register a shear. Its inverse is
+also a shear. Placing $h$ or $h^{-1}$ on two registers normalizes
+$\mathcal K_n$, since these gates permute each $C^n$ setwise.
+A circuit is a composition of these two-register gates on chosen
+ordered pairs of registers. Its \emph{routing} is the permutation
+of the register indices given by composing the associated
+transpositions, following each original index to its destination.
+On each $C^n$ the action of the circuit is precisely this reordering
+by~\eqref{eq:matched}. Hence two circuits with the same routing
+differ by postcomposition with an element of $\mathcal K_n$.
+
+\subsection{How one control letter can affect an update}
+
+Work at any one role with alphabet $D$. On the ordered pairs of
+distinct letters put an arrow
+\[
+                         (a,b)\longrightarrow(c,d')
+\]
+if in some shear from any $\mathcal K_n$, changing just one
+control letter from $a$ to $b$ changes the updated letter from
+$c$ to $d'$. The control is in a register different from the one
+updated. Its other inputs, including the original letter in the
+updated register, are fixed for the comparison.
+
+This arrow relation is transitive. Use the first shear to compute
+the control for the second shear on fresh registers, then undo the
+first shear. All other inputs of the two shears can be kept
+separate. The composite is a shear, since the second shear changes
+only a fresh target. It gives the composed arrow. There is no
+self-arrow. Indeed such a shear sends the two inputs
+$(a,z),(b,z)$ at its control and target to $(a,a),(b,b)$,
+with the same other letters in both cases. Now invert that shear
+with the roles of the two registers exchanged, by conjugation
+with their transposition. The composite, in $\mathcal K_n$, sends
+the two selected inputs to $(z,a),(z,b)$. This contradicts
+injectivity in the first register in Lemma~\ref{lem:closed}.
+Thus the arrow relation is acyclic.
+
+Set $\theta_0$ to equality on $D$. Recursively, $a\mathrel{\theta_{j+1}}b$
+if every comparison of the above kind, varying just the control
+from $a$ to $b$, gives updated letters related by $\theta_j$.
+Each $\theta_{j+1}$ is an equivalence, an intersection of inverse
+images of $\theta_j$. They form an increasing sequence which reaches
+the universal equivalence, since for unequal letters membership at level $j$ is equivalent to the absence of
+a path of $j$ arrows starting at the ordered pair.
+
+All these equivalences are compatible with $h,h^{-1}$ and every
+member of every $\mathcal K_n$. For positive levels, vary one
+input from $a$ to $b$ with $a\mathrel{\theta_{j+1}}b$. To test a
+change in one output, use that output as the control in an arbitrary
+shear on fresh registers, and undo the gate being tested. The
+composite is a shear in the enlarged $\mathcal K$ by normalization.
+Its change at the fresh target is in $\theta_j$, proving the claimed
+$\theta_{j+1}$ comparison at the chosen output. Varying one input at a
+time proves compatibility. In particular all these gates induce
+permutations at each level.
+
+\subsection{Splitting two successive levels}
+
+Fix a $\theta_{j+1}$-class, regarding its $\theta_j$-classes as its individual
+points. We will call this a cell, and work simultaneously with
+all cells at this level. On a given product of cells, a gate in
+$\mathcal K_n$ acts on the points by individual bijections to
+the output cells. Indeed retain just one update, as permitted by
+Lemma~\ref{lem:closed}. By the definition of $\theta_{j+1}$, the output
+point in the updated register is independent of every other point
+within its cell. The induced map between products is a bijection,
+hence each of the separate maps is bijective.
+
+Consider a circuit of routing $\pi$. With input cells fixed, varying
+only the input point at $i$ can affect output points only at $i$
+and $\pi(i)$. For an output $l$ outside those two positions, use a
+different circuit with the same routing. First bring $\pi^{-1}(l)$
+directly to $l$ by one gate, or use no gate if it is already there.
+Then complete the routing on the other registers without touching $l$.
+This output is independent of the change at $i$. Postcomposition by
+the gate in $\mathcal K_n$ relating the two circuits cannot change
+that conclusion, by the preceding paragraph.
+
+On each cell $A$ define two quotients $V_A,W_A$ of its points.
+Compare two points by applying one gate $h$ or $h^{-1}$ with
+arbitrary other input point, using either position for the compared
+inputs. For $V_A$ require equality of the output points in the
+\emph{same} register in all these tests. For $W_A$ require it
+in the \emph{other} register. Together these two quotients separate
+the points by injectivity of the gate.
+
+For a transition by $h$ or $h^{-1}$ from $A\times B$ to
+$C\times E$ at this level, the first output's $W_C$ coordinate
+does not depend on the first input point. Indeed to test this
+coordinate use a further gate with a fresh third register and
+read the third output. The first input index was routed to the
+second register and stays there. The third output therefore cannot
+detect its variation. The first output's $V_C$ coordinate likewise
+does not depend on the second input point. In the same two-step
+test the second input index is routed to the third register, so
+the first output cannot detect variation at the second.
+The analogous assertions hold at the second output.
+
+Consequently $V_C$ is a function only of $V_A$, and $W_C$ only of
+$W_B$, using also the definitions of those two input quotients.
+The two functions are onto, since the transition between products
+of cells is onto. They can be varied independently. Thus the points
+of $C$ are the full product $V_C\times W_C$. Every cell can be
+an output cell, so this holds for all of them. The original bijection
+on the product of cells now consists of four individual bijections
+\[
+               V_A\to V_C,\qquad W_A\to W_E,\qquad
+               V_B\to V_E,\qquad W_B\to W_C .
+\]
+These bijections may depend on the two input cells.
+
+\subsection{Excluding involutions on three registers}
+
+At this point we can prove the second exclusion in
+Theorem~\ref{thm:tapes}. In place of $\mathcal K_n$ consider the
+subgroups of $G_n$ fixing all lists with at most one exception
+to a constant list, at every role. Every section with all anchors
+equal is identity. By Lemma~\ref{lem:uniform} all sections are
+permutations. The groups are closed under expansion to more
+registers, conjugation by register permutations and individual
+updates. They therefore admit the acyclic arrow argument just
+given, up to and including the assertion of individual bijections
+on cell points. In this application use only these groups,
+without $h$ or the routing argument.
+
+Every section at a role lies in a projection of $G_1$ by word
+substitution using \eqref{eq:W}. In particular all sections have odd order.
+If a gate in these subgroups squares to identity, start with the
+universal quotient and descend the levels. Once the gate fixes
+all names, each of its individual bijections on cell points squares
+to identity. It is also induced by a section preserving that cell,
+so has odd order and must be identity. This proves identity at
+every level. A cube involution fixing all repeated triples would
+belong to these subgroups and is therefore excluded.
+
+\subsection{Two coordinates on the full alphabet}
+
+Return to $h$ and the levels for $\mathcal K_n$. At any one
+role use $D$ for its current alphabet $A_i$. Fix any $t\in D$
+and write $h_i(x,y)=(F(x,y),G(x,y))$.
+Consider the transformations
+\[
+                p(x)=F(x,t),\qquad q(x)=G(x,t).
+\]
+Take a common sufficiently large exponent $N$ on all roles so
+that $e=p^N$ and $f=q^N$ are idempotents, with every trajectory
+already on its eventual cycle at time $N-1$. We claim that
+\begin{equation}\label{eq:erase}
+  x\longmapsto(e(x),f(x))\text{ bijects }D
+              \text{ onto }e(D)\times f(D),\qquad
+  x\longmapsto F(e(x),f(x))\text{ permutes }D .
+\end{equation}
+
+Prove the two assertions on successive quotients from the universal
+one down to equality. Suppose they hold on $D/\theta_{j+1}$, the set of
+cell names. At the finer level $D/\theta_j$ the map $p$ takes the
+$V$ coordinate bijectively to the next cell's $V$ coordinate and
+resets the $W$ coordinate to a value depending only on the current
+cell name. The map $q$ transports $W$ bijectively and resets $V$.
+For $e$, the last reset value depends only on the final cell name,
+since the preceding cell name is its unique predecessor on the
+eventual cycle of $p$ on names. Thus in each cell in the image
+of $e$, that image consists of the entire $V$ coordinate at a
+single $W$ value. For $f$ it consists of the entire $W$ coordinate
+at a single $V$ value. The inductive bijection on names and the two
+independent bijections on these coordinates prove the finer product
+bijection. The diagonal map in~\eqref{eq:erase} sends cell names
+bijectively to cell names by induction, and inside them it takes the
+two coordinates by individual bijections. This proves both assertions.
+
+Write $e_t,f_t$ for these idempotents. For any letters $u,t$ the
+restrictions
+\[
+ e_u\colon e_t(D)\longrightarrow e_u(D),\qquad
+ f_u\colon f_t(D)\longrightarrow f_u(D)
+\]
+are bijective. Apply the same induction. On the cell names these
+restrictions are bijections by induction. Within each reached
+cell the surviving coordinate is mapped bijectively and the other
+one is reset to the unique value for the new image.
+
+We record the effect on a single scope. Take $t\in Q_R$ on that
+scope and apply the maps using its entries at their respective
+roles. The tuple map $e_t$ preserves each $R_z$. The map $f_t$
+sends $Q_R$ into any chosen colour containing $t$, since each step
+uses $t$ as the second input. Thus the permutation
+$x\mapsto F(e_t(x),f_t(x))$ preserves every $R_z$, and its inverse
+does too. Under the product encoding of~\eqref{eq:erase} we have
+\[
+                          R_z=e_t(R_z)\times f_t(Q_R).
+\]
+Indeed for $x\in R_z$, $y\in Q_R$ one has
+$F(e_t(x),f_t(y))\in R_z$. Applying the inverse diagonal permutation
+gives the unique point encoded by $(e_t(x),f_t(y))$.
+
+\subsection{Consistent choices across scopes}
+
+At each role write $s_t(x,y)$ for the unique point with coordinates
+$(e_t(x),f_t(y))$. At a scope with compatible anchors, this operation
+takes any input from $R_z$ and any input from $Q_R$ into $R_z$.
+There need not be a simultaneous choice of anchor tuple on all
+scopes. We remove the dependence on anchors by a sequence of
+changes of coordinates. At each role define $\gamma(t,u)$ to send
+$x$ to the unique point with coordinates under $u$ equal to
+\[
+                       (e_u(e_t(x)), f_u(f_t(x))).
+\]
+It is a permutation by the bijections just proved, and transports
+the product coordinates under $t$ to those under $u$. In particular
+it carries $s_t$ to $s_u$ by conjugation. At any scope with two
+compatible anchor columns these permutations preserve each $R_z$.
+Indeed $e_t$ preserves each colour, $f_t$ sends $Q_R$ into $Q_R$,
+and we may apply the product splitting for $u$.
+
+For a chosen role take a word solution attaining some generator $[u]$
+there. At every role substitute the word of that role for the second
+input of $\gamma(t,-)$, evaluating in the permutation group.
+Write the result as $\lambda(t)$. This preserves the local colours
+for every compatible first column, by word substitution. Replace
+$s_t$ by its conjugate by $\lambda(t)$ and $\gamma(t,u)$ by
+\[
+                 \lambda(u)\gamma(t,u)\lambda(t)^{-1}.
+\]
+All the assertions about transporting the operations and preserving
+the coloured relations hold again. At the selected role the operation
+is now constant in $t$, since the substitution there gives exactly
+$\gamma(t,u)$. At every earlier role where the operation was
+already constant, all the current transports stabilize that operation,
+so the group words evaluated there stabilize it too. Proceed through
+all roles.
+
+Each final operation now takes the first coordinate of
+one input and the second coordinate of the other in some fixed
+encoding $A_i=C_i\times B_i$. Indeed it is conjugate to a splice
+$s_t$, and we may use the transported encoding at any one letter.
+For any scope choose any compatible anchor column. The final
+operation sends $R_z\times Q_R$ into $R_z$, since all the changes
+were by colour-preserving permutations at compatible columns.
+It follows that $R_z$ is the product of its projection on the $C$
+coordinates and the projection of $Q_R$ on the $B$ coordinates.
+The latter is independent of the colour, with full individual
+projections by subdirectness of the union. At $i_0$ the second factor is nontrivial. We could
+take $t$ there in a nonsingleton block of $d_0$, where $G(-,t)$
+fixes the block. The sizes are independent of $t$, and subsequent
+changes are conjugations. Swapping the second factors alone gives
+a gate in $G_2$, hence all second factors must be nontrivial by
+minimality. This proves the first two assertions of
+Theorem~\ref{thm:tapes}.
+
+The system on these second factors inherits \eqref{eq:W} by projection.
+Any of its power gates extends by identity on the other coordinates
+to an independent gate on $H$.
+Thus the second factors have no simultaneous involution.
+Together with Corollary~\ref{cor:nocross} and the cube argument,
+this proves Theorem~\ref{thm:tapes}.\hfill$\square$
+
+\section{An involution from a Mal'tsev operation}\label{sec:involution}
+
+We finish with the algebraic fact used in Section~\ref{sec:factor}.
+A congruence is an equivalence respected by the operation.
+Congruences permute. In fact if $a\,\alpha\, b\,\beta\, c$, then
+$a\,\beta\,m(a,b,c)\,\alpha\,c$ by the two identities. Their
+meet is intersection and their join is the equivalence generated
+by their union.
+
+A polynomial of an algebra here is a term with constant parameters
+from that algebra. We need an involution given by a polynomial,
+so that it acts coordinatewise on a set of solutions.
+\begin{theorem}\label{thm:polyinvol}
+Let $A$ be a nontrivial finite set with a \Malt\ operation $m$.
+Some unary polynomial using $m$ and constants from $A$ is a permutation
+of order two.
+\end{theorem}
+\begin{proof}
+Use induction on $|A|$. Choose a minimal nonzero congruence $\alpha$,
+writing zero for equality. Say that $\alpha$ satisfies the affine law
+if, for every polynomial $t$ in two blocks of variables, whenever
+$x,x'$ and $y,y'$ are related coordinatewise by $\alpha$,
+\begin{equation}\label{eq:afflaw}
+       t(x',y)=m\bigl(t(x',y'),t(x,y'),t(x,y)\bigr).
+\end{equation}
+
+\emph{The affine case.}
+Make any $\alpha$-block into an abelian group by choosing an origin
+$0$ and defining $x+z=m(x,0,z)$. Indeed $0$ is a two-sided identity.
+Every polynomial on this block with $t(0,0)=0$ splits by
+\eqref{eq:afflaw} as $t(x,0)+t(0,y)$ and, interchanging the blocks of
+variables, in the opposite order too. Apply this to $x+y$ for
+commutativity and to $(x+y)+z$, separating off $x$, for associativity.
+Splitting $m$ gives $m(x,y,z)=x+m(0,y,0)+z$, so $m(0,y,0)$ is the
+inverse of $y$. Every unary polynomial $f$ taking the block to itself
+is affine there since the law gives
+$f(x+y)=f(x)-f(0)+f(y)$.
+
+For $a\,\alpha\,b$ the polynomial $r(x)=m(x,a,b)$ is a translation
+on every block. Use \eqref{eq:afflaw} on $m(x,a,y)$ with the reference
+inputs $0,a$ to get $r(x)=m(x,0,r(0))$. If some block has even size,
+choose $a,b$ so the translation there has order two. Then $r$ is a
+permutation of even order, and a power has order two.
+
+Suppose all blocks have odd size. If some nonbijective unary polynomial
+induces identity on the quotient by $\alpha$, take an idempotent
+positive power $e$ of it, possible by finiteness. On each block
+$m(e(x),x,e(x))=2e(x)-x$ is an involutory affine map. Indeed applying
+$e$ to this expression gives $e(x)$ by affineness and idempotence.
+It is nonidentity on a block on which $e$ is nonbijective, since
+doubling is invertible. Otherwise every polynomial inducing identity
+on the quotient is bijective. The quotient must be nontrivial by
+considering constant maps. Lift the parameters of an involution given
+by induction on the quotient. The resulting polynomial squared induces
+identity on the quotient. Thus the polynomial is a permutation and
+has even order. Take a power as before.
+
+\emph{The nonaffine case.}
+First note that if $e:P\to A$ is a surjective homomorphism of
+\Malt\ algebras and congruences $X,Y$ of $P$ have images containing
+$\alpha$, then the image of $X\wedge Y$ contains $\alpha$. Images
+are congruences by permutability with the kernel. Otherwise by
+minimality the image of $X\wedge Y$ would meet $\alpha$ in equality.
+Lift the inputs $x,x'$ of \eqref{eq:afflaw} along $X$ and the inputs
+$y,y'$ along $Y$, and lift the parameters of $t$ arbitrarily. In $P$
+the two sides of \eqref{eq:afflaw} agree modulo $X$ and modulo $Y$
+by the two \Malt\ identities. Their images are $\alpha$-related,
+hence equal, contradicting failure of the affine law. The observation
+holds also for finite nonempty meets by iteration.
+
+Let $P$ be the algebra of all unary polynomials on $A$ with pointwise
+$m$. Evaluation $e_c$ at any $c$ is surjective by the constant maps.
+The $e_c$-image of the kernel of $e_d$ is the congruence generated by
+$(c,d)$. It contains this pair by using identity and constant $d$,
+and is contained in any congruence relating $c,d$ because polynomials
+preserve congruences.
+
+Let $\kappa$ be the join of all congruences not containing $\alpha$.
+We claim that $\alpha\wedge\kappa$ is zero. Otherwise choose distinct
+$c,d$ related by both. In $P$ intersect agreement modulo $\alpha$
+at every position with the kernel of $e_d$. Both of these congruences
+have $e_c$-image containing $\alpha$, so their intersection also does.
+Yet two polynomials everywhere $\alpha$-related and equal at $d$ must
+agree along any chain from $d$ to $c$ of steps in congruences not
+containing $\alpha$. At a step in such a congruence $\beta$ the two
+new values are $\beta$-related to their common previous value, hence
+equal by $\alpha\wedge\beta=0$. This is a contradiction.
+
+Now choose distinct $c,d$ related by $\alpha$. In $P$ intersect agreement
+modulo $\alpha$ everywhere with the kernels of $e_a$ for all $a$
+outside the $\kappa$-class of $c$. The first congruence has $e_c$-image containing $\alpha$ by constant maps. Each kernel also does by the definition
+of $\kappa$. Thus their intersection has image containing
+$\alpha$ as well.
+There are polynomials $f,g$ agreeing outside this class, everywhere
+$\alpha$-related, with $f(c)=c$ and $g(c)=d$. Then
+$h(x)=m(x,f(x),g(x))$ is identity outside that class, sends $c$ to
+$d$ and is pointwise $\alpha$-related to identity. Since it preserves
+$\kappa$, it maps the $\kappa$-class of $c$ to that of $d$ by the
+unique matching along $\alpha$. This matching is a bijection by
+permutability and the zero meet. Form the reverse map $h'$ the same
+way. Now $m(h(x),x,h'(x))$ exchanges the two classes and fixes the
+rest, as desired.
+\end{proof}
+
+\begin{corollary}\label{cor:subdirect}
+Suppose all constraints of a finite instance are preserved by
+rolewise \Malt\ operations, with a consistent operation at every
+variable. If every value at every variable occurs in a solution,
+and some variable has at least two values, then the instance has
+a simultaneous local involution.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:polyinvol} to the solution algebra. Using the
+entries of the parameter solutions gives one unary operation per
+variable. Since the projections are onto, these operations square to
+identity everywhere. At least one is nontrivial. Each local constraint
+is preserved because the parameters are solutions and the \Malt\
+operations preserve that constraint. This requires no extendibility
+of every tuple in each individual constraint.
+\end{proof}
+
+\small
+\bibliographystyle{../linkedtitles}
+\bibliography{../references}
+\end{document}
