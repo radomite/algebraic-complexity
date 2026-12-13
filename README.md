@@ -52,7 +52,7 @@ Using the framework of Curticapean, Dell and Marx, this note settles the prime c
 
 ### [Subgraph detection for regular patterns](https://github.com/radomite/algebraic-complexity/blob/main/patterns/subgraph-decision.pdf)
 
-Consider any recursively enumerable class of regular patterns, with pattern size as the parameter. Detecting a copy as a subgraph is fixed-parameter tractable if the class has bounded treewidth and W[1]-complete otherwise. The general treewidth conjecture for embeddings remains open.
+Subgraph detection for regular patterns is fixed-parameter tractable at bounded treewidth and W[1]-complete otherwise. The dichotomy extends to certain subdivisions, for which approximate counting also reduces to ordinary detection.
 
 ### [Parameterized sparse patterns](https://github.com/radomite/algebraic-complexity/blob/main/patterns/sparse-patterns.pdf)
 

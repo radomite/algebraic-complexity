@@ -2,7 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
 \usepackage[margin=.96in]{geometry}
-\usepackage{xcolor,tikz}
+\usepackage{xcolor,tikz,needspace}
 \usetikzlibrary{arrows.meta}
 \definecolor{ink}{HTML}{123D60}
 \definecolor{accent}{HTML}{006666}
@@ -118,10 +118,11 @@ minimum degree, maximum degree and maximum number of common neighbors
 of two distinct vertices, respectively. We set $\mu(K_1)=0$.
 A surface triangulation means the graph of a finite simplicial
 triangulation of a connected closed surface, possibly nonorientable.
+A graph is a \emph{core} if every endomorphism is an automorphism.
 
 \begin{theorem}\label{thm:ordinary}
 Let $\cH$ be a recursively enumerable class of graphs. Fix constants
-$\Delta$ and $g$. Consider the connected components $P$ occurring in
+$\Delta$, $g$ and $C\ge1$. Consider the connected components $P$ occurring in
 members of $\cH$ that meet at least one of the following conditions.
 \begin{enumerate}
 \item\label{it:regular} $P$ is regular.
@@ -134,6 +135,10 @@ each remaining edge by a path of length at least four. All new path
 interiors are disjoint.
 \item\label{it:surface} $P$ is a surface triangulation of Euler genus
 at most $g$ with $\Delta(P)\le\Delta$.
+\item\label{it:lengths} $P$ is a subdivision of a graph $R$ with
+$3\le\delta(R)\le\Delta(R)\le\Delta$. The longest replacement path
+has length at most $C$ times the shortest. The spanning subgraph
+of $R$ formed by the edges of shortest replacement length is a core.
 \end{enumerate}
 If these components have unbounded treewidth, then $\Emb(\cH)$ is
 $\W$-complete. The same conclusion holds if there are bipartite
@@ -146,10 +151,72 @@ without four-cycles and with degrees between four and $\Delta$.
 In~\ref{it:cycles} the lengths can be chosen independently, with
 arbitrarily large ratios. The density condition includes any positive
 constant density, even when the ratio of the two side sizes is unbounded.
-All reductions in this note are deterministic FPT many-one reductions.
+In~\ref{it:lengths} even the shortest length may grow without bound.
+For example, the shortest edges can form a spanning odd cycle.
+All claims of $\W$-hardness for detection use deterministic FPT
+many-one reductions.
+
+\paragraph{Counting with detection queries.}
+Write $D_H(Y)$ for the bit $H\into Y$. The number of copies of $H$
+in $G$ is
+\[
+  N_H(G)=\frac{\operatorname{inj}(H,G)}{|\operatorname{Aut}(H)|},
+\]
+where the numerator counts the injections preserving edges. One set of
+vertices can support many copies. For instance, $K_6$ has sixty copies
+of $K_{2,3}$ on just six vertex sets.
+
+A relative estimate must return zero when there is no copy. Can detection in turn give a relative
+estimate? For bounded treewidth Arvind and Raman \cite{detect-ar}
+gave a randomized approximation scheme. In general there is a reduction
+of Dell, Lapinskas and Meeks \cite{DLM} to \emph{colorful} detection.
+Such a query asks for a witness meeting each of several specified
+disjoint sets once. The distinction between ordinary and multicolor problems matters here
+\cite{detect-meeks}. The oracle in our problem receives only a graph
+$Y$. In particular it cannot be told which vertex of $H$ should go to
+which part of $Y$.
+
+If the pattern can change, Theorem~\ref{thm:main} already helps.
+On a regular class of unbounded treewidth the colorful query reduces
+to $\Cli$ by compatibility of assignments, and $\Cli$ reduces to
+detection on the class. The second reduction can choose a much
+larger pattern. We ask when one can keep \emph{the very pattern
+whose copies we want to count}. We also ask what happens if one
+can only delete vertices of the given host.
+
+\Needspace{16\baselineskip}
+\begin{theorem}\label{thm:count}
+Fix the bounds in Theorem~\ref{thm:ordinary} and a constant $w$.
+\begin{enumerate}
+\item\label{it:estimate}
+Suppose every component of $H$ is a core, has treewidth at most $w$
+or satisfies~\ref{it:lengths} of Theorem~\ref{thm:ordinary}.
+Given $G$ explicitly and access to $D_H$, one can estimate $N_H(G)$
+within relative error $\varepsilon$ with probability at least $2/3$
+in time $f(|H|)(|G|+1)^{O(1)}\varepsilon^{-O(1)}$, for
+$0<\varepsilon<1$. Every query uses the original pattern $H$.
+\item\label{it:hidden}
+Suppose instead that the vertices of $G$ are known but its edges are
+hidden, with access only to $D_H(G[U])$ for vertex subsets $U$.
+Already for $H=K_h$, $h\ge3$, a factor-two estimate with failure
+probability at most $1/10$ needs
+$\Omega_h(n^{\lfloor h^2/4\rfloor/h})$ queries in worst-case
+expectation on $n$ vertices. The bound holds even with the promise
+that the count is positive.
+\end{enumerate}
+\end{theorem}
+
+The time in~\ref{it:estimate} includes constructing all queries and
+charges one unit per oracle answer. The exponent in~\ref{it:hidden}
+matches that for arbitrary hidden $h$-uniform hypergraphs
+\cite{detect-dlm-ind}. In the explicit model the clique test can
+be made colorful by deleting edges within colors. In the subdivision example of
+Section~\ref{sec:lengths} the ordinary core is just one edge.
+There we use exact lengths to force some paths to check constraints
+even though others can take detours.
 
 \paragraph{Proof plan.}
-We first prove~\ref{it:regular}. An ordinary copy might use several
+We first prove Theorem~\ref{thm:ordinary}\,\ref{it:regular}. An ordinary copy might use several
 representatives of one vertex and skip others. Section~\ref{sec:double}
 turns such a repetition into a larger set of vertices with almost
 identical neighborhoods in the pattern itself. When many such vertices
@@ -165,9 +232,16 @@ about a copy. We count missing neighborhoods in
 Section~\ref{sec:incidence}, account for the lengths of paths in
 Section~\ref{sec:cycles}, and allow repeated vertices throughout the
 reduction for surfaces in Section~\ref{sec:surface}.
-Section~\ref{sec:transfer} gives ways of passing to larger patterns.
-We return to the role of prescribed vertex classes in
-Section~\ref{sec:cover}.
+After two transfers to larger patterns in Section~\ref{sec:transfer},
+we ask which constraints can be recovered from \emph{every} copy.
+Section~\ref{sec:pieces} reuses the choice of a marking from
+Section~\ref{sec:images} to answer this for one construction.
+Section~\ref{sec:lengths} uses exact lengths to prove Theorem~\ref{thm:ordinary}\,\ref{it:lengths}.
+The same constraints implement the colorful queries for
+Theorem~\ref{thm:count} in Section~\ref{sec:estimate}.
+Section~\ref{sec:deletequeries} examines the limits of deletion
+queries. In Appendix~\ref{sec:cover} we change the input by prescribing
+domains on a vertex cover.
 
 \section{Encoding a clique}\label{sec:prelim}
 
@@ -337,7 +411,9 @@ There is no section since neither representative of $y$ sees both
 $p$ and $q$. But $(p,q,x_0,z_0,x_1)$ is a copy in the order
 $(p,q,x,z,y)$. The image of $y$ needs only two edges, so the value
 at $x_1$ need not appear at $z$. This example concerns the inference
-from copies to sections in a graph with given types.
+from copies to sections in a graph with given types. We return to
+this example in Section~\ref{sec:lengths}. The copy still has to
+realize certain constraints on a smaller graph.
 
 \subsection{A smaller model inside a repeated region}
 
@@ -1354,7 +1430,9 @@ one additional value are needed at any position. With domain sizes
 at most $(n+1)^2$, the construction is FPT. This proves
 Theorem~\ref{thm:ordinary}\,\ref{it:cycles}. The lower bound four on
 matching lengths was needed only at marked edges, where both arms
-must have interior vertices.
+must have interior vertices. In Section~\ref{sec:lengths} we take
+a different approach. Some routes can then pass through extra
+representatives, provided enough others are forced.
 
 \section{Triangulations and repeated positions}\label{sec:surface}
 
@@ -1427,6 +1505,43 @@ if necessary, and add the at most $cg$ reserved vertices to every
 bag. This proves the bound.
 \end{proof}
 
+\subsection{Choosing a marking before assigning values}\label{sec:images}
+
+We isolate an argument used here and again for the paths in
+Theorem~\ref{thm:ordinary}\,\ref{it:lengths}. The problem is that
+the positions singled out in the host may pick out a different
+set of vertices in a copy. We can choose the positions so that
+every such change admits a map back.
+
+Consider finitely many markings $U$ on a finite set $\Omega$, each
+with an active subset $A_U$. Give each active set the same list of
+relation symbols and arities, interpreted on that set. An
+\emph{arrow} $f:U\to V$ is an allowed map $\Omega\to\Omega$ sending
+$A_U$ into $A_V$ and preserving these relations. We may impose
+further conditions, such as being an endomorphism of a graph on
+$\Omega$, provided identities are allowed and arrows compose. A relation on sets of a given size can be represented
+by taking all orderings of the sets as tuples.
+
+\begin{lemma}\label{lem:images}
+Choose a marking $T$ in a source strongly connected component of
+the directed graph of arrows. There is an arrow $r:T\to T$ of
+minimum image size on $A_T$ fixing $K=r(A_T)$ pointwise. Every
+$f:U\to T$ admits a return arrow $g:T\to U$. For any such $g$,
+\[
+           (r\circ f\circ g)|_K
+\]
+is an automorphism of the relations restricted to $K$.
+\end{lemma}
+
+\begin{proof}
+A minimum map permutes its image on $A_T$, since otherwise its
+square has smaller image. Take a power fixing that image. A return
+path exists by the choice of the source component and composes to
+an arrow. If the displayed map were noninjective, $r\circ f\circ
+g\circ r$ would have smaller image on $A_T$ than $r$. A permutation
+preserving each finite relation permutes its tuples.
+\end{proof}
+
 \subsection{Following decreasing levels}
 
 Fix $\Delta,R,c,g,L$. On a component $P$ satisfying the degree and
@@ -1485,38 +1600,29 @@ an arrow $f:U\to V$. Reading the value at each active source vertex
 satisfies the constraint on the image of every active edge.
 
 \paragraph{Choosing a marking.}
-Take a marking $T$ in a source strongly connected component of the
-finite directed graph of admissible markings and arrows. For any
-$f:U\to T$ there is a return arrow $h:T\to U$, since a directed
-path composes to an arrow. Let $A$ be the active graph of $T$.
-It has large treewidth by Lemma~\ref{lem:delete}.
-
-Choose an arrow $r:T\to T$ minimizing the size of the image of the
-active vertices. Put $K=A[r(V(A))]$. By replacing each vertex of a
-bag of a tree decomposition of $K$ by its preimage under $r$ we get
+Apply Lemma~\ref{lem:images} to the admissible markings, with
+adjacency on the active graph as the relation. Let $A$ be the
+active graph of the resulting $T$. It has large treewidth by
+Lemma~\ref{lem:delete}. Set $J=A[K]$ for $K=r(V(A))$.
+Replacing each vertex in a bag of a tree decomposition of $J$ by
+its preimage in $A$ gives
 \[
- \tw(A)+1\le q(\tw(K)+1).
+                 \tw(A)+1\le q(\tw(J)+1).
 \]
-Thus $K$ has unbounded treewidth over the selected components. The
-order of these choices matters. We choose $T$ and $r$ before putting
-any constraints in the host.
+Thus $J$ has unbounded treewidth over the selected components.
+We choose $T$ and $r$ before putting any constraints in the host.
 
 \paragraph{Reading the solution.}
-Take the grid problem on $K$ and give each vertex and edge of $A$
+Take the grid problem on $J$ and give each vertex and edge of $A$
 the domain and relation of its $r$-image, respecting the order of
-the endpoints. A solution on $K$ pulls back to $A$. Construct the
-host for $T$. Given an embedding with arrow $f:U\to T$, take a
-return arrow $h$. Then
-\[
- \alpha=(r\circ f\circ h)|_{V(K)}
-\]
-is an automorphism of $K$. Indeed, it maps $K$ to itself, and if
-it were noninjective, $r\circ f\circ h\circ r$ would have strictly
-smaller active image than $r$. A bijective endomorphism is an
-automorphism. For $x\in V(K)$ read the value at $h(x)$ as the value
-at $\alpha(x)$. Since $\alpha$ permutes the edges of $K$, this
-satisfies all constraints. The finite marking search costs parameter
-time and each host record uses a bounded number of fields.
+the endpoints. A solution on $J$ pulls back to $A$. Construct the
+host for $T$. An embedding gives an arrow $f:U\to T$. Choose a
+return arrow $g$ and put $\alpha=(r\circ f\circ g)|_K$.
+For $x\in K$ read the value at $g(x)$ as the value at $\alpha(x)$.
+This satisfies every constraint since $\alpha$ permutes the edges
+of $J$ by Lemma~\ref{lem:images}. The finite marking search costs
+parameter time and each host record uses a bounded number of fields.
+
 \end{proof}
 
 \subsection{Choosing the guards on a surface}
@@ -1601,8 +1707,8 @@ in terms of $\Delta,g$. There is no nonseparating simple closed curve
 on the sphere, completing the induction.
 \end{proof}
 
-This proves Theorem~\ref{thm:ordinary}\,\ref{it:surface}, hence all
-of Theorem~\ref{thm:ordinary}. The reduction can find a marking
+This proves Theorem~\ref{thm:ordinary}\,\ref{it:surface}.
+The reduction can find a marking
 by exhaustive search, minimize the active image and then find a grid
 minor in that image. No surface embedding is needed as input.
 
@@ -1684,7 +1790,785 @@ can use any of them, by considering its first deleted vertex. Thus
 the restriction to $P$ of any copy of $H$ lies in $Y$. This transfer
 even allows the exterior to have unbounded treewidth.
 
+\section{Which constraints does every copy check?}\label{sec:pieces}
+
+In the low-degree transfer we could discard the added vertices when
+reading the solution. A subdivision presents the opposite problem.
+Discarding its internal vertices can destroy all the edges we want
+to test. We will use a connected piece between several positions to
+test a relation on them. If a copy enters only part of the piece, it
+still sees a tuple that passed the test. The difficulty is to read
+\emph{one consistent value} for each variable across the different
+pieces.
+
+\subsection{Private copies of components}
+
+Let $P$ be a pattern of order $p$. Choose a set $A$ of vertices,
+called anchors. Write $\partial C$ for the set of neighbors in $A$
+of a component $C$ of $P-A$. Fix a constant $b\ge2$ and require
+$|\partial C|\le b$. There is no bound on $|C|$. The anchors of a
+subdivision will be the original vertices, with $b=2$.
+
+Allow constraints on up to $b$ variables. There is a set $K$ of
+at most $p$ variables, a domain $D_i$ for each $i\in K$, and a
+family $\mathcal E$ of nonempty subsets of $K$ called scopes.
+On each $S\in\mathcal E$ specify a relation
+$R_S\subseteq\prod_{i\in S}D_i$. An assignment must satisfy all
+relations. We use coordinates named by their variables, so even
+on two variables the relation need not be symmetric. Absorb unary
+constraints into the domains. The \emph{constraint graph} joins
+two distinct variables that occur together in some scope.
+
+Fix a labeling $\lambda:A\to K$. We want to use the same
+$P,A,\lambda,\mathcal E$ for arbitrary domains and relations.
+Give $a\in A$ one representative $(a,z)$ per $z\in D_{\lambda(a)}$.
+To test a group of representatives, check every scope for which
+the group contains all the labels. If a label occurs several times,
+check all ways of selecting one representative per required label.
+Construct an ordinary graph as follows.
+\begin{itemize}
+\item Above an edge of $P[A]$ join precisely the pairs of representatives
+that pass the test.
+\item For each $C$ and every passing choice of one representative
+per type in $\partial C$, make $p$ private copies of $P[C]$. Attach
+each to the chosen representatives by exactly the incidences in
+$P$. There are no other edges.
+\end{itemize}
+For maximum domain size $M$ this takes $f(p)(M+1)^{O(b)}$ time.
+Any solution gives a section, using the value of $\lambda(a)$
+at $a$. One copy per tuple suffices for this implication. We allow
+$p$ copies to obtain an exact converse test even if several pieces
+want the very same tuple.
+
+\subsection{A finite test for the converse}\label{sec:finite}
+
+Project an embedding to its types. The result is an endomorphism
+$f$ of $P$. Put $U=f^{-1}(A)$. Each component $B$ of $P-U$ must
+lie in one private copy, attached to at most one representative
+per boundary type. Hence $f$ is injective on $B\cup\partial B$,
+where $\partial B$ is taken in $U$. Call an endomorphism with this
+property \emph{admissible} for $A$.
+
+For each admissible $f$ form an instance $I_f$ on the same variables
+and scopes. Use the canonical database idea of Chandra and Merlin
+\cite{detect-cm}. Give different names to choices that an embedding
+might make independently.
+\begin{enumerate}
+\item Each $x\in U$ gets a distinct name of label $\lambda(f(x))$.
+For each edge of $P[U]$ record its two names as a group.
+\item For each $B$ let $C$ contain $f(B)$ in $P-A$. Record a group
+with one slot for every type in $\partial C$. Put the name of
+$x\in\partial B$ in slot $f(x)$. For every unfilled slot $a$ add
+a fresh name of label $\lambda(a)$, used only in this group.
+\item The domain of $i$ consists of all names of label $i$, possibly
+none. Allow on $S$ precisely the tuples of names occurring together
+in a recorded group, one for each label in $S$. On singletons
+allow every name of the given label.
+\end{enumerate}
+
+\begin{proposition}\label{prop:test}
+For the fixed pattern, anchors, labels and scopes, the host contains
+$P$ exactly for the satisfiable instances, for all choices of domains
+and relations, if and only if every $I_f$ is satisfiable.
+A failure has a counterexample with at most $p+p^2$ domain elements
+in total.
+\end{proposition}
+
+\begin{proof}
+Given an embedding with projection $f$, assign to each name its actual
+value in the host. For a fresh name take the value at the corresponding
+boundary representative of the private copy used by $B$. Even if the
+embedding skips that representative, the tuple was tested. Thus all
+tuples of $I_f$ give allowed tuples of the original instance. A solution
+of $I_f$ reads off a solution.
+
+Conversely, construct the host for $I_f$ itself. Send $x\in U$ to
+the representative of its own name at $f(x)$. For each $B$ use a
+separate private copy for its recorded group, sending its vertices
+to their projected types. The group passes every required check by
+construction. The same holds for edges of $P[U]$. Distinct names,
+injectivity on $B\cup\partial B$ and the separate copies give an
+embedding. Thus an unsatisfiable $I_f$ is itself a counterexample.
+There are at most $p$ original names and at most $p$ fresh ones
+for each of at most $p$ components.
+\end{proof}
+
+\begin{corollary}\label{cor:constraints}
+Suppose that, for fixed $b$, choices passing
+Proposition~\ref{prop:test} give constraint graphs of unbounded
+treewidth on components of patterns in a recursively enumerable
+class $\cH$. Then $\Emb(\cH)$ is $\W$-complete.
+\end{corollary}
+
+\begin{proof}
+We may impose arbitrary binary constraints on the constraint graph.
+Assign each required test to one containing scope and tabulate the
+conjunction there. Enumerate on the pattern side until finding a
+successful choice and the desired grid minor. Section~\ref{sec:prelim}
+supplies the grid constraints with domains of size at most $(n+1)^2$,
+cancellation and membership in $\W$. All tables and the host have
+fixed polynomial exponent since $b$ is fixed.
+\end{proof}
+
+\subsection{The width attainable with private copies}\label{sec:torso}
+
+We can find a sufficient set of scopes without guessing the labels.
+The same argument bounds what any labeling at the original anchors
+can achieve.
+
+For $T\subseteq V(P)$ let $\mathcal B(T)$ consist of its singletons,
+the edges of $P[T]$ and all nonempty subsets of each boundary of a
+component of $P-T$. Its graph $Q(T)$ is the \emph{torso} on $T$,
+obtained by completing each boundary to a clique.
+
+Use $T$ as a marking with active set $T$ and relations given by
+$\mathcal B(T)$, one per arity. Take as arrows $f:U\to T$ the
+endomorphisms admissible for $T$ with $U=f^{-1}(T)$. Each component
+outside $U$ maps into a component outside $T$, and its boundary maps
+injectively into the corresponding boundary. This proves preservation
+of the relations. It also proves composition, since the next arrow is
+injective on the entire intermediate component together with its
+boundary.
+
+Restrict to the finite family of markings with an arrow to $A$.
+All inherit the boundary bound $b$. They also inherit any common
+bound on the treewidth of the components outside $A$, since each
+source component embeds in a target component. Apply
+Lemma~\ref{lem:images} to obtain $T,r,K$, with $K=r(T)$. Set
+\[
+  \mathcal E_*=\{S\in\mathcal B(T):S\subseteq K\},
+  \qquad J_*=Q(T)[K].
+\]
+The graph of $\mathcal E_*$ is $J_*$ since we included all nonempty
+subsets of every boundary.
+
+\begin{theorem}\label{thm:torso}
+The choice of anchors $T$, labels $r|_T$ and scopes $\mathcal E_*$
+passes Proposition~\ref{prop:test}. For any choice passing the test
+at the original $A$, its constraint graph $J$ satisfies
+\[
+                 \tw(J)\le\max\{\tw(J_*),b-1\}.
+\]
+\end{theorem}
+
+\begin{proof}
+An admissible projection for $T$ gives an arrow $f:U\to T$.
+The marking $U$ is in the family by composition. Choose a return
+arrow $g:T\to U$. For $x\in K$ select the name of $g(x)$ for the
+variable $r(f(g(x)))$. These variables run through $K$ once. A scope
+of size at least two in $\mathcal E_*$ is an edge or lies in one
+boundary. Its image under $g$ lies on an edge or in one boundary at
+$U$, so the selected names occur together in a recorded group.
+By Lemma~\ref{lem:images} this accounts for every required scope.
+The chosen names solve $I_f$.
+
+For the upper bound take an arrow $a:T\to A$. Use a solution of
+$I_{a\circ r}$ for the proposed labeling $\lambda$ at $A$.
+The preimage of $A$ is $T$. If a variable selects the name of
+$x\in T$, send it to $r(x)$. Distinct such variables go to distinct
+vertices, since the variable of that name is $\lambda(a(r(x)))$.
+In any recorded group the names coming from $T$ lie on a single edge
+or boundary there, so their images form a clique of $J_*$.
+
+Start with a tree decomposition of $J_*$ restricted to these images,
+renaming them by their variables. A selected fresh name is used in
+one group only. Every neighbor of its variable must select a name in
+that same group. For each group with selected fresh names add a bag
+containing all variables selecting names there. Attach it at a bag
+containing the corresponding clique of old variables. Such a bag
+exists by the Helly property for subtrees. For an empty clique we can
+attach anywhere, starting with an empty bag if necessary. The new
+bags have size at most $b$.
+\end{proof}
+
+There is also a direct reduction of the constraints. In each group
+tabulate the assignments to the old variables that extend over its
+fresh variables, testing all relations involving any of the latter.
+Each fresh variable is local to one group. The resulting relation is
+on a single retained scope, or is a constant if no old variable
+occurs. Each original relation involving only old variables lies
+on a retained scope as well. This costs $(M+1)^{O(b)}$ per group
+up to a factor depending only on $P$.
+
+The term $b-1$ is necessary. Take a star with $b$ leaves and make
+the leaves the anchors. All constraints on the leaves can be checked
+in one boundary tuple. Without a satisfying tuple the host is edgeless.
+Thus the clique of width $b-1$ is attainable. Yet the center alone
+is a source marking. Mapping both sides onto one edge with the
+center going to a leaf gives the arrow to the initial marking. For
+an arrow into the center marking the center must stay there, since
+a leaf cannot accommodate its neighborhood injectively. All its
+neighbors must then go to leaves. Hence $J_*$ has one vertex.
+
+This upper bound concerns private copies with all compatible boundary
+tuples. The guards in Section~\ref{sec:cycles} and the matching of
+values throughout a region in Section~\ref{sec:double} allow other ways
+to restrict an embedding.
+
+\section{Subdivisions with prescribed lengths}\label{sec:lengths}
+
+For a subdivision we can work on the original vertices alone.
+Let $P$ be obtained from a simple graph $R$ of minimum degree at
+least three by replacing each edge $e$ by a path of $\ell_e\ge1$
+edges, with disjoint new interiors. Take $A=V(R)$ as anchors in
+Section~\ref{sec:pieces}. The remaining pieces are path interiors.
+A copy must send every anchor to an anchor representative by degree.
+The image of a replacement path may, however, visit \emph{other}
+anchor representatives along the way.
+
+\subsection{Which lengths can split?}
+
+Give edge $e$ of $R$ weight $\ell_e$. For $1\le d\le\max_e\ell_e$
+write $W_d(x,y)$ if there is a walk of total weight $d$ from $x$
+to $y$ in $R$. Allow repeated vertices, repeated edges and returns.
+For example, one edge of weight one gives a walk of weight two from
+either end back to itself.
+
+Choose a map $\rho:A\to A$ of minimum image size preserving all the
+$W_d$. By taking a power we can assume it fixes $K=\rho(A)$ pointwise.
+Build a graph $J$ on $K$. Join $u\ne v$ if for some $d$ we have
+$W_d(u,v)$ but there is no split
+\begin{equation}\label{eq:split}
+  W_j(u,z),\quad W_{d-j}(z,v)
+  \qquad (z\in K,\quad 0<j<d).
+\end{equation}
+The intermediate $z$ may equal an endpoint. Every such unsplit
+triple $(u,v,d)$ is witnessed by an edge $uv$ of weight $d$ in $R$.
+Indeed, any walk with two or more steps would give a split by
+applying $\rho$ to the two subwalks at an intermediate visit.
+
+\begin{proposition}\label{prop:walks}
+With labels $\rho$ the binary scopes $E(J)$ pass the finite test of
+Proposition~\ref{prop:test}. In particular, unbounded treewidth of
+these $J$ on components of allowed patterns suffices for
+$\W$-completeness.
+\end{proposition}
+
+\begin{proof}
+Consider an admissible projection and restrict it to the original
+vertices. These map into $A$, since an internal vertex could not
+accommodate three neighbors injectively. Denote the restriction by
+$\alpha$. Cut each source path at every vertex projecting into $A$.
+A segment is either a direct edge or maps along one complete
+replacement path. In the latter case its interior lies in a single
+path interior and injectivity including the boundary forces the
+traversal. Thus $\alpha$ sends each base edge to a walk of its exact
+weight. By concatenation it preserves all $W_d$.
+
+Apply Lemma~\ref{lem:images} with a single marking, all of $A$ active
+and all maps preserving the relations $W_d$ as arrows. Use the
+identity as return arrow. Thus $\sigma=(\rho\circ\alpha)|_K$
+preserves the restricted relations in both directions. Since
+\eqref{eq:split} quantifies only over $K$, the permutation $\sigma$
+also permutes the unsplit triples.
+
+For $x\in K$ select its name for variable $\sigma(x)$. Take an
+unsplit triple and its inverse under $\sigma$. The latter gives a
+source edge of $R$. Its replacement path cannot have an interior
+cut, since applying $\rho$ to the two resulting walks would give
+\eqref{eq:split} for the original triple. Its endpoints therefore
+occur in one checked group, on a direct edge or on the boundary of
+a private piece. This verifies every required pair on the selected
+names. Apply Corollary~\ref{cor:constraints}.
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  keep/.style={draw=accent,line width=1.35pt},
+  pathlabel/.style={font=\small,text=ink},
+  onpath/.style={circle,draw=warm,fill=white,inner sep=0pt,minimum size=6pt}]
+\foreach \s in {0,5.25}{
+ \begin{scope}[xshift=\s cm]
+ \coordinate (P) at (0,1.05);
+ \coordinate (Q) at (0,-1.05);
+ \coordinate (X) at (-1.05,0);
+ \coordinate (Z) at (1.05,0);
+ \coordinate (Y) at (2.05,0);
+ \draw[mainline] (X)--(Q)--(Z);
+ \draw[keep] (P)--(X)--(Z)--cycle;
+ \draw[pin] (P)--(Y)--(Q);
+ \node[dot] at (Q) {};
+ \foreach \i in {P,X,Z}{\node[sel,minimum size=7.4pt] at (\i) {};}
+ \node[onpath] at (Y) {};
+ \node[pathlabel,above=2pt] at (P) {$p$};
+ \node[pathlabel,below=2pt] at (Q) {$q$};
+ \end{scope}}
+\node[pathlabel,left=2pt] at (-1.05,0) {$x$};
+\node[pathlabel,right=2pt] at (1.05,0) {$z$};
+\node[pathlabel,right=2pt] at (2.05,0) {$y$};
+\node[pathlabel,left=2pt] at (4.2,0) {$x_0$};
+\node[pathlabel,right=2pt] at (6.3,0) {$z_0$};
+\node[pathlabel,right=2pt] at (7.3,0) {$x_1$};
+\draw[-{Stealth},ink] (2.78,0)--(3.46,0);
+\draw[-{Stealth},ink] (8.13,0)--(8.81,0);
+\draw[keep] (10.35,1.05)--(9.3,0)--(11.4,0)--cycle;
+\foreach \a/\b in {10.35/1.05,9.3/0,11.4/0}{
+  \node[sel,minimum size=7.4pt] at (\a,\b) {};}
+\node[pathlabel,above=2pt] at (10.35,1.05) {$p$};
+\node[pathlabel,below=2pt] at (9.3,0) {$x$};
+\node[pathlabel,below=2pt] at (11.4,0) {$z$};
+\node[desc] at (.4,-1.86) {Pattern};
+\node[desc] at (5.65,-1.86) {Edges of a copy};
+\node[desc] at (10.35,-1.86) {Retained pairs};
+\end{tikzpicture}
+\caption{The example of Section~\ref{sec:double}. The path through
+$y$ can use a second representative of $x$. The three edges of
+the highlighted triangle still have to be checked.}
+\label{fig:detour}
+\end{figure}
+
+In Figure~\ref{fig:detour} the graph of weight-one edges is a
+four-clique missing $pq$. Its triangle forces at least three images.
+Sending $q$ to $p$ and fixing $p,x,z$ preserves all walk relations.
+For the subdivided edge use the return walk $p,x,p$. Thus we can
+take $K=\{p,x,z\}$ and $J$ the triangle. We do not recover a
+section on the five types.
+
+A different example shows why we may have to give up some pairs
+even if \emph{all} anchor types survive. Take $K_5$ with weight two
+on a five-cycle and four on the other five edges. The shortest
+edges form a core, so $K=A$. Fix the anchors and project each chord
+along its two-step cycle route. At the middle of each chord the
+projection visits the intervening anchor. This is admissible and
+the instance of Section~\ref{sec:finite} has ten names, two of
+each label. Only consecutive labels occur together in a group.
+Asking for constraints on all ten pairs with the identity labeling
+therefore gives an empty relation on every chord in this $I_f$.
+The host still contains $P$ by Proposition~\ref{prop:test}.
+The five cycle pairs, on the other hand, are forced.
+
+\Needspace{12\baselineskip}
+\subsection{Carrying the original variables on the retained graph}
+
+Suppose each vertex $x$ of a graph $F$ can be assigned a nonempty
+connected set $L_x$ in $J$. For each edge $xy$ of $F$ the sets
+$L_x,L_y$ must intersect or have an edge between them. Call the maximum number of sets containing
+any one vertex of $J$ the \emph{load}, and let $c$ bound it.
+Two consequences will be useful.
+\begin{enumerate}
+\item Replacing each vertex of a tree decomposition bag of $J$ by
+the indices of the sets containing it gives
+\begin{equation}\label{eq:load}
+                    \tw(F)+1\le c(\tw(J)+1).
+\end{equation}
+Indeed, the bags meeting a given connected set form a subtree, and
+two touching sets have a common bag meeting both.
+\item A binary constraint problem on $F$ with domains of size at most
+$M$ can be imposed on $J$ with domains of size at most $(M+1)^c$.
+At each vertex store the values for the sets containing it. Match
+the copies of a value along a spanning tree of its set. Check each
+relation at an intersection or across a joining edge. Connectedness makes the stored
+values consistent. Conversely any assignment on $F$ can be copied
+to all the sets carrying its values.
+\end{enumerate}
+
+\begin{corollary}\label{cor:balls}
+Suppose $\Delta(R)\le\Delta$, $\max_e\ell_e\le C\min_e\ell_e$
+and every fiber of $\rho$ has size at most $q$. For $F=R$ we may
+take $c=qB_\Delta(\lceil C\rceil)$.
+\end{corollary}
+
+\begin{proof}
+For $xy\in E(R)$ split $W_{\ell_{xy}}(\rho(x),\rho(y))$
+recursively by \eqref{eq:split} until there is no further split.
+There are at most $\lceil C\rceil$ final pieces since each has weight at
+least $\min_e\ell_e$. Discard the closed pieces. Every remaining
+piece gives an edge of $J$. Thus $\rho(x),\rho(y)$ are equal or at
+distance at most $\lceil C\rceil$ in $J$. Take $L_x$ to be the closed
+ball of this radius around $\rho(x)$. Since $J$ is a subgraph of $R$,
+any vertex is in at most $qB_\Delta(\lceil C\rceil)$ such balls.
+\end{proof}
+
+The first nonempty walk relation is precisely adjacency in the
+spanning graph of shortest edges. If that graph is a core, we have
+$q=1$. Subdivision preserves treewidth above one, by contraction
+in one direction and by attaching bags of size at most three along
+each new path in the other. Thus \eqref{eq:load} and
+Proposition~\ref{prop:walks} prove
+Theorem~\ref{thm:ordinary}\,\ref{it:lengths}. The branch vertices
+and paths are recovered by following the degree-two chains, and all
+walk relations and maps can be computed on the pattern alone.
+This completes the proof of Theorem~\ref{thm:ordinary}, since
+unbounded treewidth in a finite union already occurs in one case.
+
+\paragraph{A bipartite example.}
+For odd $m\ge5$ take vertices modulo $m^2$, the cycle of steps
+$\pm1$, edges of steps $\pm m$ and the extra edge $\{0,2\}$.
+The base has maximum degree five and contains the $m$ by $m$ grid
+by taking the ordinary rows and columns. Use length two on the cycle,
+independently four or six on the step-$m$ edges and four on $\{0,2\}$.
+The shortest edges form an odd cycle, a core since a closed walk of
+its odd length on that cycle must go all the way around in one
+direction. All replacement lengths are even, so the resulting pattern
+is bipartite. The route for $\{0,2\}$ can split at $1$.
+Despite this freedom, both consequences of the connected sets apply.
+The first gives hardness and the second will give approximation from
+ordinary decisions.
+
+\section{Counting copies with ordinary decisions}\label{sec:estimate}
+
+Suppose a reduction sends positive instances to hosts with many
+copies and negative instances to hosts with few copies. A factor-two
+estimate distinguishes the cases when the lower threshold on the
+positive side exceeds four times the upper threshold on the negative
+side. An existence test may accept both. We now show how to implement
+the estimate when the constraints recovered from an ordinary copy
+can carry the original variables.
+
+\subsection{The colorful query}
+
+Let $h=|H|$ and $n=|G|$. A \emph{list homomorphism} sends each
+$x\in V(H)$ to a vertex in a specified list $S_x\subseteq V(G)$
+and preserves edges. If the lists are pairwise disjoint it is
+automatically an embedding. We will first arrange disjoint lists,
+then encode their constraints in an ordinary host. The oracle
+receives none of the lists.
+
+\begin{lemma}\label{lem:colorful}
+Suppose list homomorphism on disjoint lists for each connected
+component $P$ of $H$ can be decided in deterministic FPT time with
+access to $D_P$, uniformly over the patterns considered. Then
+$N_H(G)$ has a randomized relative approximation with the time and
+oracle guarantee of Theorem~\ref{thm:count}\,\ref{it:estimate}.
+\end{lemma}
+
+\begin{proof}
+Handle $h\le1$ and $n<h$ directly. Form an implicit $h$-uniform
+hypergraph on $V(H)\times V(G)$ with edge
+\[
+             \{(x,\varphi(x)):x\in V(H)\}
+\]
+for every injective homomorphism $\varphi:H\to G$. It has exactly
+$\operatorname{inj}(H,G)$ edges. Recording the first coordinate
+distinguishes different maps even when their images coincide.
+
+A colorful query specifies disjoint sets $X_1,\ldots,X_h$ of
+pairs and asks for an edge meeting each once. Try all bijections
+$\pi:V(H)\to[h]$. Initially allow $v$ at $x$ when
+$(x,v)\in X_{\pi(x)}$. Two different pairs can have the same second
+coordinate. To separate them, use the coloring family from
+Section~\ref{sec:prelim} on $V(G)$ with $V(H)$ as colors.
+Keep $v$ at $x$ only if it receives color $x$. Every desired
+injection survives one choice of $\pi$ and one coloring.
+
+The lists are now disjoint across the entire pattern. For each
+fixed choice solve the component problems independently. Simulate
+a call $D_P(Y)$ by $D_H(Y\sqcup(H-P))$ using \eqref{eq:cancel}.
+Take the conjunction over components and the disjunction over
+choices. We use cancellation only for decision. If $H$ is connected
+and each list test builds a single host, their disjoint union gives
+one ordinary query for the entire colorful query.
+
+Dell, Lapinskas and Meeks \cite[Theorem~1.1]{DLM} estimate the number
+of edges of an $h$-uniform hypergraph on $N$ vertices with relative
+error $\varepsilon$ and failure probability at most $1/3$ using
+\[
+        O\bigl(\varepsilon^{-2}h^{6h}
+                       (1+\log N)^{4h+7}\bigr)
+\]
+colorful independence queries and time bounded by $N$ times this
+expression. Complement the existence bit to answer independence.
+Here $N=hn$. The logarithmic powers are absorbed as in
+Section~\ref{sec:prelim}. Finally divide by $|\operatorname{Aut}(H)|$,
+computable in parameter time. This also handles a true count of zero.
+\end{proof}
+
+\paragraph{When the pattern may change.}
+The proof also explains what follows from the regular dichotomy alone. The disjoint-list problem for all of $H$ reduces to a clique
+of order $h$ by restricting the assignments in
+Section~\ref{sec:prelim} to their lists. Thus whenever $\Cli$ reduces to $\Emb(\cH)$
+we can implement each colorful query with detection on $\cH$, with
+the reduction choosing its own output pattern.
+
+In particular, for a recursively enumerable regular class of
+unbounded treewidth a randomized FPT approximation scheme would
+put $\Cli$ in randomized FPT by testing zero in the reduction of
+Theorem~\ref{thm:main}. Conversely, randomized FPT for $\Cli$ gives
+a scheme for all patterns. Use failure probability $1/6$ in the
+estimator and amplify the clique tests with fresh coins to make the
+sum of their error bounds at most $1/6$. The query bound is FPT.
+We now keep the pattern fixed throughout.
+
+\Needspace{9\baselineskip}
+\subsection{Implementing the lists}
+
+For a bounded-treewidth component the dynamic program of
+Section~\ref{sec:prelim} respects the lists. For a core $P$ use one
+vertex $(x,v)$ per allowed choice. Join two such vertices precisely
+when their first coordinates are adjacent in $P$ and their second
+coordinates are adjacent in $G$. A list homomorphism gives a section.
+Every embedding projects to an automorphism of $P$, so reindexing
+gives a list homomorphism.
+
+For a subdivision as in Section~\ref{sec:lengths}, form a binary
+constraint problem on the base $R$. Give each original vertex its
+list. For a path $x=x_0,x_1,\ldots,x_t=y$ tabulate the endpoint
+pairs that extend to a list homomorphism on the path. For each
+fixed first value, propagate the possible next values by taking
+neighbors in $G$ and intersecting with the next list. The total time
+is bounded by $f(h)(n+1)^3$ even for unbounded lengths. The interiors
+are independent once the endpoints are fixed.
+
+The connected sets $L_x$ of Section~\ref{sec:lengths} with
+bounded load $c$ allow us to put this problem
+on $J$ with domains of size at most $(n+1)^c$. The search for the
+sets is finite on the pattern. Proposition~\ref{prop:walks} turns the
+result into one ordinary test for $P$. Under condition~\ref{it:lengths}
+of Theorem~\ref{thm:ordinary} we have such sets by
+Corollary~\ref{cor:balls} with $q=1$. This proves
+Theorem~\ref{thm:count}\,\ref{it:estimate}.
+
+More generally, any reduction of disjoint-list feasibility to the
+scopes of Proposition~\ref{prop:test} suffices if its time and
+domain sizes are FPT with computable pattern-side choices.
+One can also first reduce to binary constraints on any graph $F$
+admitting the connected sets of Section~\ref{sec:lengths} with
+bounded load in the constraint graph. The following direct version
+allows pieces of unbounded size.
+
+\begin{proposition}\label{prop:countpieces}
+In Theorem~\ref{thm:count}\,\ref{it:estimate} we may also admit a
+component $P$ with anchors $A$ as in Section~\ref{sec:torso} and
+a choice of $T,r,K$ in Theorem~\ref{thm:torso}, provided three
+quantities are bounded by class constants. We require bounded
+boundary size, bounded treewidth of every component of $P-A$ and
+bounded size of every fiber of $r|_T$.
+\end{proposition}
+
+\begin{proof}
+Use the inherited bounds for $P-T$. Tabulate the choices of images
+on each boundary that extend over its component with the given lists.
+For a fixed tuple restrict the interior lists at its neighbors and
+use the bounded-treewidth algorithm. An empty boundary calls for a
+single feasibility test. Retain the lists and direct edge tests
+on $T$. Together these tests are equivalent to list feasibility
+because the interior choices are independent for homomorphisms.
+
+Store at $i\in K$ the tuple of values at its preimages in $T$.
+Each scope in $\mathcal B(T)$ maps injectively by $r$ onto a scope
+in $\mathcal E_*$. Test its relation on the corresponding coordinates
+there, taking the conjunction of all tests assigned to a scope.
+Bounded fibers and arities keep the exponent fixed. Apply
+Theorem~\ref{thm:torso} and Lemma~\ref{lem:colorful}.
+\end{proof}
+
+Consequently a reduction from $\Cli$ using a factor-two estimate on
+one of the above patterns can instead use ordinary decisions on that
+very pattern, with bounded error. Take, for instance,
+$\varepsilon=1/3$. For multiple calls one can amplify to a prescribed
+total error by medians and a union bound. This implication gives
+a randomized oracle reduction. The deterministic hardness in
+Theorem~\ref{thm:ordinary} comes directly from the grid constraints.
+
+\section{What can deletion queries recover?}\label{sec:deletequeries}
+
+The estimator just constructed uses the edges of $G$ to build new
+hosts. Two simpler proposals are to ask only about induced subgraphs,
+or to thin a host independently in the hope of removing every
+copy in the small case while keeping a copy in the large case. We give a lower bound
+for the first proposal and a criterion for the second.
+
+\Needspace{9\baselineskip}
+\subsection{The cost of induced-subset queries}
+
+Suppose only the $n$ vertices of $G$ are known. The oracle can be
+asked $D_H(G[U])$ for any subset $U$. This is an independence query,
+up to complementing the answer, for the hypergraph of $h$-vertex
+sets supporting at least one copy. Dell, Lapinskas and Meeks
+\cite[Theorem~1]{detect-dlm-ind} determine the query exponent for
+arbitrary hidden $h$-uniform hypergraphs at unit query cost. We
+show that ordinary graphs can already realize this exponent. We
+work directly with counts of copies, since the number of copies
+on a single support can vary.
+
+\Needspace{7\baselineskip}
+\begin{theorem}\label{thm:plant}
+Let $H$ be two-connected, $h=|H|\ge3$, $s$ its minimum vertex
+cover size and $t=h-s$. A randomized algorithm giving a factor-two
+estimate of $N_H(G)$ with failure probability at most $1/10$ needs
+$\Omega_H(n^{st/h})$ induced-subset queries in worst-case expectation,
+even adaptively. If $H$ is a core we may instead use any $1\le s<h$
+and $t=h-s$.
+\end{theorem}
+
+\begin{proof}
+Start with $s$ disjoint known cliques of size
+$m=\lfloor cL^{t/h}\rfloor$ and $L$ isolates, for large $L$ and a
+sufficiently small constant $c>0$ depending on $H$. This is the
+baseline graph. Pick one secret vertex independently and uniformly
+in each clique. Make the secrets a clique and join them to all $L$
+isolates, leaving the latter pairwise nonadjacent. See Figure~\ref{fig:plant}.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \s in {-1,1}{
+ \begin{scope}[xscale=\s]
+ \coordinate (s) at (2.38,.24);
+ \coordinate (u) at (5.05,1.5);
+ \coordinate (v) at (5.05,-1.02);
+ \coordinate (w) at (4.15,.24);
+ \draw[mainline] (s)--(u)--(v)--cycle;
+ \draw[mainline] (s)--(w)--(u) (w)--(v);
+ \foreach \i in {u,v,w}{\node[dot] at (\i) {};}
+ \foreach \j in {-3,...,3}{\draw[pin] (s)--(0,.48*\j);}
+ \end{scope}}
+\draw[pin] (-2.38,.24)--(2.38,.24);
+\foreach \j in {-3,...,3}{\node[dot] at (0,.48*\j) {};}
+\node[sel] at (-2.38,.24) {$a$};
+\node[sel] at (2.38,.24) {$b$};
+\node[desc] at (-4,-1.91) {First clique};
+\node[desc] at (0,-1.91) {Seven old isolates};
+\node[desc] at (4,-1.91) {Second clique};
+\end{tikzpicture}
+\caption{For $H=C_4$ the two cliques give three copies each.
+The dashed edges add $\binom72=21$ copies, all using $a$ and $b$.
+A query changing from no to yes must find both secrets while taking
+at most three vertices of each clique. Its probability of doing so
+is at most $(3/4)^2$.}\label{fig:plant}
+\end{figure}
+
+Every copy lies in an old clique or entirely in the added split
+graph. Each old clique meets the rest only at its secret, so a
+copy straddling this separation would be disconnected or have a cut
+vertex. The secrets used by a copy in the added part cover its edges,
+so it uses all $s$ secrets. Writing $(z)_j$ for the falling factorial,
+the baseline has $s(m)_h$ injections. The added part gives at least
+$(L)_t$ more by mapping a fixed minimum cover bijectively to the
+secrets and the other vertices to distinct isolates. Thus the count
+increases by a factor greater than four for small enough $c$. The
+division by $|\operatorname{Aut}(H)|$ is common to both counts.
+
+For the core variant choose any $s$ vertices of $H$ and give each
+one a distinct secret. For the other $t$ vertices use separate sets
+of $L$ initially isolated vertices each. In the added part put all
+edges between parts corresponding to edges of $H$, treating the
+secrets as singleton parts. The same separation applies. Projection
+of a copy in the added part is an endomorphism of $H$, hence an
+automorphism. It must hit every secret. This adds at least $L^t$
+injections.
+
+Fix the coins of the algorithm and follow its run on the baseline.
+For a query to change its answer it must contain all the secrets,
+yet contain at most $h-1$ vertices of each old clique. Otherwise
+the baseline already answers yes. A fixed query on this run therefore
+exposes the change with probability at most $((h-1)/m)^s$. Until
+the first difference the two runs with the same coins agree. If
+$Q_0$ is the number of baseline queries, a union bound followed by
+averaging over the coins gives
+\[
+  \pr(\text{the transcripts differ})\le
+                       \ex[Q_0]\bigl((h-1)/m\bigr)^s .
+\]
+The two success intervals are disjoint, so the probability is at
+least $4/5$. In both constructions $n=\Theta_H(L)$. One can pad
+to a specified sufficiently large $n$ with unused isolates.
+\end{proof}
+
+For $K_h$ take $s=\lfloor h/2\rfloor$. This proves
+Theorem~\ref{thm:count}\,\ref{it:hidden}. Here each support gives
+one copy, so the general upper bound of
+\cite[Theorem~1]{detect-dlm-ind} matches the exponent up to
+logarithmic factors for fixed $h$. A polynomial gap can also be
+hidden. For $0<\gamma<t$ take $m=\lfloor cL^{(t-\gamma)/h}\rfloor$.
+The ratio of counts is then $\Omega_H(n^\gamma)$ and distinguishing
+the cases needs $\Omega_H(n^{s(t-\gamma)/h})$ expected queries.
+
+The obstruction occurs among regular patterns of small degree as
+well. In the toroidal square grid $C_m\square C_m$ for even $m\ge4$
+there is a perfect matching and either side of the bipartition is a
+vertex cover. Removing any one vertex leaves the intact rows joined
+by an intact column and every remaining vertex connected to them.
+Thus Theorem~\ref{thm:plant} gives exponent $h/4$ on a family of
+four-regular graphs of unbounded treewidth. For these graphs the
+theorem gives a lower bound on actual copy counts regardless of the
+multiplicities of their supports.
+
+The baseline was known throughout. If we could delete just the edges
+internal to its cliques, one ordinary query would separate the two
+cases. This is precisely where the restriction on the queries enters.
+
+\subsection{Independent deletion and overlap}
+
+Now return to explicit hosts. A witness is a set of at most $d$
+elements. One can use the vertices of a copy, or its edges if the
+pattern has no isolates. For each element $i$ independently retain
+it with probability $p_i>0$, writing $p(S)=\prod_{i\in S}p_i$.
+Let $\theta$ be the probability that a member of a witness family
+$\mathcal W$ survives. The following comparison tests whether this
+particular choice of probabilities leaves enough chance of success.
+
+\begin{lemma}\label{lem:deletion}
+Let $\beta$ be the maximum total mass of nonnegative weights $a_W$
+on $\mathcal W$ subject to
+\[
+            \sum_{W\supseteq S}a_W\le p(S)
+            \qquad\text{for every } S,\text{ including }\varnothing.
+\]
+Then $2^{-d}\beta\le\theta\le\beta$.
+\end{lemma}
+
+\begin{proof}
+On success choose the first surviving member in a fixed order.
+The unconditional probabilities of selecting the various members
+are feasible weights of total mass $\theta$. Conversely, if $\beta>0$,
+normalize maximizing weights to a distribution $\nu$. For the
+retained set $Z$ put
+\[
+ X=\sum_{W\in\mathcal W}\frac{\nu(W)}{p(W)}\,\mathbf 1_{W\subseteq Z}.
+\]
+Then $\ex X=1$. For independent $W,W'$ drawn from $\nu$,
+\begin{align*}
+ \ex X^2
+   &=\ex_{W,W'}\,p(W\cap W')^{-1}\\
+   &=\ex_W\sum_{S\subseteq W}
+       \pr_{W'}(S\subseteq W')\prod_{i\in S}(p_i^{-1}-1)
+     \le 2^d/\beta .
+\end{align*}
+Each summand is at most $1/\beta$ by feasibility. Cauchy--Schwarz
+now gives $\theta\ge\pr(X>0)\ge 2^{-d}\beta$.
+\end{proof}
+
+For example, consider a gap reduction with positive scale $B\ge1$
+and choose the same retention probability $B^{-1/h}$ on every
+host vertex. Suppose on a positive input some distribution on
+supports of good copies satisfies
+\[
+         \pr(S\subseteq W)\le F B^{-|S|/h}\quad\text{for all } S.
+\]
+Rescaling gives $\theta\ge\eta=1/(2^hF)$. On a negative input
+suppose there are at most $\eta B/10$ copies in all. A union bound
+gives success probability at most $\eta/10$. Accept on any positive
+answer in $\lceil 2/\eta\rceil$ independent ordinary tests. The
+two error probabilities are at most $e^{-2}$ and $3/10$. This gives
+a randomized FPT oracle reduction for computably parameter-bounded
+$F$ and efficiently samplable retention probabilities. Rounding
+the retention rate up to the nearest dyadic power changes the
+negative bound by at most $2^h$, which can be allowed for in the gap.
+
+No optimization over the witnesses is needed to run the test.
+The issue is to prove the overlap bound. For instance, if all good
+copies extend one fixed placement of the original vertices of a
+subdivision, any such vertex alone forces $F\ge B^{1/h}$. A large
+number of ways to complete the paths need not help the zero test.
+
+Keeping the branch images and thinning only path interiors creates
+a different difficulty. Suppose good extensions of a section have
+scale $M^\ell$ from $\ell$ internal positions in private pieces.
+At retention probability $1/M$ in the pieces a good extension
+survives with probability $M^{-\ell}$. A detour through $u$ spare
+branch representatives leaves only $\ell-u$ images to thin.
+A bound of order $M^{\ell-u}$ for these copies before thinning
+therefore gives only a constant bound afterwards, even before
+allowing different choices of the spare representatives. For
+decision we need either a stronger bound on such copies or a way
+to read a solution despite them, as in Proposition~\ref{prop:walks}.
+
 \paragraph{The general question.}
+A gap in counts, even one growing as a
+power of the input order, leaves a question about ordinary detection.
+Can we enforce enough constraints to implement a colorful query,
+or make a copy survive on one side of the gap alone? Theorem~\ref{thm:count}
+answers the first question under structural assumptions.
 The unrestricted dichotomy remains open here. A concrete test case
 is a two-connected cubic graph with an arbitrary subset of its edges
 subdivided once. At the new vertices the degree argument of
@@ -1693,14 +2577,34 @@ Section~\ref{sec:cycles} also needs a specified cycle structure, and
 its shared center on a path of length two can itself be the image
 of a degree-three vertex.
 
+Theorem~\ref{thm:torso} sharpens the question for private copies.
+If the resulting pattern is bipartite and there is an edge between
+anchors, map its two sides onto that edge. This projection is
+admissible, all names come from anchors and only two labels occur.
+No choice passing Proposition~\ref{prop:test} can use more than two
+variables. In particular this rules out using all original vertices
+as anchors in the bipartite case with a length-one edge. Can one
+choose independent anchors with uniformly bounded boundaries and
+retain unbounded treewidth in $J_*$ on every unbounded-treewidth
+family of these bipartite subdivisions? Theorem~\ref{thm:plant}
+leaves this and other constructions on explicit hosts open.
+
+There is a different way to ensure control over the anchor positions.
+If the input prescribes disjoint domains on a vertex cover, then
+the complementary pieces are single vertices. Even in this variant
+a vertex outside the cover can use a spare representative. The
+appendix shows how to cope with this freedom for every pattern class.
+
 \clearpage
 \appendix
 \section{Prescribing domains on a vertex cover}\label{sec:cover}
 
 How much information about the locations of vertices suffices for
 a classification with no assumptions on the degrees or the shape of
-the pattern? We now change the input. A pattern comes with a vertex
-cover $S$, so $I=V(H)\setminus S$ is independent. A host gives a
+the pattern? In Section~\ref{sec:pieces} the anchors were a device
+for building an ordinary host. We now change the input itself.
+A pattern comes with a vertex cover $S$, so
+$I=V(H)\setminus S$ is independent. A host gives a
 domain $D_x$ for each $x\in S$, with these domains pairwise disjoint.
 Require the embedding to send $x$ into $D_x$. Each vertex of $I$ may
 go anywhere, including unused vertices of the domains $D_x$.
@@ -2206,6 +3110,7 @@ The search terminates and uses only the pattern. This proves
 Lemma~\ref{lem:linear} and finishes the appendix.
 
 \clearpage
+\small
 \bibliographystyle{../linkedtitles}
 \bibliography{../references}
 \end{document}
