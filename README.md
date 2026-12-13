@@ -28,17 +28,17 @@ For the undirected Hamiltonian-cycle polynomial, the sharp circuit bases are $2+
 
 ### [Treewidth and pathwidth per edge](https://github.com/radomite/algebraic-complexity/blob/main/pathwidth/sparse-graph-width.pdf)
 
-Among simple graphs with $k$ edges, some have treewidth at least $(30109/300000)k-O(1)$ and all have pathwidth at most $0.126075k+o(k)$. The lower bound uses random six-regular graphs and the upper bound uses a Gaussian ordering of the vertices.
+Among simple graphs with $k$ edges, some have treewidth at least $0.1003k-O(1)$ and all have pathwidth at most $0.1261k+o(k)$. The lower bound uses random six-regular graphs and the upper bound uses a Gaussian ordering of the vertices.
 
 ## Concrete fixed patterns
 
 ### [Fixed-pattern catalogue](https://github.com/radomite/algebraic-complexity/blob/main/patterns/small-patterns.pdf)
 
-Over every field, the unrestricted circuit exponent for colorful cliques lies between $9/4$ and $25/8$ for $K_4$ and between $9/4$ and $3.992353870$ for $K_5$. For colorful $K_{3,3}$, the lower bound is $4/\sqrt{3}$.
+Over every field, the unrestricted circuit exponent for colorful cliques lies between $2.2500$ and $3.1250$ for $K_4$ and between $2.2500$ and $3.9924$ for $K_5$. For colorful $K_{3,3}$, the lower bound is $2.3094$.
 
 ### [Exact exponents in the tensor contraction model](https://github.com/radomite/algebraic-complexity/blob/main/patterns/akk-exponents.pdf)
 
-In the Austrin–Kaski–Kubjas model, the exact exponents for colorful $K_4$ and $K_5$ are $25/8$ and $4$ over every field. For every fixed $r\ge 1$, allowing $r+1$ multiplication trees instead of $r$ reduces the exponent from $\Theta_r(m)$ to $2$ for certain sums of $m$-edge paths.
+In the Austrin–Kaski–Kubjas model, the exact exponents for colorful $K_4$ and $K_5$ are $3.1250$ and $4$ over every field. For every fixed $r\ge 1$, allowing $r+1$ multiplication trees instead of $r$ reduces the exponent from $\Theta_r(m)$ to $2$ for certain sums of $m$-edge paths.
 
 ## From the left
 
