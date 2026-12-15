@@ -80,9 +80,9 @@ Give each free end of a wiring its own vector of variables. For every finite fam
 
 With independent weights on each edge, the complexity of a wiring can depend on planarity. The weighted perfect-matching polynomial has polynomial-size Pfaffian circuits on planar graphs and is permanent-hard on general graphs. The note gives separate criteria for planar and unrestricted wirings over any finite domain.
 
-### [Complex Holant on finite domains](holant/complex-holant.pdf)
+### [A dichotomy for complex Holant with arbitrary domain size](holant/complex-holant.pdf)
 
-Fix a finite set of complex signatures on a finite domain. Sum over all edge colourings of a graph, multiplying the vertex weights given by the ordered incident colours. Can repeated applications of six rules produce a positive definite two-wire gate that does not factor across the wires? If so, exact evaluation is $\#\mathsf{P}$-hard. Otherwise it takes polynomial time. For algebraic entries, a terminating search finds either a hardness witness or a polynomial-time algorithm.
+Fix a finite set of complex signatures on a finite domain. Sum over all edge colourings of a graph, multiplying the vertex weights given by the ordered incident colours. Can repeated applications of six rules produce a positive definite two-wire gate that does not factor across the wires? If so, exact evaluation is #P-hard. Otherwise it takes polynomial time. For algebraic entries, a terminating search finds either a hardness witness or a polynomial-time algorithm.
 
 ## Other
 
